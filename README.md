@@ -1,1 +1,180 @@
-# -uno-lan-games
+# 🎮 LAN Games — UNO Show 'Em No Mercy + Mafia
+
+Two multiplayer party games on **one local server**, playable on Android (Chrome)
+and iPhone (Safari) with **zero internet** — everyone connects to the same
+Wi-Fi or mobile hotspot as the host laptop.
+
+لعبتان جماعيتان على سيرفر محلي واحد — بدون إنترنت نهائياً. كل اللاعبين يتصلون
+بنفس شبكة الواي فاي أو الهوت سبوت من هواتفهم (أندرويد وآيفون).
+
+---
+
+## ▶️ How to run / طريقة التشغيل
+
+**Requirements:** Node.js 18+ on the host laptop (the computer that runs the server).
+
+```bash
+npm install   # first time only
+npm start
+```
+
+The terminal prints the join address, e.g.:
+
+```
+📱  Players join at:  http://192.168.1.5:3000
+```
+
+1. Connect the host laptop and **all phones to the same Wi-Fi / hotspot**
+   (the host laptop can be the hotspot, or one phone can host the hotspot).
+2. Each player opens the printed URL in their phone browser — or scans the
+   **QR code** shown on the lobby screen.
+3. The host creates a room (UNO or Mafia), everyone joins with the 4-letter
+   room code, and the host presses **Start Game**.
+
+Players can lock their phones or switch tabs safely: the game automatically
+reconnects and restores each player's exact seat and hand
+(a persistent `playerToken` is kept in `sessionStorage`).
+
+**Tests:** `npm test` (27 unit/simulation tests) · **Smoke test:** `npm run smoke`
+
+---
+
+## 🃏 Game 1 — UNO Show 'Em No Mercy (exact official rules)
+
+- **Exact 168-card deck** — per color: two of every number 0–9 (yes, **two 0s**),
+  Skip ×3, Reverse ×3, Draw Two ×3, colored Draw Four ×2, Skip Everyone ×2,
+  Discard All ×3; plus Wild Reverse Draw 4 ×8, Wild Color Roulette ×8,
+  Wild Draw 6 ×4, Wild Draw 10 ×4.
+- **The Mercy Rule:** any player reaching **25+ cards is knocked out instantly**,
+  even in the middle of drawing. Their cards are set aside (and reshuffled in
+  only if the draw pile runs out). Last player standing wins the round.
+- **Mandatory escalating stacking:** a draw penalty can only be answered with a
+  draw card of **equal or higher** value (+2 → +2/+4/+6/+10, but +6 → only +6/+10).
+  Otherwise you draw the whole accumulated stack and lose your turn.
+- **Draw until you can play:** no playable card? Keep drawing one by one until
+  you find one — it is played immediately.
+- **7–0 swaps:** playing a **0** rotates *everyone's* hand in the play direction;
+  playing a **7** forces a hand swap with a player of your choice.
+- **Skip Everyone** = play again immediately. **Discard All** sweeps every other
+  card of that color out of your hand with it.
+- **Wild Reverse Draw 4** reverses direction, picks the color, and drops +4 on
+  the next player in the new direction — and in a **2-player game it rebounds
+  onto the player who played it**.
+- **Wild Color Roulette** cannot be stacked: the next player reveals cards one
+  by one until they draw the chosen color (wilds don't count) and keeps them all.
+- **UNO! / Catch:** play down to 1 card without calling UNO and any opponent can
+  hit **CATCH!** before the next turn begins — you draw 2 penalty cards.
+- **Scoring:** numbers = face value, Skip/Reverse/+2 = 20, colored +4 /
+  Skip Everyone / Discard All = 30, all Wilds = 50, plus **+250 per Mercy
+  knockout**. Modes: **Single Round** or **Match to 1000 points**.
+- 2–15 players, optional 🤖 AI bots to fill seats. All logic is validated on the
+  server; each phone only ever receives its own cards.
+- Mobile UI: live `STACK: +N` warning badge, pulsing red **Mercy danger meter**
+  at 20–24 cards, knockout → spectator mode, animations for Roulette / 7-swap /
+  0-rotation / Discard All / knockout, and synthesized Web Audio sound effects
+  (no audio files) with a mute toggle.
+
+## 🌙 Game 2 — Mafia, Mohamed Adnan style (ستايل محمد عدنان)
+
+Ahmed asked for "the Mafia game the YouTuber **Mohamed Adnan** plays". Research
+(his TikTok/YouTube descriptions, e.g. «أقوى لعبة مافيا على اليوتيوب العربي» —
+14-player sessions with fellow Arab YouTubers such as أبو فله وأسامة مروة) shows
+the classic big-group social-deduction format with a narrator, which is what is
+implemented here — **the app itself is the narrator (الراوي)**, so nobody has to
+sit out:
+
+- **Roles (secret on each phone):** مافيا **Mafia**, 🎩 **زعيم المافيا Godfather**
+  (the Arabic version's twist: the Detective sees him as *innocent*),
+  💉 **الدكتور Doctor** (saves one player per night — never the same player two
+  nights in a row), 🕵️ **المحقق Detective** (investigates one player per night:
+  Mafia or innocent), 🧑‍🌾 **مواطن Citizen**. Mafia teammates know each other.
+- **Night:** mafia secretly pick a victim on their phones → doctor picks who to
+  protect → detective picks who to investigate (result delivered privately).
+- **Dawn:** the app announces who died (and reveals their role) — or that the
+  doctor saved the victim.
+- **Day:** discussion timer (45–120 s, host-configurable), then everyone votes
+  on their phones; the plurality target is eliminated and their role revealed
+  (a tie eliminates nobody). Dead players become spectators.
+- **Winning:** citizens win when all mafia are eliminated; mafia win when they
+  equal/outnumber the town. 5–15 players. Full Arabic UI.
+
+Sources: Mohamed Adnan's Mafia video descriptions (tiktok.com/@mohdadnan23,
+«أقوى لعبة مافيا على اليوتيوب العربي! الجزء الثالث — 14 لاعب»), and the classic
+Arabic Mafia role set as documented on sahra.games/mafia and the «مافيا - لعبة
+الأدوار الجماعية» app (مافيا / دكتور / محقق / مواطن / عرّاب).
+
+---
+
+## 📺 شاشة الهوست — Host Screen (with Mafia voice narration)
+
+The laptop that runs the server can also act as the room's **big display** —
+like the TV screen in Mohamed Adnan's sessions. It is a **spectator only**:
+it never joins as a player and the server only ever sends it **public state**
+(no hands, no secret roles — roles appear on it only after a player dies,
+exactly what the room already knows).
+
+**How to open it:**
+
+1. Start the server (`npm start`) and create a room from a phone as usual.
+2. On the laptop, open **`http://localhost:3000/host`** in Chrome
+   (or `http://<LAN-IP>:3000/host` from any other screen on the network).
+   There is also a «📺 شاشة الهوست» link on the home screen and in the lobby.
+3. Type the 4-letter **room code** and press **«اتصال بالغرفة»**.
+
+**What it shows:**
+
+- **UNO:** the top discard card, big; the most recently played cards; whose
+  turn it is; every player's name + remaining card count; the pulsing
+  `STACK +N` badge; Mercy-danger highlighting at 20–24 cards; knockout events
+  as they happen; and the round/match result with the score table.
+- **Mafia:** the current phase (night / dawn / discussion / voting), who is
+  alive and who is dead, the dawn announcement, voting results, and the winner.
+
+**🎙️ Mafia voice narration (الراوي الصوتي):** press **«🔊 تفعيل الصوت»** once
+(Chrome requires a click before any sound). From then on the host screen
+narrates the night like a human game host, in Arabic: night falls
+(«الليل جه… كله ينام»), the mafia wakes, the doctor wakes, the detective
+wakes, the morning result (who died — or «محصلش حاجة الليلة دي»), the voting
+result («القرية قررت إعدام…»), and the winner. A **mute button** appears next
+to it. The narration uses the browser's built-in `speechSynthesis` — still
+100% offline, no audio files. UNO stays visual-only.
+
+> **Caveat — Arabic voices on Windows:** the narration picks an Arabic voice
+> automatically if the system has one. Windows ships Arabic voices only if the
+> Arabic language pack is installed (Settings → Time & Language → Language →
+> Add **العربية**; e.g. *Microsoft Salma* / *Microsoft Hamed*). Microsoft Edge
+> usually has Arabic voices built in. If no Arabic voice exists, the default
+> voice reads the Arabic text with `ar-EG` pronunciation hints — understandable
+> in a pinch, but installing the language pack (or using Edge) sounds far
+> better. The one-time install needs internet; the game itself never does.
+
+---
+
+## 📁 Project layout
+
+```
+server/server.js   Express + ws server, LAN IP detection, rooms, bot driver, phase timers, host-screen watchers
+engine/uno.js      Pure No Mercy rules engine (168 cards, all edge cases) + publicState() for the host screen
+engine/mafia.js    Pure Mafia engine (roles, night/day flow, win detection) + publicState() for the host screen
+public/            Mobile-first frontend (vanilla HTML/CSS/JS, SVG cards, Web Audio SFX)
+public/host.html   📺 Host display screen (شاشة الهوست) — big spectator view + Arabic voice narrator (js/host.js)
+tests/             node:test suites — every No Mercy edge case + full-game simulations
+scripts/smoke.js   End-to-end WebSocket smoke test against a real server
+```
+
+## 📝 Notes / simplifications vs. the original spec
+
+- The frontend is **vanilla HTML/CSS/JS** (explicitly allowed by the spec)
+  instead of React/Vite — fewer moving parts, and `npm start` works with no
+  build step on any laptop.
+- The QR code is generated **on the server** by the bundled `qrcode` package
+  (`/api/qr`) — still 100% offline at runtime; nothing is fetched externally.
+- If the flipped starting card is Discard All or Skip Everyone, it has no
+  first-player effect (there is nothing to discard / nobody to skip yet);
+  flipped Skip / Reverse / +2 / +4 do affect the first player as specified.
+- When a player's last card is a draw or roulette card, the victim still draws
+  before scoring (classic UNO scoring behaviour); a last-card 7 or 0 resolves
+  its swap/rotation first, so it does not instantly win.
+- Mafia night steps auto-advance after 90 s with a random legal choice for
+  anyone who didn't act, and voting auto-resolves after 75 s, so a stalled
+  phone never freezes the party.

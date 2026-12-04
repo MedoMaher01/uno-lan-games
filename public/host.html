@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📺 شاشة الهوست — LAN Games Host Screen</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    background: radial-gradient(1200px 700px at 50% -10%, #263238 0%, #10151a 55%, #0a0e12 100%);
+    color: #eceff1; min-height: 100dvh; padding: 18px 22px 30px;
+    overscroll-behavior: none;
+  }
+  .hidden { display: none !important; }
+  header.host-top {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    border-bottom: 2px solid rgba(255,255,255,.12); padding-bottom: 14px; margin-bottom: 18px;
+  }
+  .host-title { font-size: 30px; font-weight: 900; }
+  .host-title small { display: block; font-size: 14px; font-weight: 600; color: #90a4ae; }
+  .conn { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .conn input {
+    font-size: 22px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase;
+    width: 150px; text-align: center; padding: 10px; border-radius: 12px;
+    border: 2px solid #546e7a; background: #1c262c; color: #fff;
+  }
+  .hbtn {
+    font-size: 18px; font-weight: 800; padding: 11px 18px; border-radius: 12px; border: 0;
+    background: #2e7d32; color: #fff; cursor: pointer;
+  }
+  .hbtn.secondary { background: #37474f; }
+  .hbtn.on { background: #1565c0; }
+  .status-dot { width: 14px; height: 14px; border-radius: 50%; background: #b71c1c; display: inline-block; }
+  .status-dot.ok { background: #43a047; box-shadow: 0 0 10px #43a047; }
+  #connStatus { font-size: 15px; color: #b0bec5; font-weight: 700; }
+
+  .big-banner {
+    text-align: center; font-size: clamp(26px, 4.5vw, 46px); font-weight: 900;
+    padding: 16px 10px; border-radius: 18px; background: rgba(255,255,255,.06);
+    border: 2px solid rgba(255,255,255,.14); margin-bottom: 18px; line-height: 1.35;
+  }
+  .big-banner.night { background: rgba(21,42,86,.55); border-color: #3949ab; }
+  .big-banner.day { background: rgba(255,143,0,.16); border-color: #fb8c00; }
+  .big-banner.win-town { background: rgba(46,125,50,.35); border-color: #43a047; }
+  .big-banner.win-mafia { background: rgba(183,28,28,.32); border-color: #e53935; }
+
+  /* ---------- UNO ---------- */
+  .uno-stage { display: flex; align-items: center; justify-content: center; gap: 34px; flex-wrap: wrap; margin: 8px 0 6px; }
+  .pile-box { text-align: center; color: #90a4ae; font-weight: 800; font-size: 17px; }
+  .pile-box .num { font-size: 44px; color: #fff; font-weight: 900; }
+  .top-card-wrap { position: relative; text-align: center; }
+  .top-card-label { font-size: 16px; color: #90a4ae; font-weight: 800; margin-bottom: 6px; }
+  .stack-badge {
+    margin-top: 12px; display: inline-block; font-size: 30px; font-weight: 900; color: #fff;
+    background: linear-gradient(180deg, #e53935, #b71c1c); padding: 8px 22px; border-radius: 999px;
+    animation: stackpulse .7s infinite alternate; box-shadow: 0 0 24px rgba(229,57,53,.55);
+  }
+  @keyframes stackpulse { from { transform: scale(1); } to { transform: scale(1.07); } }
+  .recent-row { display: flex; gap: 10px; justify-content: center; align-items: flex-end; margin-top: 10px; min-height: 90px; }
+  .recent-row .rc { text-align: center; opacity: .92; }
+  .recent-row .rc small { display: block; color: #90a4ae; font-weight: 700; font-size: 12px; margin-top: 3px; }
+  .players-grid { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 20px; }
+  .p-chip {
+    min-width: 148px; max-width: 210px; text-align: center; padding: 12px 14px; border-radius: 16px;
+    background: rgba(255,255,255,.06); border: 3px solid rgba(255,255,255,.15);
+  }
+  .p-chip .pname { font-size: 21px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-chip .pcount { font-size: 34px; font-weight: 900; }
+  .p-chip .pscore { font-size: 14px; color: #b0bec5; font-weight: 700; }
+  .p-chip.turn { border-color: #ffd54f; box-shadow: 0 0 22px rgba(255,213,79,.55); background: rgba(255,213,79,.10); }
+  .p-chip.danger { border-color: #ff1744; animation: dangerpulse .8s infinite alternate; }
+  .p-chip.danger .pcount { color: #ff8a80; }
+  @keyframes dangerpulse { from { box-shadow: 0 0 4px rgba(255,23,68,.3); } to { box-shadow: 0 0 26px rgba(255,23,68,.8); } }
+  .p-chip.dead { opacity: .45; filter: grayscale(.85); }
+  .feed { max-width: 900px; margin: 20px auto 0; font-size: 19px; font-weight: 700; }
+  .feed li { list-style: none; padding: 7px 14px; margin-bottom: 6px; background: rgba(255,255,255,.05); border-radius: 10px; text-align: center; }
+  .score-table { margin: 10px auto; border-collapse: collapse; font-size: 21px; }
+  .score-table td { padding: 6px 22px; border-bottom: 1px solid rgba(255,255,255,.15); text-align: center; }
+
+  /* ---------- Mafia ---------- */
+  .mafia-cols { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+  .mafia-col { flex: 1 1 320px; max-width: 560px; background: rgba(255,255,255,.05); border: 2px solid rgba(255,255,255,.12); border-radius: 16px; padding: 14px 18px; }
+  .mafia-col h3 { font-size: 24px; margin-bottom: 10px; text-align: center; }
+  .mafia-col ul { list-style: none; }
+  .mafia-col li { font-size: 23px; font-weight: 800; padding: 6px 4px; border-bottom: 1px dashed rgba(255,255,255,.12); }
+  .mafia-col li .role { color: #ffcc80; font-size: 19px; }
+  .announce {
+    text-align: center; font-size: clamp(22px, 3.4vw, 36px); font-weight: 900; line-height: 1.5;
+    background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.18); border-radius: 16px;
+    padding: 14px; margin-bottom: 16px;
+  }
+  .log-list { max-width: 900px; margin: 18px auto 0; font-size: 18px; }
+  .log-list li { list-style: none; padding: 6px 12px; margin-bottom: 5px; background: rgba(255,255,255,.045); border-radius: 9px; }
+  .waiting { text-align: center; font-size: 26px; font-weight: 800; color: #b0bec5; padding: 34px 10px; line-height: 1.7; }
+  .waiting .code { font-size: 54px; color: #fff; letter-spacing: 6px; }
+</style>
+</head>
+<body>
+<header class="host-top">
+  <div class="host-title">📺 شاشة الهوست<small>LAN Games — Host Screen (عرض فقط، ليست لاعباً)</small></div>
+  <div class="conn">
+    <span class="status-dot" id="statusDot"></span><span id="connStatus">غير متصل</span>
+    <input id="codeInput" type="text" maxlength="4" placeholder="CODE" autocomplete="off">
+    <button class="hbtn" id="connectBtn">اتصال بالغرفة</button>
+    <button class="hbtn secondary" id="voiceBtn">🔊 تفعيل الصوت</button>
+    <button class="hbtn secondary hidden" id="muteBtn">🔇 كتم الراوي</button>
+  </div>
+</header>
+
+<main id="hostMain">
+  <div class="waiting" id="waitingView">
+    اكتب كود الغرفة واضغط «اتصال بالغرفة» لعرض اللعبة هنا.<br>
+    <span style="font-size:19px">Open this page on the host laptop, enter the 4-letter room code, and this screen mirrors the game — public state only.</span>
+  </div>
+
+  <!-- Lobby waiting -->
+  <section id="hostLobby" class="hidden">
+    <div class="waiting">
+      <div>غرفة <span class="code" id="lobbyCode"></span></div>
+      <div id="lobbyGameName"></div>
+      <div id="lobbyPlayers" style="font-size:22px"></div>
+      <div style="font-size:20px">⏳ في انتظار أن يبدأ المضيف اللعبة…</div>
+    </div>
+  </section>
+
+  <!-- UNO host view -->
+  <section id="hostUno" class="hidden">
+    <div class="big-banner" id="unoBanner">UNO</div>
+    <div class="uno-stage">
+      <div class="pile-box">كومة السحب<br><span class="num" id="drawCount">–</span></div>
+      <div class="top-card-wrap">
+        <div class="top-card-label">الكارت اللي على الطاولة</div>
+        <div id="topCard"></div>
+        <div id="stackBadge" class="stack-badge hidden">STACK +0</div>
+      </div>
+      <div class="pile-box">اتجاه اللعب<br><span class="num" id="dirArrow">➡</span></div>
+    </div>
+    <div class="recent-row" id="recentRow"></div>
+    <div class="players-grid" id="unoPlayers"></div>
+    <div id="unoResult"></div>
+    <ul class="feed" id="unoFeed"></ul>
+  </section>
+
+  <!-- Mafia host view -->
+  <section id="hostMafia" class="hidden" dir="rtl" lang="ar">
+    <div class="big-banner" id="mafiaBanner">🌙 لعبة المافيا</div>
+    <div id="mafiaAnnounce"></div>
+    <div class="mafia-cols">
+      <div class="mafia-col"><h3>🧍 الأحياء</h3><ul id="mafiaAlive"></ul></div>
+      <div class="mafia-col"><h3>⚰️ الموتى</h3><ul id="mafiaDead"></ul></div>
+    </div>
+    <ul class="log-list" id="mafiaLogHost"></ul>
+  </section>
+</main>
+
+<script src="/js/host.js"></script>
+</body>
+</html>

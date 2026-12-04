@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>📖 شرح الكروت — UNO No Mercy + مافيا</title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  html, body { height: auto; overflow: auto; }
+  body { overscroll-behavior: auto; }
+  .guide-wrap { max-width: 560px; margin: 0 auto; padding: 16px 16px 44px; }
+  .guide-wrap h1 { font-size: 27px; margin: 14px 0 6px; }
+  .guide-wrap h2 { font-size: 21px; margin: 26px 0 10px; border-bottom: 2px solid rgba(255,255,255,.14); padding-bottom: 6px; }
+  .g-entry { display: flex; gap: 12px; background: rgba(255,255,255,.06); border-radius: 14px; padding: 12px; margin-bottom: 10px; align-items: flex-start; }
+  .g-text { flex: 1; min-width: 0; }
+  .g-name { font-weight: 800; font-size: 16.5px; margin-bottom: 3px; }
+  .g-name .pts { color: #ffd54f; font-size: 12.5px; font-weight: 700; }
+  .g-text p { margin: 0; font-size: 14.5px; line-height: 1.65; color: #dbe4f5; }
+  .g-text p + p { margin-top: 4px; }
+  .mini-row { display: flex; gap: 7px; flex: 0 0 auto; }
+  .mini {
+    width: 52px; height: 74px; border-radius: 9px; border: 2.5px solid #fff; color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,.4); flex: 0 0 auto; text-align: center;
+  }
+  .mini .sym { font-size: 21px; font-weight: 900; line-height: 1.05; }
+  .mini .lbl { font-size: 7px; font-weight: 800; margin-top: 3px; letter-spacing: .3px; }
+  .mini.wild {
+    background: linear-gradient(#212121, #212121) padding-box,
+      conic-gradient(#d32f2f 0 25%, #1565c0 0 50%, #2e7d32 0 75%, #f9a825 0 100%) border-box;
+    border: 3px solid transparent;
+  }
+  .dots { display: inline-flex; gap: 3px; vertical-align: middle; margin-inline-start: 4px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 1.5px solid rgba(255,255,255,.75); }
+  .count { color: #9fb0d0; font-size: 12.5px; font-weight: 600; }
+  .rules-box { background: rgba(255,213,79,.1); border: 1.5px solid #ffd54f; border-radius: 14px; padding: 14px 16px; }
+  .rules-box ul { margin: 0; padding-inline-start: 20px; }
+  .rules-box li { font-size: 14.5px; line-height: 1.7; margin-bottom: 7px; }
+  .rules-box li:last-child { margin-bottom: 0; }
+  .back-link { display: inline-block; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="guide-wrap">
+  <a class="btn small back-link" href="/">⬅ رجوع للعبة</a>
+
+  <h1>📖 شرح الكروت</h1>
+  <p class="hint">UNO Show 'Em No Mercy — اللعبة دي فيها <b>168 كارت</b>. الكارت بيتلعب لو طابق <b>اللون الحالي</b>، أو <b>نفس الرقم</b>، أو <b>نفس الرمز</b> — والكروت البرية (Wild) بتتلعب على أي حاجة.</p>
+
+  <h2>🔢 كروت الأرقام (0 – 9)</h2>
+  <div class="g-entry">
+    <div class="mini-row">
+      <div class="mini" style="background:#1565c0"><span class="sym">5</span></div>
+      <div class="mini" style="background:#2e7d32"><span class="sym">7</span></div>
+      <div class="mini" style="background:#d32f2f"><span class="sym">0</span></div>
+    </div>
+    <div class="g-text">
+      <div class="g-name">الأرقام العادية <span class="count">كل رقم موجود مرتين في كل لون</span></div>
+      <p>أرقام 1–6 و8 و9 كروت عادية: بتنزل على نفس اللون أو نفس الرقم. لكن الرقمين دول ليهم تأثير خاص:</p>
+      <p><b>7️⃣ رقم 7 — التبديل:</b> لو لعبت 7 لازم تختار لاعب تاني لسه في اللعبة وتبدّل كروتك كلها بكروته.</p>
+      <p><b>0️⃣ رقم 0 — التدوير:</b> كل اللاعبين في نفس اللحظة يمرّروا كروتهم كلها للاعب اللي بعدهم في اتجاه اللعب.</p>
+    </div>
+  </div>
+
+  <h2>⚡ كروت الأكشن الملونة</h2>
+
+  <div class="g-entry">
+    <div class="mini" style="background:#d32f2f"><span class="sym">⊘</span><span class="lbl">SKIP</span></div>
+    <div class="g-text">
+      <div class="g-name">تخطي — Skip <span class="dots"><i style="background:#d32f2f"></i><i style="background:#f9a825"></i><i style="background:#2e7d32"></i><i style="background:#1565c0"></i></span> <span class="count">×3 بكل لون</span> <span class="pts">• 20 نقطة</span></div>
+      <p>اللاعب اللي بعدك بيفوّت دوره. ولو انتوا لاعبَين بس، الدور بيرجع لك تاني.</p>
+    </div>
+  </div>
+
+  <div class="g-entry">
+    <div class="mini" style="background:#1565c0"><span class="sym">⇄</span><span class="lbl">REVERSE</span></div>
+    <div class="g-text">
+      <div class="g-name">عكس الاتجاه — Reverse <span class="dots"><i style="background:#d32f2f"></i><i style="background:#f9a825"></i><i style="background:#2e7d32"></i><i style="background:#1565c0"></i></span> <span class="count">×3 بكل لون</span> <span class="pts">• 20 نقطة</span></div>
+      <p>اتجاه اللعب بينعكس (اللي كان بعدك يبقى قبلك والعكس). ولو انتوا لاعبَين بس، بيشتغل زي التخطي وبتلعب تاني.</p>
+    </div>
+  </div>
+
+  <div class="g-entry">
+    <div class="mini" style="background:#2e7d32"><span class="sym">+2</span><span class="lbl">DRAW</span></div>
+    <div class="g-text">
+      <div class="g-name">اسحب 2 — Draw Two <span class="dots"><i style="background:#d32f2f"></i><i style="background:#f9a825"></i><i style="background:#2e7d32"></i><i style="background:#1565c0"></i></span> <span class="count">×3 بكل لون</span> <span class="pts">• 20 نقطة</span></div>
+      <p>اللاعب اللي بعدك قدامه عقوبة سحب 2: يا إما يردّ بكارت سحب قيمته زيها أو أعلى ويمرّر العقوبة للي بعده، يا إما يسحب ويفوّت دوره (شوف «التجميع» تحت).</p>
+    </div>
+  </div>
+
+  <div class="g-entry">
+    <div class="mini" style="background:#f9a825"><span class="sym">+4</span><span class="lbl">DRAW</span></div>
+    <div class="g-text">
+      <div class="g-name">اسحب 4 الملون — Draw Four <span class="dots"><i style="background:#d32f2f"></i><i style="background:#f9a825"></i><i style="background:#2e7d32"></i><i style="background:#1565c0"></i></span> <span class="count">×2 بكل لون</span> <span class="pts">• 30 نقطة</span></div>
+      <p>زي +2 بس العقوبة 4 كروت. وهو كارت ملون عادي: بيتلعب على لونه (أو على +4 تاني)، واللون الحالي بيبقى لونه.</p>
+    </div>
+  </div>
+
+  <div class="g-entry">
+    <div class="mini" style="background:#d32f2f"><span class="sym">⊘∀</span><span class="lbl">SKIP EVERYONE</span></div>
+    <div class="g-text">
+      <div class="g-name">تخطي الجميع — Skip Everyone <span class="dots"><i style="background:#d32f2f"></i><i style="background:#f9a825"></i><i style="background:#2e7d32"></i><i style="background:#1565c0"></i></span> <span class="count">×2 بكل لون</span> <span class="pts">• 30 نقطة</span></div>
+      <p>كل اللاعبين التانيين بيتخطّوا، وبتلعب دور تاني على طول.</p>
+    </div>
+  </div>
+
+  <div class="g-entry">
+    <div class="mini" style="background:#1565c0"><span class="sym">🗑</span><span class="lbl">DISCARD ALL</span></div>
+    <div class="g-text">
+      <div class="g-name">تخلّص من الكل — Discard All <span class="dots"><i style="background:#d32f2f"></i><i style="background:#f9a825"></i><i style="background:#2e7d32"></i><i style="background:#1565c0"></i></span> <span class="count">×3 بكل لون</span> <span class="pts">• 30 نقطة</span></div>
+      <p>لما تلعبه، كل الكروت اللي في إيدك من <b>نفس لونه</b> بتنزل معاه في نفس اللحظة — طريقة سريعة تفضّي بيها إيدك.</p>
+    </div>
+  </div>
+
+  <h2>🌈 الكروت البرية (Wild)</h2>
+  <p class="hint">سودا وبتتلعب على أي لون، ومفيش «وايلد عادي» في No Mercy — كل وايلد ليه تأثير.</p>
+
+  <div class="g-entry">
+    <div class="mini wild"><span class="sym">⟲+4</span><span class="lbl">WILD REVERSE</span></div>
+    <div class="g-text">
+      <div class="g-name">الوايلد العكسي +4 — Wild Reverse Draw 4 <span class="count">×8 في اللعبة</span> <span class="pts">• 50 نقطة</span></div>
+      <p>بتختار اللون الجديد، واتجاه اللعب بينعكس، واللاعب اللي بعدك <b>في الاتجاه الجديد</b> قدامه عقوبة +4 (يجمّع عليها أو يسحب).</p>
+      <p><b>⚠️ لو لاعبَين بس:</b> العكس بيخلي الـ+4 ترجع <b>عليك انت</b> — لازم تجمّع عليها أو تسحب 4 بنفسك!</p>
+    </div>
+  </div>
+
+  <div class="g-entry">
+    <div class="mini wild"><span class="sym">🎯</span><span class="lbl">COLOR ROULETTE</span></div>
+    <div class="g-text">
+      <div class="g-name">روليت الألوان — Wild Color Roulette <span class="count">×8 في اللعبة</span> <span class="pts">• 50 نقطة</span></div>
+      <p>بتختار لون، واللاعب اللي بعدك يفضل يسحب كارت ورا كارت <b>ويحتفظ بيهم كلهم</b> لحد ما يطلع له كارت من اللون اللي اخترته. الكروت البرية مش بتتحسب من اللون — بيكمّل سحب عادي. ومينفعش الكارت ده يتردّ عليه بتجميع.</p>
+    </div>
+  </div>
+
+  <div class="g-entry">
+    <div class="mini wild"><span class="sym">+6</span><span class="lbl">WILD DRAW</span></div>
+    <div class="g-text">
+      <div class="g-name">وايلد اسحب 6 — Wild Draw Six <span class="count">×4 في اللعبة</span> <span class="pts">• 50 نقطة</span></div>
+      <p>اللاعب اللي بعدك قدامه عقوبة 6: مبيتردش عليها غير بـ<b>+6 أو +10 بس</b> (لازم قيمة زيها أو أعلى). ومفيش اختيار لون — اللون الحالي بيضل زي ما هو.</p>
+    </div>
+  </div>
+
+  <div class="g-entry">
+    <div class="mini wild"><span class="sym">+10</span><span class="lbl">WILD DRAW</span></div>
+    <div class="g-text">
+      <div class="g-name">وايلد اسحب 10 — Wild Draw Ten <span class="count">×4 في اللعبة</span> <span class="pts">• 50 نقطة</span></div>
+      <p>أقوى كارت سحب في اللعبة: مبيتردش عليه غير بـ<b>+10 زيها</b>، وإلا اللي بعدك يسحب 10 كروت مرة واحدة. ومفيش اختيار لون برضه.</p>
+    </div>
+  </div>
+
+  <h2>⚡ قواعد سريعة</h2>
+  <div class="rules-box">
+    <ul>
+      <li><b>التجميع (Stacking):</b> لما يكون عليك عقوبة سحب، تقدر تردّ بكارت سحب قيمته <b>زي اللي عليك أو أعلى</b> — العقوبة بتتراكم وبتتنقل للي بعدك. لو معندكش ردّ، بتسحب المجموع كله وبيفوّت دورك.</li>
+      <li><b>اسحب لحد ما تلاقي:</b> لو معندكش كارت ينفع يتلعب، بتفضل تسحب كارت ورا كارت لحد ما يطلع لك كارت صالح — وبيتلعب <b>فوراً</b>.</li>
+      <li><b>قاعدة الرحمة (Mercy Rule) 💀:</b> لو كروتك وصلت <b>25 كارت أو أكتر</b> في أي لحظة — حتى وانت بتسحب — بتخرج من الجولة فوراً! الجولة بتخلص لما لاعب يفضّي إيدك أو يفضل لاعب واحد بس واقف، والفايز بياخد <b>+250 نقطة</b> عن كل لاعب خرج بقاعدة الرحمة.</li>
+      <li><b>أونو! (UNO):</b> لما تلعب وتسيب في إيدك كارت واحد، لازم تكون دايس زرار <b>UNO!</b> قبل ما تلعب. لو نسيت، أي خصم يقدر يدوس <b>Catch</b> قبلك — وبتسحب <b>كارتين عقوبة</b>.</li>
+      <li><b>النقاط:</b> الفايز بيجمع قيمة كروت اللي فاضلة في إيدين الباقيين: الأرقام بقيمتها، التخطي والعكس و+2 بـ20، +4 الملون وتخطي الجميع والتخلص من الكل بـ30، وكل الكروت البرية بـ50 — ده غير +250 عن كل خروج بقاعدة الرحمة. وفي نظام الماتش، أول واحد يوصل 1000 نقطة يكسب.</li>
+    </ul>
+  </div>
+
+  <h2>🌙 أدوار المافيا</h2>
+  <p class="hint">في لعبة المافيا التطبيق هو الراوي: كل واحد بيشوف دوره سراً على موبايله وينفّذ حركته بالليل من غير ما حد يعرف.</p>
+
+  <div class="g-entry">
+    <div class="g-text">
+      <div class="g-name">😈 مافيا — Mafia</div>
+      <p>كل ليلة تختار مع فريق المافيا ضحية واحدة لقتلها، وانت عارف مين زملاؤك في الفريق. بالنهار تظاهر إنك مواطن بريء! <b>تفوز المافيا</b> لما عددها يبقى قدّ المواطنين الأحياء أو أكتر.</p>
+    </div>
+  </div>
+
+  <div class="g-entry">
+    <div class="g-text">
+      <div class="g-name">👑 زعيم المافيا — Godfather</div>
+      <p>قائد فريق المافيا: بيقتل مع فريقه كل ليلة، وصوته بيحسم اختيار الضحية لو حصل تعادل. ولو المحقق حقق معاه، بيظهر له <b>«بريء»</b>!</p>
+    </div>
+  </div>
+
+  <div class="g-entry">
+    <div class="g-text">
+      <div class="g-name">💉 الدكتور — Doctor</div>
+      <p>كل ليلة يختار لاعباً لحمايته من قتل المافيا (ويقدر يحمي نفسه). لو اختار نفس ضحية المافيا، الضحية بتنجو. بس مينفعش يحمي <b>نفس الشخص ليلتين ورا بعض</b>.</p>
+    </div>
+  </div>
+
+  <div class="g-entry">
+    <div class="g-text">
+      <div class="g-name">🔍 المحقق — Detective</div>
+      <p>كل ليلة يحقق مع لاعب ويعرف نتيجته سراً: <b>مافيا ولا بريء</b> — لكن خلي بالك: زعيم المافيا بيظهر دايماً «بريء»!</p>
+    </div>
+  </div>
+
+  <div class="g-entry">
+    <div class="g-text">
+      <div class="g-name">🧑 مواطن — Citizen</div>
+      <p>ملوش قدرة ليلية. سلاحه هو النقاش والتصويت بالنهار: اكتشف المافيا واطردهم بالتصويت قبل ما يقضوا على المدينة. <b>يفوز المواطنون</b> لما يقضوا على كل المافيا.</p>
+    </div>
+  </div>
+
+  <p style="text-align:center; margin-top:26px"><a class="btn back-link" href="/">⬅ رجوع للعبة</a></p>
+</div>
+</body>
+</html>

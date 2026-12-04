@@ -1,0 +1,282 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const { UnoGame, buildDeck, mulberry32 } = require('../engine/uno.js');
+
+let seq = 1;
+const C = (color, kind, value = null) => ({ id: 't' + (seq++), color, kind, value });
+const nums = (color, n, v = 5) => Array.from({ length: n }, () => C(color, 'num', v));
+
+function game(n = 3) {
+  const players = Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'P' + i }));
+  const g = new UnoGame(players, { rng: mulberry32(42) });
+  // reset to a clean controllable state
+  g.pendingStack = null; g.awaiting = null; g.unoVulnerableId = null;
+  g.direction = 1; g.phase = 'playing'; g.eliminatedThisRound = 0;
+  for (const p of g.players) { p.eliminated = false; p.setAside = []; p.totalScore = 0; }
+  return g;
+}
+function setup(g, { hands, top, color, turn = 0, draw = null }) {
+  hands.forEach((h, i) => { g.players[i].hand = h; });
+  g.discardPile = [top];
+  g.currentColor = color ?? top.color;
+  g.turnIdx = turn;
+  g.drawPile = draw ?? nums('blue', 60);
+}
+
+test('deck: exact 168-card No Mercy composition', () => {
+  const d = buildDeck();
+  assert.equal(d.length, 168);
+  for (const color of ['red', 'yellow', 'green', 'blue']) {
+    const cs = d.filter(c => c.color === color);
+    assert.equal(cs.length, 36, color);
+    for (let v = 0; v <= 9; v++) assert.equal(cs.filter(c => c.kind === 'num' && c.value === v).length, 2, `${color} ${v} x2`);
+    assert.equal(cs.filter(c => c.kind === 'num' && c.value === 0).length, 2, 'two 0s per color');
+    assert.equal(cs.filter(c => c.kind === 'skip').length, 3);
+    assert.equal(cs.filter(c => c.kind === 'reverse').length, 3);
+    assert.equal(cs.filter(c => c.kind === 'draw2').length, 3);
+    assert.equal(cs.filter(c => c.kind === 'draw4c').length, 2);
+    assert.equal(cs.filter(c => c.kind === 'skipAll').length, 2);
+    assert.equal(cs.filter(c => c.kind === 'discardAll').length, 3);
+  }
+  assert.equal(d.filter(c => c.kind === 'wildRev4').length, 8);
+  assert.equal(d.filter(c => c.kind === 'roulette').length, 8);
+  assert.equal(d.filter(c => c.kind === 'wild6').length, 4);
+  assert.equal(d.filter(c => c.kind === 'wild10').length, 4);
+});
+
+test('deal: 7 cards each, starting card is never a wild draw/roulette', () => {
+  const g = game(4);
+  for (const p of g.players) assert.equal(p.hand.length, 7);
+  assert.ok(!['wildRev4', 'roulette', 'wild6', 'wild10'].includes(g.topCard().kind));
+});
+
+test('stacking: equal-or-higher only, totals accumulate', () => {
+  const g = game(3);
+  const a2 = C('red', 'draw2'), b2 = C('blue', 'draw2'), a10 = C(null, 'wild10'), bLow = C('green', 'draw2');
+  setup(g, { hands: [[a2, ...nums('red', 2)], [b2, bLow, ...nums('blue', 2)], nums('green', 3)], top: C('red', 'num', 4), color: 'red', turn: 0 });
+  let r = g.playCard('p0', a2.id, {});
+  assert.ok(r.ok); assert.deepEqual(g.pendingStack, { total: 2, minValue: 2, fromId: 'p0' });
+  assert.equal(g.currentPlayer().id, 'p1');
+  r = g.playCard('p1', b2.id, {}); // +2 on +2 ok
+  assert.ok(r.ok); assert.equal(g.pendingStack.total, 4);
+  assert.equal(g.currentPlayer().id, 'p2');
+  r = g.drawStack('p2'); // p2 has no draw card rigged playable? p2 hand is numbers -> drawStack path
+  assert.ok(r.ok); assert.equal(g.players[2].hand.length, 3 + 4);
+  // now +6 can only be stacked by +6/+10
+  const g2 = game(2);
+  const w6 = C(null, 'wild6'), low = C('red', 'draw2'), w10 = C(null, 'wild10');
+  setup(g2, { hands: [[w6, ...nums('red', 2)], [low, w10, ...nums('blue', 2)]], top: C('red', 'num', 4), color: 'red', turn: 0 });
+  assert.ok(g2.playCard('p0', w6.id, {}).ok);
+  assert.equal(g2.pendingStack.total, 6);
+  const bad = g2.playCard('p1', low.id, {});
+  assert.equal(bad.ok, false, '+2 cannot stack on +6');
+  assert.ok(g2.playCard('p1', w10.id, { chosenColor: 'red' }).ok);
+  assert.equal(g2.pendingStack.total, 16); assert.equal(g2.pendingStack.minValue, 10);
+});
+
+test('Mercy Rule: knockout at 25 cards in the middle of drawing a stack', () => {
+  const g = game(3);
+  setup(g, { hands: [nums('red', 3), nums('blue', 24), nums('green', 3)], top: C('red', 'num', 4), color: 'red', turn: 1 });
+  g.pendingStack = { total: 6, minValue: 2, fromId: 'p0' };
+  const r = g.drawStack('p1');
+  assert.ok(r.ok);
+  const victim = g.players[1];
+  assert.equal(victim.eliminated, true);
+  assert.equal(victim.hand.length, 0);
+  assert.equal(victim.setAside.length, 25, 'stopped exactly at 25');
+  assert.ok(r.events.some(e => e.type === 'knockout' && e.playerId === 'p1'));
+  assert.equal(g.phase, 'playing', 'game continues with 2 active players');
+});
+
+test('Color Roulette: wilds do NOT count as the chosen color; victim keeps all drawn cards', () => {
+  const g = game(3);
+  const roulette = C(null, 'roulette');
+  const wild = C(null, 'wild6'); const redC = C('red', 'num', 2); const greenC = C('green', 'num', 8);
+  // drawPile pops from the end: wild first, then red, then green (the match)
+  setup(g, { hands: [[roulette, ...nums('red', 2)], nums('blue', 2), nums('yellow', 2)], top: C('red', 'num', 4), color: 'red', turn: 0, draw: [...nums('blue', 10), greenC, redC, wild] });
+  const before = g.players[1].hand.length;
+  const r = g.playCard('p0', roulette.id, { chosenColor: 'green' });
+  assert.ok(r.ok);
+  const ev = r.events.find(e => e.type === 'roulette');
+  assert.equal(ev.revealed.length, 3, 'drew wild + red + green before stopping');
+  assert.equal(g.players[1].hand.length, before + 3);
+  assert.equal(g.currentPlayer().id, 'p2', 'victim loses their turn');
+});
+
+test('Wild Reverse Draw 4 in a 2-player game rebounds onto the player who played it', () => {
+  const g = game(2);
+  const wr4 = C(null, 'wildRev4');
+  setup(g, { hands: [[wr4, ...nums('red', 2)], nums('blue', 3)], top: C('red', 'num', 4), color: 'red', turn: 0 });
+  const r = g.playCard('p0', wr4.id, { chosenColor: 'blue' });
+  assert.ok(r.ok);
+  assert.equal(g.currentPlayer().id, 'p0', 'the +4 comes back to p0');
+  assert.equal(g.pendingStack.total, 4);
+  assert.equal(g.currentColor, 'blue');
+  assert.ok(r.events.some(e => e.type === 'rebound'));
+});
+
+test('Wild Reverse Draw 4 in 3+ players reverses direction and targets the next player in the new direction', () => {
+  const g = game(3);
+  const wr4 = C(null, 'wildRev4');
+  setup(g, { hands: [[wr4, ...nums('red', 2)], nums('blue', 3), nums('green', 3)], top: C('red', 'num', 4), color: 'red', turn: 0 });
+  assert.ok(g.playCard('p0', wr4.id, { chosenColor: 'red' }).ok);
+  assert.equal(g.direction, -1);
+  assert.equal(g.currentPlayer().id, 'p2', 'previous player in old direction is the target');
+});
+
+test('Discard All sweeps every other card of that color from the hand', () => {
+  const g = game(3);
+  const da = C('red', 'discardAll');
+  setup(g, { hands: [[da, C('red', 'num', 2), C('red', 'skip'), C('blue', 'num', 5), ...nums('yellow', 1)], nums('blue', 3), nums('green', 3)], top: C('red', 'num', 3), color: 'red', turn: 0 });
+  const r = g.playCard('p0', da.id, {});
+  assert.ok(r.ok);
+  assert.deepEqual(g.players[0].hand.map(c => c.color), ['blue', 'yellow']);
+  assert.equal(g.topCard().kind, 'discardAll', 'Discard All stays on top');
+  assert.ok(r.events.some(e => e.type === 'discardAll' && e.count === 2));
+});
+
+test('7 swaps hands with the chosen player; 0 rotates all hands in the play direction', () => {
+  const g = game(3);
+  const seven = C('red', 'num', 7);
+  const hA = [seven, C('red', 'num', 1)]; const hB = nums('blue', 4); const hC = nums('green', 2);
+  setup(g, { hands: [hA, hB, hC], top: C('red', 'num', 3), color: 'red', turn: 0 });
+  assert.ok(g.playCard('p0', seven.id, { targetId: 'p1' }).ok);
+  assert.equal(g.players[0].hand.length, 4);
+  assert.equal(g.players[1].hand.length, 1);
+
+  const g2 = game(3);
+  const zero = C('red', 'num', 0);
+  const A = [zero, C('red', 'num', 9)]; const B = nums('blue', 3); const Cc = nums('green', 5);
+  setup(g2, { hands: [A, B, Cc], top: C('red', 'num', 3), color: 'red', turn: 0 });
+  assert.ok(g2.playCard('p0', zero.id, {}).ok);
+  // direction +1: A's hand -> B, B's -> C, C's -> A
+  assert.equal(g2.players[0].hand.length, 5, 'A received C hand');
+  assert.equal(g2.players[1].hand.length, 1, 'B received A hand (after playing the 0)');
+  assert.equal(g2.players[2].hand.length, 3, 'C received B hand');
+});
+
+test('UNO catch: playing to 1 card without calling makes you vulnerable; catch = +2 cards', () => {
+  const g = game(3);
+  const play = C('red', 'num', 9);
+  setup(g, { hands: [[play, C('red', 'num', 3)], nums('blue', 3), nums('green', 3)], top: C('red', 'num', 5), color: 'red', turn: 0 });
+  assert.ok(g.playCard('p0', play.id, { calledUno: false }).ok);
+  assert.equal(g.unoVulnerableId, 'p0');
+  const r = g.catchUno('p1');
+  assert.ok(r.ok);
+  assert.equal(g.players[0].hand.length, 3, '1 + 2 penalty cards');
+
+  const g2 = game(3);
+  const play2 = C('red', 'num', 9);
+  setup(g2, { hands: [[play2, C('red', 'num', 3)], nums('blue', 3), nums('green', 3)], top: C('red', 'num', 5), color: 'red', turn: 0 });
+  assert.ok(g2.playCard('p0', play2.id, { calledUno: true }).ok);
+  assert.equal(g2.unoVulnerableId, null);
+  assert.equal(g2.catchUno('p1').ok, false);
+});
+
+test('draw-until-you-can-play: keeps drawing and auto-plays the first playable card', () => {
+  const g = game(3);
+  const dead = C('green', 'num', 8); const playable = C('red', 'num', 9);
+  setup(g, {
+    hands: [[C('blue', 'num', 7)], nums('blue', 3), nums('green', 3)],
+    top: C('red', 'num', 3), color: 'red', turn: 0,
+    draw: [...nums('yellow', 10), playable, dead], // pop order: dead, then playable
+  });
+  const r = g.drawForTurn('p0');
+  assert.ok(r.ok);
+  assert.equal(g.topCard(), playable, 'the drawn playable card was played immediately');
+  assert.equal(g.players[0].hand.length, 2, 'kept the unplayable drawn card + original');
+  assert.equal(g.currentPlayer().id, 'p1');
+});
+
+test('Skip Everyone: the same player takes another turn', () => {
+  const g = game(3);
+  const sa = C('red', 'skipAll');
+  setup(g, { hands: [[sa, ...nums('red', 2)], nums('blue', 3), nums('green', 3)], top: C('red', 'num', 3), color: 'red', turn: 0 });
+  assert.ok(g.playCard('p0', sa.id, {}).ok);
+  assert.equal(g.currentPlayer().id, 'p0');
+});
+
+test('scoring: winner takes remaining hand points + 250 per Mercy elimination', () => {
+  const g = game(3);
+  const last = C('red', 'num', 5);
+  setup(g, { hands: [[last], [], [C('blue', 'skip'), C('green', 'num', 0)]], top: C('red', 'num', 3), color: 'red', turn: 0 });
+  g.players[1].eliminated = true;
+  g.players[1].setAside = [C(null, 'wild6'), C('red', 'num', 9)]; // 50 + 9
+  g.eliminatedThisRound = 1;
+  const r = g.playCard('p0', last.id, {});
+  assert.ok(r.ok);
+  const end = r.events.find(e => e.type === 'roundEnd');
+  assert.equal(end.gained, 59 + 20 + 250);
+  assert.equal(g.players[0].totalScore, 329);
+});
+
+test('deck exhaustion: discard pile (minus top) + set-aside hands are reshuffled', () => {
+  const g = game(3);
+  const top = C('red', 'num', 3);
+  setup(g, { hands: [nums('red', 2), nums('blue', 2), nums('green', 2)], top, color: 'red', turn: 0, draw: [] });
+  g.discardPile = [C('blue', 'num', 1), C('blue', 'num', 2), top];
+  const drawn = g.drawCards(g.players[0], 2, []);
+  assert.equal(drawn.length, 2);
+  assert.equal(g.topCard(), top, 'top card preserved');
+});
+
+test('bot can take a full turn without errors', () => {
+  const g = game(4);
+  g.players[0].isBot = true;
+  const r = g.botTakeTurn(g.currentPlayer().id);
+  assert.ok(r.ok);
+});
+
+test('simulation: a full 4-bot game terminates with a winner and conserved cards', () => {
+  const players = Array.from({ length: 4 }, (_, i) => ({ id: 'b' + i, name: 'Bot' + i, isBot: true }));
+  const g = new UnoGame(players, { rng: mulberry32(99), mode: 'single' });
+  let steps = 0;
+  while (g.phase === 'playing' && steps++ < 20000) {
+    const actor = g.awaiting ? g.awaiting.playerId : g.currentPlayer().id;
+    const r = g.botTakeTurn(actor);
+    assert.ok(r.ok, 'bot move failed at step ' + steps);
+  }
+  assert.notEqual(g.phase, 'playing', 'game ended');
+  assert.ok(g.winnerId, 'there is a winner');
+  const total = g.players.reduce((s, p) => s + p.hand.length + p.setAside.length, 0) + g.drawPile.length + g.discardPile.length;
+  assert.equal(total, 168, 'all 168 cards conserved at game end');
+});
+
+test('simulation: match mode accumulates scores across rounds', () => {
+  const players = Array.from({ length: 3 }, (_, i) => ({ id: 'm' + i, name: 'M' + i, isBot: true }));
+  const g = new UnoGame(players, { rng: mulberry32(7), mode: 'match' });
+  let steps = 0;
+  while (g.phase === 'playing' && steps++ < 20000) g.botTakeTurn(g.awaiting ? g.awaiting.playerId : g.currentPlayer().id);
+  assert.ok(['roundOver', 'matchOver'].includes(g.phase), 'round ended, phase=' + g.phase);
+  assert.ok(g.players.some(p => p.totalScore > 0), 'winner scored points');
+  if (g.phase === 'matchOver') {
+    assert.ok(g.players.some(p => p.totalScore >= 1000), 'match winner reached 1000');
+  } else {
+    g.startRound();
+    assert.equal(g.round, 2);
+    assert.equal(g.phase, 'playing');
+  }
+});
+
+test('15 players (new max): game creates, deals 7 each, 168 cards conserved, public state leaks no hands', () => {
+  const players = Array.from({ length: 15 }, (_, i) => ({ id: 'p' + i, name: 'P' + i }));
+  const g = new UnoGame(players, { rng: mulberry32(7) });
+  assert.equal(g.players.length, 15);
+  for (const p of g.players) assert.equal(p.hand.length, 7, 'each player dealt 7');
+  const total = g.players.reduce((s, p) => s + p.hand.length, 0) + g.drawPile.length + g.discardPile.length;
+  assert.equal(total, 168, 'all 168 cards accounted for');
+  assert.equal(g.phase, 'playing');
+  const pub = g.publicState();
+  assert.equal(pub.players.length, 15);
+  assert.ok(pub.players.every(p => p.hand === undefined && p.count === 7), 'host state has counts only, never hands');
+  assert.ok(pub.topCard && pub.turnId, 'host state has top card + current turn');
+  // a few bot turns at max capacity must not crash
+  let steps = 0;
+  while (g.phase === 'playing' && steps++ < 60) g.botTakeTurn(g.awaiting ? g.awaiting.playerId : g.currentPlayer().id);
+});
+
+test('16 players rejected (over the new max)', () => {
+  const players = Array.from({ length: 16 }, (_, i) => ({ id: 'p' + i, name: 'P' + i }));
+  assert.throws(() => new UnoGame(players), /2-15/);
+});

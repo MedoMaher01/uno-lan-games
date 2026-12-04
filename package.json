@@ -1,0 +1,17 @@
+{
+  "name": "uno-lan-games",
+  "version": "1.0.0",
+  "description": "LAN multiplayer games: UNO Show 'Em No Mercy + Mafia (Mohamed Adnan style). 100% offline over Wi-Fi/Hotspot.",
+  "type": "commonjs",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test tests/*.test.js",
+    "smoke": "node scripts/smoke.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  }
+}

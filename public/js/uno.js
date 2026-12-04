@@ -1,0 +1,214 @@
+'use strict';
+/* UNO Show 'Em No Mercy — client UI. Cards are crisp inline SVGs generated locally. */
+const COLOR_HEX = { red: '#d32f2f', yellow: '#f9a825', green: '#2e7d32', blue: '#1565c0' };
+const COLOR_NAME = { red: 'Red', yellow: 'Yellow', green: 'Green', blue: 'Blue' };
+
+function cardLabel(card) {
+  switch (card.kind) {
+    case 'num': return { big: String(card.value), small: '' };
+    case 'skip': return { big: '⊘', small: 'SKIP' };
+    case 'reverse': return { big: '⇄', small: 'REVERSE' };
+    case 'draw2': return { big: '+2', small: 'DRAW' };
+    case 'draw4c': return { big: '+4', small: 'DRAW' };
+    case 'skipAll': return { big: '⊘∀', small: 'SKIP EVERYONE' };
+    case 'discardAll': return { big: '🗑', small: 'DISCARD ALL' };
+    case 'wildRev4': return { big: '⟲+4', small: 'WILD REVERSE' };
+    case 'roulette': return { big: '🎯', small: 'COLOR ROULETTE' };
+    case 'wild6': return { big: '+6', small: 'WILD DRAW' };
+    case 'wild10': return { big: '+10', small: 'WILD DRAW' };
+    default: return { big: '?', small: '' };
+  }
+}
+function cardSVG(card, w = 76) {
+  const h = Math.round(w * 1.42);
+  const wild = !card.color;
+  const bg = wild ? '#212121' : COLOR_HEX[card.color];
+  const { big, small } = cardLabel(card);
+  const bigSize = big.length <= 2 ? 34 : big.length <= 3 ? 27 : 21;
+  const wildRing = wild
+    ? `<ellipse cx="${w / 2}" cy="${h / 2}" rx="${w * 0.34}" ry="${h * 0.3}" fill="none" stroke="#fff" stroke-width="2.5" opacity="0.85" transform="rotate(-20 ${w / 2} ${h / 2})"/>
+       <path d="M ${w / 2} ${h * 0.22} A ${w * 0.34} ${h * 0.3} 0 0 1 ${w * 0.78} ${h / 2}" fill="none" stroke="#d32f2f" stroke-width="5"/>
+       <path d="M ${w * 0.78} ${h / 2} A ${w * 0.34} ${h * 0.3} 0 0 1 ${w / 2} ${h * 0.78}" fill="none" stroke="#1565c0" stroke-width="5"/>
+       <path d="M ${w / 2} ${h * 0.78} A ${w * 0.34} ${h * 0.3} 0 0 1 ${w * 0.22} ${h / 2}" fill="none" stroke="#2e7d32" stroke-width="5"/>
+       <path d="M ${w * 0.22} ${h / 2} A ${w * 0.34} ${h * 0.3} 0 0 1 ${w / 2} ${h * 0.22}" fill="none" stroke="#f9a825" stroke-width="5"/>`
+    : `<ellipse cx="${w / 2}" cy="${h / 2}" rx="${w * 0.33}" ry="${h * 0.31}" fill="rgba(255,255,255,0.22)" transform="rotate(-20 ${w / 2} ${h / 2})"/>`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+    <rect x="1.5" y="1.5" width="${w - 3}" height="${h - 3}" rx="10" fill="${bg}" stroke="#fff" stroke-width="2.5"/>
+    ${wildRing}
+    <text x="${w / 2}" y="${h / 2 + bigSize * 0.36}" text-anchor="middle" font-size="${bigSize}" font-weight="900" fill="#fff" style="text-shadow:0 2px 3px rgba(0,0,0,.5)">${big}</text>
+    ${small ? `<text x="${w / 2}" y="${h - 8}" text-anchor="middle" font-size="8.2" font-weight="800" fill="#fff" opacity="0.95">${small}</text>` : ''}
+    <text x="7" y="17" font-size="12" font-weight="900" fill="#fff">${big}</text>
+  </svg>`;
+}
+
+const UnoUI = {
+  state: null, unoArmed: false, lastTopId: null,
+
+  onEvents(events) {
+    for (const e of events || []) {
+      switch (e.type) {
+        case 'play':
+          SoundFX.play();
+          if (['wild6', 'wild10', 'draw4c', 'wildRev4'].includes(e.card.kind)) SoundFX.slam();
+          break;
+        case 'drawOne': case 'drawStack': SoundFX.draw(); break;
+        case 'knockout': SoundFX.buzzer(); App.toast(`💀 ${this.nameOf(e.playerId)} is KNOCKED OUT by the Mercy Rule!`, 3800); break;
+        case 'roulette': {
+          let i = 0; const iv = setInterval(() => { SoundFX.tick(); if (++i > 7) clearInterval(iv); }, 110);
+          App.toast(`🎯 Color Roulette on ${this.nameOf(e.targetId)} — hunting ${COLOR_NAME[e.color]}… drew ${e.revealed.length}`, 3400);
+          break;
+        }
+        case 'swap7': SoundFX.swap(); App.toast(`7️⃣ ${this.nameOf(e.playerId)} swapped hands with ${this.nameOf(e.targetId)}!`, 3000); break;
+        case 'rotate0': SoundFX.swap(); App.toast('0️⃣ All hands rotated!', 2600); break;
+        case 'discardAll': App.toast(`🗑 ${this.nameOf(e.playerId)} discarded ${e.count} extra ${COLOR_NAME[e.color]} cards!`, 3000); break;
+        case 'unoCalled': if (e.playerId !== App.playerId) App.toast(`📢 ${this.nameOf(e.playerId)}: UNO!`, 1800); break;
+        case 'unoVulnerable': if (e.playerId !== App.playerId) { SoundFX.uno(); App.toast(`😱 ${this.nameOf(e.playerId)} forgot to call UNO — CATCH them!`, 3400); } break;
+        case 'unoCatch': SoundFX.buzzer(); App.toast(`🎣 ${this.nameOf(e.catcherId)} caught ${this.nameOf(e.targetId)}! +2 penalty cards`, 3200); break;
+        case 'roundEnd': SoundFX.win(); break;
+        case 'reshuffle': App.toast('🔀 Draw pile reshuffled', 1800); break;
+        case 'rebound': App.toast('🪃 Wild Reverse +4 rebounded onto its own player!', 3200); break;
+      }
+    }
+  },
+
+  nameOf(id) { const p = (this.state?.players || []).find(p => p.id === id); return p ? p.name : 'Player'; },
+
+  onState(st) {
+    this.state = st;
+    const me = st.me;
+    // opponents
+    $('unoOpponents').innerHTML = st.players.filter(p => p.id !== App.playerId).map(p => {
+      const danger = !p.eliminated && p.count >= 20 && p.count <= 24;
+      return `<div class="opp ${st.turnId === p.id ? 'turn' : ''} ${p.eliminated ? 'dead' : ''} ${danger ? 'danger' : ''}">
+        <div>${escapeHtml(p.name)}${p.isBot ? '' : ''}</div>
+        <div class="cnt">${p.eliminated ? '💀' : '🂠 ' + p.count}</div>
+        ${danger ? '<div class="mercy">⚠ MERCY DANGER</div>' : ''}
+        <div>${p.totalScore} pts</div></div>`;
+    }).join('');
+    // table
+    $('discardPile').innerHTML = st.topCard ? cardSVG(st.topCard, 92) : '';
+    $('drawCount').textContent = st.drawPileCount;
+    const sb = $('stackBadge');
+    if (st.pendingStack) { sb.classList.remove('hidden'); $('stackTotal').textContent = '+' + st.pendingStack.total; }
+    else sb.classList.add('hidden');
+    $('colorIndicator').innerHTML = `Color: <b style="color:${COLOR_HEX[st.currentColor]}">● ${COLOR_NAME[st.currentColor]}</b> ${st.direction === 1 ? '➡' : '⬅'} · Round ${st.round}`;
+    // status
+    const myTurn = st.turnId === App.playerId && st.phase === 'playing';
+    let status = '';
+    if (st.phase === 'roundOver' || st.phase === 'matchOver') status = `🏆 ${this.nameOf(st.winnerId)} won the round!`;
+    else if (st.awaiting) status = st.awaiting.playerId === App.playerId ? '⚡ Your drawn card must be played — choose!' : `⏳ ${this.nameOf(st.awaiting.playerId)} is choosing…`;
+    else if (myTurn) status = st.pendingStack ? `🔥 STACK +${st.pendingStack.total} — stack a draw card ≥ +${st.pendingStack.minValue} or draw it all!` : '👉 Your turn!';
+    else status = `⏳ ${this.nameOf(st.turnId)}'s turn…`;
+    if (me && me.eliminated) status = '💀 You were knocked out — spectator mode. Watch the chaos!';
+    $('unoStatus').textContent = status;
+    // actions
+    const canAct = myTurn && !st.awaiting;
+    $('drawBtn').classList.toggle('hidden', !(canAct && !st.pendingStack));
+    $('drawStackBtn').classList.toggle('hidden', !(canAct && st.pendingStack));
+    if (canAct && st.pendingStack) $('drawStackBtn').textContent = `Draw +${st.pendingStack.total} cards`;
+    const showUno = me && !me.eliminated && st.phase === 'playing' && (me.hand.length === 2 || (me.hand.length === 1 && st.unoVulnerableId === App.playerId));
+    $('unoBtn').classList.toggle('hidden', !showUno);
+    const showCatch = st.unoVulnerableId && st.unoVulnerableId !== App.playerId && me && !me.eliminated;
+    $('catchBtn').classList.toggle('hidden', !showCatch);
+    // hand
+    const legal = new Set(st.legalCardIds || []);
+    const hand = $('unoHand');
+    hand.innerHTML = '';
+    if (me) for (const card of me.hand) {
+      const div = document.createElement('div');
+      div.className = 'u-card ' + (myTurn && !st.awaiting ? (legal.has(card.id) ? 'legal' : 'illegal') : '');
+      div.innerHTML = cardSVG(card, 76);
+      div.onclick = () => this.tapCard(card, legal.has(card.id), div);
+      hand.appendChild(div);
+    }
+    // my own mercy warning
+    if (me && !me.eliminated && me.hand.length >= 20 && me.hand.length <= 24) {
+      $('unoStatus').textContent += ` ⚠️ You have ${me.hand.length} cards — 25 = KNOCKOUT!`;
+    }
+    // awaiting choice modal
+    if (st.awaiting && st.awaiting.playerId === App.playerId) this.showChoiceModal(st.awaiting);
+    else if (!st.awaiting) hideModal();
+    // round over overlay
+    this.renderOverlay(st);
+  },
+
+  tapCard(card, isLegal, el) {
+    const st = this.state;
+    if (!st || st.turnId !== App.playerId || st.awaiting) return;
+    if (!isLegal) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); SoundFX.draw(); return; }
+    const sendPlay = extra => App.action('play', { cardId: card.id, calledUno: this.unoArmed, ...extra });
+    this.unoArmed = false;
+    if (card.kind === 'wildRev4' || card.kind === 'roulette') {
+      this.pickColor(color => sendPlay({ chosenColor: color }));
+    } else if (card.kind === 'num' && card.value === 7) {
+      this.pickTarget('Choose whose hand to swap with', t => sendPlay({ targetId: t }));
+    } else sendPlay({});
+  },
+
+  pickColor(cb) {
+    showModal(`<h3>Choose a color</h3><div class="color-grid">
+      ${Object.keys(COLOR_HEX).map(c => `<button class="color-pick" style="background:${COLOR_HEX[c]}" data-c="${c}">${COLOR_NAME[c]}</button>`).join('')}
+      </div>`);
+    document.querySelectorAll('.color-pick').forEach(b => b.onclick = () => { hideModal(); cb(b.dataset.c); });
+  },
+  pickTarget(title, cb) {
+    const others = this.state.players.filter(p => p.id !== App.playerId && !p.eliminated);
+    showModal(`<h3>${title}</h3><div class="target-list">
+      ${others.map(p => `<button data-t="${p.id}">${escapeHtml(p.name)} — 🂠 ${p.count} cards</button>`).join('')}
+      </div>`);
+    document.querySelectorAll('.target-list button').forEach(b => b.onclick = () => { hideModal(); cb(b.dataset.t); });
+  },
+
+  showChoiceModal(awaiting) {
+    const card = awaiting.card;
+    let html = `<h3>⚡ You drew a card you must play!</h3><div style="display:flex;justify-content:center;margin:8px">${cardSVG(card, 84)}</div>`;
+    if (awaiting.needsColor) html += `<div class="color-grid">${Object.keys(COLOR_HEX).map(c => `<button class="color-pick" style="background:${COLOR_HEX[c]}" data-c="${c}">${COLOR_NAME[c]}</button>`).join('')}</div>`;
+    if (awaiting.needsTarget) {
+      const others = this.state.players.filter(p => p.id !== App.playerId && !p.eliminated);
+      html += `<div class="target-list">${others.map(p => `<button data-t="${p.id}">${escapeHtml(p.name)} — 🂠 ${p.count} cards</button>`).join('')}</div>`;
+    }
+    showModal(html);
+    let chosenColor = null, targetId = null;
+    const maybeSend = () => {
+      if (awaiting.needsColor && !chosenColor) return;
+      if (awaiting.needsTarget && !targetId) return;
+      hideModal();
+      App.action('choose', { chosenColor, targetId, calledUno: this.unoArmed });
+      this.unoArmed = false;
+    };
+    document.querySelectorAll('.color-pick').forEach(b => b.onclick = () => { chosenColor = b.dataset.c; document.querySelectorAll('.color-pick').forEach(x => x.style.outline = ''); b.style.outline = '3px solid #fff'; maybeSend(); });
+    document.querySelectorAll('.target-list button').forEach(b => b.onclick = () => { targetId = b.dataset.t; maybeSend(); });
+  },
+
+  renderOverlay(st) {
+    const ov = $('unoOverlay');
+    if (st.phase !== 'roundOver' && st.phase !== 'matchOver') { ov.classList.add('hidden'); return; }
+    const s = st.lastRoundScores || { gained: 0, breakdown: {}, mercyBonus: 0 };
+    const rows = st.players.map(p => `<tr><td>${escapeHtml(p.name)}</td><td>${s.breakdown[p.id] ?? 0} pts left</td><td><b>${p.totalScore}</b> total</td></tr>`).join('');
+    const matchDone = st.mode === 'match' && st.phase === 'matchOver';
+    ov.innerHTML = `<div class="panel">
+      <div class="big-emoji">${matchDone ? '👑' : '🏆'}</div>
+      <h2>${escapeHtml(this.nameOf(matchDone ? st.matchWinnerId : st.winnerId))} ${matchDone ? 'wins the MATCH!' : 'wins the round!'}</h2>
+      <p>+${s.gained} points${s.mercyBonus ? ` (incl. ${s.mercyBonus} Mercy knockout bonus)` : ''}</p>
+      <table class="score-table">${rows}</table>
+      ${App.isHost ? (matchDone
+        ? `<button class="btn" onclick="App.send({type:'backToLobby'});setTimeout(()=>App.send({type:'start'}),150)">🔄 Start a new match</button>`
+        : `<button class="btn" onclick="App.action('nextRound')">▶ Next Round</button>`) +
+      `<button class="btn danger" onclick="App.send({type:'backToLobby'})">Back to Lobby</button>`
+      : '<p class="hint">Waiting for the host…</p>'}
+    </div>`;
+    ov.classList.remove('hidden');
+  },
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  $('drawBtn').onclick = () => { App.action('draw', { calledUno: UnoUI.unoArmed }); UnoUI.unoArmed = false; };
+  $('drawStackBtn').onclick = () => App.action('drawStack');
+  $('catchBtn').onclick = () => App.action('catch');
+  $('unoBtn').onclick = () => {
+    const st = UnoUI.state;
+    if (st && st.unoVulnerableId === App.playerId) { App.action('callUno'); return; }
+    UnoUI.unoArmed = true; SoundFX.uno();
+    App.toast('📢 UNO armed — now play your card!', 1500);
+  };
+});

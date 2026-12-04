@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>LAN Games — UNO No Mercy + Mafia</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div id="brand">🎮 LAN Games</div>
+    <div id="roomBadge" class="hidden">Room <b id="roomCodeBadge"></b></div>
+    <button id="muteBtn" title="Sound on/off">🔊</button>
+  </header>
+
+  <!-- HOME -->
+  <section id="screen-home" class="screen">
+    <h1>Play together.<br><span class="dim">No internet needed.</span></h1>
+    <label class="fld">Your name
+      <input id="nameInput" type="text" maxlength="20" placeholder="e.g. Ahmed" autocomplete="off">
+    </label>
+    <div class="card-menu">
+      <button class="big-btn uno-btn" id="createUnoBtn">🃏 Create UNO<br><small>Show 'Em No Mercy — 168 cards, 2-15 players</small></button>
+      <button class="big-btn mafia-btn" id="createMafiaBtn">🌙 إنشاء لعبة مافيا<br><small>ستايل محمد عدنان — 5-15 لاعباً</small></button>
+    </div>
+    <div class="join-box">
+      <label class="fld">Join a room
+        <div class="join-row">
+          <input id="joinCodeInput" type="text" maxlength="4" placeholder="CODE" autocomplete="off" style="text-transform:uppercase">
+          <button id="joinBtn" class="btn">Join</button>
+        </div>
+      </label>
+    </div>
+    <p class="hint">📶 Everyone must be connected to the <b>same Wi-Fi or hotspot</b> as the host device.</p>
+    <p style="text-align:center"><a class="btn" href="/host" style="display:inline-block;text-decoration:none">📺 شاشة الهوست — Host Screen (شاشة عرض فقط)</a></p>
+    <p style="text-align:center"><a class="btn" href="/guide.html" style="display:inline-block;text-decoration:none">📖 شرح الكروت — Card Guide (UNO + مافيا)</a></p>
+  </section>
+
+  <!-- LOBBY -->
+  <section id="screen-lobby" class="screen hidden">
+    <h2 id="lobbyTitle">Lobby</h2>
+    <div class="qr-box">
+      <img id="qrImg" alt="QR code to join">
+      <div class="join-url" id="joinUrl"></div>
+      <div class="room-code-big" id="roomCodeBig"></div>
+      <p class="hint">Scan the QR or open the link, then enter the room code.</p>
+    </div>
+    <ul id="playerList" class="player-list"></ul>
+    <div id="hostControls" class="hidden">
+      <div id="unoOptions" class="opt-box hidden">
+        <label>Mode:
+          <select id="modeSelect">
+            <option value="single">Single Round</option>
+            <option value="match">Match — first to 1000 pts</option>
+          </select>
+        </label>
+        <button id="addBotBtn" class="btn small">+ Add Bot 🤖</button>
+      </div>
+      <div id="mafiaOptions" class="opt-box hidden">
+        <label>وقت النقاش (ثواني):
+          <select id="discussSelect">
+            <option value="45">45</option>
+            <option value="60" selected>60</option>
+            <option value="90">90</option>
+            <option value="120">120</option>
+          </select>
+        </label>
+      </div>
+      <button id="startBtn" class="big-btn go-btn">▶ Start Game</button>
+    </div>
+    <p id="waitHost" class="hint hidden">Waiting for the host to start…</p>
+    <p style="text-align:center"><a class="btn small" href="/host" target="_blank" style="display:inline-block;text-decoration:none">📺 افتح شاشة الهوست على اللابتوب</a> <a class="btn small" href="/guide.html" target="_blank" style="display:inline-block;text-decoration:none">📖 شرح الكروت</a></p>
+    <button id="leaveBtn" class="btn danger small">Leave room</button>
+  </section>
+
+  <!-- UNO -->
+  <section id="screen-uno" class="screen hidden">
+    <div id="unoOpponents"></div>
+    <div id="unoTable">
+      <div id="drawPile" class="pile"><div class="pile-label">DRAW<br><span id="drawCount"></span></div></div>
+      <div id="discardPile" class="pile"></div>
+      <div id="stackBadge" class="hidden">STACK <span id="stackTotal"></span></div>
+      <div id="colorIndicator"></div>
+    </div>
+    <div id="unoStatus" class="status-line"></div>
+    <div id="unoActions">
+      <button id="unoBtn" class="uno-call-btn hidden">UNO!</button>
+      <button id="catchBtn" class="catch-btn hidden">😱 CATCH!</button>
+      <button id="drawBtn" class="btn hidden">Draw until playable</button>
+      <button id="drawStackBtn" class="btn danger hidden">Draw the stack</button>
+      <a class="btn small" href="/guide.html" target="_blank" style="text-decoration:none">📖 شرح الكروت</a>
+    </div>
+    <div id="unoHand"></div>
+    <div id="unoOverlay" class="overlay hidden"></div>
+  </section>
+
+  <!-- MAFIA -->
+  <section id="screen-mafia" class="screen hidden" dir="rtl" lang="ar">
+    <div id="mafiaPhase" class="mafia-phase"></div>
+    <div id="mafiaMain"></div>
+    <div id="mafiaPlayers"></div>
+    <h3 class="mafia-log-title">📜 أحداث المدينة</h3>
+    <ul id="mafiaLog" class="mafia-log"></ul>
+  </section>
+
+  <!-- MODAL -->
+  <div id="modal" class="overlay hidden"><div class="modal-box" id="modalBox"></div></div>
+  <div id="toast" class="hidden"></div>
+</div>
+<script src="/js/sound.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/uno.js"></script>
+<script src="/js/mafia.js"></script>
+</body>
+</html>
