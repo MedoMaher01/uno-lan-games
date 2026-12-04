@@ -13,10 +13,12 @@ const { WebSocketServer } = require('ws');
 const QRCode = require('qrcode');
 const { UnoGame } = require('../engine/uno.js');
 const { MafiaGame } = require('../engine/mafia.js');
+const { ScrewGame } = require('../engine/screw.js');
 
 const PORT = process.env.PORT || 3000;
 const UNO_MIN = 2, UNO_MAX = 15;
 const MAFIA_MIN = 5, MAFIA_MAX = 15;
+const SCREW_MIN = 2, SCREW_MAX = 10;
 
 // ---------- LAN / hotspot IP detection ----------
 function lanCandidates() {
@@ -71,7 +73,7 @@ function makeRoom(game, hostName) {
     code: newCode(), game, hostId: null,
     players: new Map(), // id -> {id,name,token,isBot,ws}
     watchers: new Set(), // host display screens (شاشة الهوست) — never players, public state only
-    engine: null, options: game === 'uno' ? { mode: 'single' } : { discussionSeconds: 60 },
+    engine: null, options: game === 'uno' ? { mode: 'single' } : game === 'screw' ? { version: 'classic', deckConfig: null, matchTarget: 100 } : { discussionSeconds: 60 },
     timer: null, botTimer: null,
   };
   const host = addPlayer(room, hostName, false);
@@ -108,6 +110,7 @@ const HOST_PRIVATE_EVENTS = new Set(['detectiveCheck', 'mafiaVote', 'doctorSave'
 function hostSafeEvents(events) {
   return events
     .filter(e => !HOST_PRIVATE_EVENTS.has(e.type))
+    .filter(e => !e.privateTo) // per-player secrets (e.g. Screw peeks) never reach the host screen
     .map(e => (e.type === 'awaitingChoice' ? { ...e, card: undefined } : e)); // drawn card stays private until played
 }
 
@@ -115,8 +118,9 @@ function broadcastState(room, events = []) {
   if (!room.engine) return;
   for (const p of room.players.values()) {
     if (!p.ws) continue;
-    // detective investigation results are private — filter those events per player
-    const safeEvents = events.filter(e => e.type !== 'detectiveCheck' || e.playerId === p.id);
+    // detective investigation results are private — filter those events per player;
+    // events carrying `privateTo` (Screw peeks) go only to that player
+    const safeEvents = events.filter(e => (e.type !== 'detectiveCheck' || e.playerId === p.id) && (!e.privateTo || e.privateTo === p.id));
     send(p.ws, { type: 'events', events: safeEvents });
     send(p.ws, { type: 'state', state: room.engine.stateFor(p.id) });
   }
@@ -185,6 +189,8 @@ function startGame(room) {
   const humansAndBots = [...room.players.values()];
   if (room.game === 'uno') {
     room.engine = new UnoGame(humansAndBots.map(p => ({ id: p.id, name: p.name, isBot: p.isBot })), { mode: room.options.mode });
+  } else if (room.game === 'screw') {
+    room.engine = new ScrewGame(humansAndBots.map(p => ({ id: p.id, name: p.name })), { version: room.options.version, deckConfig: room.options.deckConfig || undefined, matchTarget: room.options.matchTarget });
   } else {
     room.engine = new MafiaGame(humansAndBots.map(p => ({ id: p.id, name: p.name })), { discussionSeconds: room.options.discussionSeconds });
   }
@@ -206,6 +212,24 @@ function handleGameAction(room, player, msg) {
       case 'catch': r = g.catchUno(player.id); break;
       case 'nextRound':
         if (player.id === room.hostId && (g.phase === 'roundOver')) { g.startRound(); r = { ok: true, events: g.lastEvents }; }
+        else r = { ok: false, error: 'فقط المضيف يبدأ الجولة التالية' };
+        break;
+    }
+  } else if (room.game === 'screw') {
+    switch (msg.action) {
+      case 'peek': r = g.peek(player.id, msg.cardIndex); break;
+      case 'drawDeck': r = g.drawDeck(player.id); break;
+      case 'swapDrawn': r = g.swapDrawn(player.id, msg.cardIndex); break;
+      case 'discardDrawn': r = g.discardDrawn(player.id); break;
+      case 'activate': r = g.activateDrawn(player.id); break;
+      case 'command': r = g.command(player.id, msg.payload || {}); break;
+      case 'takeDiscard': r = g.takeDiscard(player.id, msg.cardIndex); break;
+      case 'basra': r = g.basra(player.id, msg.cardIndex); break;
+      case 'callScrew': r = g.callScrew(player.id, msg.guessId ?? null); break;
+      case 'boomDiscard': r = g.boomDiscard(player.id, msg.cardIndex); break;
+      case 'playOscar': r = g.playOscar(player.id); break;
+      case 'nextRound':
+        if (player.id === room.hostId && g.phase === 'roundOver') r = g.nextRound();
         else r = { ok: false, error: 'فقط المضيف يبدأ الجولة التالية' };
         break;
     }
@@ -232,7 +256,7 @@ wss.on('connection', ws => {
     try {
       switch (msg.type) {
         case 'create': {
-          const game = msg.game === 'mafia' ? 'mafia' : 'uno';
+          const game = msg.game === 'mafia' ? 'mafia' : msg.game === 'screw' ? 'screw' : 'uno';
           const made = makeRoom(game, msg.name);
           room = made.room; player = made.host; player.ws = ws;
           send(ws, { type: 'created', code: room.code, playerId: player.id, token: player.token });
@@ -243,7 +267,7 @@ wss.on('connection', ws => {
           const r = rooms.get(String(msg.code || '').toUpperCase());
           if (!r) return send(ws, { type: 'error', message: 'Room not found / الغرفة غير موجودة' });
           if (r.engine) return send(ws, { type: 'error', message: 'Game already started / اللعبة بدأت' });
-          const max = r.game === 'uno' ? UNO_MAX : MAFIA_MAX;
+          const max = r.game === 'uno' ? UNO_MAX : r.game === 'screw' ? SCREW_MAX : MAFIA_MAX;
           if (r.players.size >= max) return send(ws, { type: 'error', message: 'Room is full / الغرفة ممتلئة' });
           room = r; player = addPlayer(room, msg.name, false); player.ws = ws;
           send(ws, { type: 'joined', code: room.code, playerId: player.id, token: player.token });
@@ -286,6 +310,8 @@ wss.on('connection', ws => {
           const n = room.players.size;
           if (room.game === 'uno' && (n < UNO_MIN || n > UNO_MAX)) return send(ws, { type: 'error', message: `UNO needs ${UNO_MIN}-${UNO_MAX} players` });
           if (room.game === 'mafia' && (n < MAFIA_MIN || n > MAFIA_MAX)) return send(ws, { type: 'error', message: `المافيا تحتاج ${MAFIA_MIN}-${MAFIA_MAX} لاعباً` });
+          if (room.game === 'screw' && (n < SCREW_MIN || n > SCREW_MAX)) return send(ws, { type: 'error', message: `سكرو تحتاج ${SCREW_MIN}-${SCREW_MAX} لاعبين` });
+          if (room.game === 'screw' && room.options.version === 'saheb' && n < 4) return send(ws, { type: 'error', message: 'صاحب صاحبه تحتاج ٤ لاعبين على الأقل (فرق)' });
           startGame(room);
           break;
         }

@@ -135,7 +135,7 @@ const Host = {
   onMessage(msg) {
     if (msg.type === 'watching') {
       this.game = msg.game;
-      $('connStatus').textContent = `👀 بتعرض غرفة ${msg.code} — ${msg.game === 'uno' ? 'UNO' : 'المافيا'}`;
+      $('connStatus').textContent = `👀 بتعرض غرفة ${msg.code} — ${msg.game === 'uno' ? 'UNO' : msg.game === 'screw' ? 'سكرو' : 'المافيا'}`;
     } else if (msg.type === 'lobby') {
       for (const p of msg.players) this.names[p.id] = p.name;
       if (!msg.inGame) this.renderLobby(msg);
@@ -145,6 +145,7 @@ const Host = {
       this.state = msg.state;
       for (const p of msg.state.players || []) this.names[p.id] = p.name;
       if (msg.state.game === 'uno') this.renderUno(msg.state);
+      else if (msg.state.game === 'screw') this.renderScrew(msg.state);
       else this.renderMafia(msg.state);
     } else if (msg.type === 'error') {
       $('connStatus').textContent = '⚠️ ' + msg.message;
@@ -153,14 +154,14 @@ const Host = {
   nameOf(id) { return this.names[id] || 'لاعب'; },
 
   show(view) {
-    for (const v of ['waitingView', 'hostLobby', 'hostUno', 'hostMafia'])
+    for (const v of ['waitingView', 'hostLobby', 'hostUno', 'hostMafia', 'hostScrew'])
       $(v).classList.toggle('hidden', v !== view);
   },
 
   renderLobby(L) {
     this.show('hostLobby');
     $('lobbyCode').textContent = L.code;
-    $('lobbyGameName').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : '🌙 لعبة المافيا';
+    $('lobbyGameName').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : L.game === 'screw' ? '🎴 لعبة سكرو' : '🌙 لعبة المافيا';
     $('lobbyPlayers').innerHTML = L.players.map(p => esc(p.name)).join(' • ') || 'لا يوجد لاعبون بعد';
   },
 
@@ -178,8 +179,26 @@ const Host = {
         case 'unoVulnerable': this.pushFeed(`😱 ${this.nameOf(e.playerId)} عنده كارت واحد ونسي يقول UNO!`); break;
         case 'rebound': this.pushFeed('🪃 الـ+4 رجعت على اللي لعبها!'); break;
         case 'reshuffle': this.pushFeed('🔀 كومة السحب اتخلطت من جديد'); break;
-        case 'roundEnd': this.pushFeed(`🏆 ${this.nameOf(e.winnerId)} كسب الجولة (+${e.gained} نقطة)`); break;
-        case 'matchEnd': this.pushFeed(`👑 ${this.nameOf(e.winnerId)} كسب الماتش كله!`); break;
+        case 'roundEnd':
+          if (this.game === 'screw' || (this.state && this.state.game === 'screw')) {
+            const names = (e.winners || []).map(id => this.nameOf(id)).join(' و');
+            this.pushScrewFeed(`🏆 كسب الجولة: ${names}${e.doubled ? ' — وسكور السكرو اتدبل!' : ''}${e.thief && e.thief.stolen ? ' — والحرامي سرق السكور! 🥷' : ''}`);
+          } else this.pushFeed(`🏆 ${this.nameOf(e.winnerId)} كسب الجولة (+${e.gained} نقطة)`);
+          break;
+        case 'matchEnd':
+          if (this.game === 'screw' || (this.state && this.state.game === 'screw')) {
+            this.pushScrewFeed(`💀 خلص الماتش! المسكرود: ${(e.loserIds || []).map(id => this.nameOf(id)).join(' و')}`);
+          } else this.pushFeed(`👑 ${this.nameOf(e.winnerId)} كسب الماتش كله!`);
+          break;
+        // --- Screw feed ---
+        case 'screwCall': this.pushScrewFeed(`📢 ${this.nameOf(e.playerId)} قال سكرووو!${e.forced ? ' (إجباري)' : ''}`); break;
+        case 'madfaa': this.pushScrewFeed(`💥 ${this.nameOf(e.playerId)} ضرب المدفع على ${this.nameOf(e.targetId)} — ورقه بقى مكشوف!`); break;
+        case 'basra': this.pushScrewFeed(`✨ ${this.nameOf(e.playerId)} بصّر!`); break;
+        case 'boom': this.pushScrewFeed('💣 البوم فرقعت — الكل بيبصّر كارت!'); break;
+        case 'oscarScream': this.pushScrewFeed(`🦣 ${this.nameOf(e.playerId)} صرخ صرخة أوسكار — الجولة اتعادت!`); break;
+        case 'blindSwap': this.pushScrewFeed(`🔀 ${this.nameOf(e.playerId)} بدّل عمياني مع ${this.nameOf(e.targetId)}`); break;
+        case 'give': this.pushScrewFeed(`🎁 ${this.nameOf(e.playerId)} ادّى كارت لـ${this.nameOf(e.targetId)}`); break;
+        case 'skip': this.pushScrewFeed(`🏓 ${this.nameOf(e.playerId)} اتفوّت دوره!`); break;
       }
     }
   },
@@ -187,6 +206,43 @@ const Host = {
     this.feed.unshift(text);
     this.feed = this.feed.slice(0, 5);
     $('unoFeed').innerHTML = this.feed.map(f => `<li>${esc(f)}</li>`).join('');
+  },
+  pushScrewFeed(text) {
+    this.feed.unshift(text);
+    this.feed = this.feed.slice(0, 5);
+    const el = $('screwFeed');
+    if (el) el.innerHTML = this.feed.map(f => `<li>${esc(f)}</li>`).join('');
+  },
+
+  // ---------- Screw rendering (public info only) ----------
+  renderScrew(st) {
+    this.show('hostScrew');
+    const VN = { classic: '🃏 سكرو كلاسيك', harami: '🥷 سكرو الحرامي', saheb: '🤝 صاحب صاحبه', oscar: '🦣 سكرو أوسكار', mesaharaty: '🌙 سكرو المسحراتي' };
+    const TL = { num1: '١', num2: '٢', num3: '٣', num4: '٤', num5: '٥', num6: '٦', cmd7: '٧ 👁️', cmd8: '٨ 👁️', cmd9: '٩ 👀', cmd10: '١٠ 👀', cmdSwap: 'خد وهات 🔀', cmdGive: 'خد بس 🎁', cmdPeekAll: 'كعب داير 🔄', cmdBasra: 'بصرة ✨', cmdKingSwap: 'كين سواب 👑', cmdWild: 'على كيفك 🎲', plus20: '+٢٠ 🔥', minus1: '−١ 💚', screwRed: 'سكرو 🔴', screwGreen: 'سكرو 🟢', thief: 'الحرامي 🥷', ping: 'بينج 🏓', pong: 'بونج 🏓', boom: 'البوم 💣', lifeJacket: 'لايف جاكت 🛟', oscarScream: 'صرخة أوسكار 🦣', mesaharaty: 'المسحراتي 📣', khashaf: 'الخشاف 🥤', madfaa: 'المدفع 💥' };
+    let banner;
+    if (st.matchOver) banner = `💀 خلص الماتش! المسكرود: ${(st.matchOver.loserIds || []).map(id => esc(this.nameOf(id))).join(' و')} — وكسبان الماتش: ${(st.matchOver.winnerIds || []).map(id => esc(this.nameOf(id))).join(' و')} 🏆`;
+    else if (st.phase === 'roundOver' && st.lastRound) banner = `🏆 كسب الجولة ${st.lastRound.round}: ${(st.lastRound.winners || []).map(id => esc(this.nameOf(id))).join(' و')}`;
+    else if (st.phase === 'peek') banner = `${VN[st.version] || 'سكرو'} — 👀 الكل بيبص في كارتين`;
+    else banner = `${VN[st.version] || 'سكرو'} — 🎯 دور: ${st.turnId ? esc(this.nameOf(st.turnId)) : '—'}${st.screwCallerId ? ` · 📢 ${esc(this.nameOf(st.screwCallerId))} قال سكرو!` : ''}`;
+    $('screwBanner').textContent = banner;
+    $('screwDrawCount').textContent = st.drawPileCount;
+    $('screwRound').textContent = st.round;
+    $('screwTopHost').innerHTML = st.topDiscard
+      ? `<div style="display:inline-block;background:#37474f;border:2.5px solid #fff;border-radius:12px;padding:16px 20px;font-size:24px;font-weight:900;color:#fff">${TL[st.topDiscard.type] || st.topDiscard.type}</div>`
+      : '<div style="color:#90a4ae;font-weight:800">فاضي</div>';
+    $('screwPlayers').innerHTML = st.players.map(p => `
+      <div class="p-chip ${st.turnId === p.id && st.phase === 'playing' ? 'turn' : ''}">
+        <div class="pname">${esc(p.name)}${p.team !== null && p.team !== undefined ? ` · فريق ${p.team + 1}` : ''}</div>
+        <div class="pcount">🂠 ${p.count}</div>
+        ${st.phase === 'roundOver' && p.roundTotal !== undefined ? `<div style="font-weight:800">مجموعه: ${p.roundTotal}</div>` : ''}
+        <div class="pscore">${p.totalScore} نقطة كلية</div>
+      </div>`).join('');
+    const res = $('screwResult');
+    if (st.phase === 'roundOver' && st.lastRound) {
+      const lr = st.lastRound;
+      const rows = st.players.map(p => `<tr><td>${esc(p.name)}</td><td>${(p.hand || []).map(c => TL[c.type] || c.type).join(' · ')}</td><td>${lr.roundScores[p.id] ?? 0} نقطة الجولة</td><td><b>${p.totalScore}</b> مجموع</td></tr>`).join('');
+      res.innerHTML = `<table class="score-table">${rows}</table>${lr.doubled ? '<div class="announce">✖️ سكور اللي قال سكرو اتضرب في اتنين!</div>' : ''}${lr.thief && lr.thief.stolen ? '<div class="announce">🥷 الحرامي سرق سكور اللي قال سكرو!</div>' : ''}${st.matchOver ? '<div class="announce">💀 الماتش خلص — المسكرود هو صاحب أعلى مجموع!</div>' : ''}`;
+    } else res.innerHTML = '';
   },
 
   narrate(e) {

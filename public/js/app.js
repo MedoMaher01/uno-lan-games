@@ -15,6 +15,7 @@ const App = {
 
     $('createUnoBtn').onclick = () => this.create('uno');
     $('createMafiaBtn').onclick = () => this.create('mafia');
+    $('createScrewBtn').onclick = () => this.create('screw');
     $('joinBtn').onclick = () => this.join();
     $('startBtn').onclick = () => this.send({ type: 'start' });
     $('addBotBtn').onclick = () => this.send({ type: 'addBot' });
@@ -62,12 +63,14 @@ const App = {
       this.lobby = msg; this.game = msg.game;
       this.isHost = msg.hostId === this.playerId;
       if (!msg.inGame) { this.showScreen('lobby'); this.renderLobby(); }
-      else if (msg.game === 'uno') this.showScreen('uno'); else this.showScreen('mafia');
+      else this.showScreen(msg.game);
     } else if (msg.type === 'state') {
       if (msg.state.game === 'uno') { this.showScreen('uno'); UnoUI.onState(msg.state); }
+      else if (msg.state.game === 'screw') { this.showScreen('screw'); ScrewUI.onState(msg.state); }
       else { this.showScreen('mafia'); MafiaUI.onState(msg.state); }
     } else if (msg.type === 'events') {
       if (this.game === 'uno') UnoUI.onEvents(msg.events);
+      else if (this.game === 'screw') ScrewUI.onEvents(msg.events);
       else MafiaUI.onEvents(msg.events);
     } else if (msg.type === 'error') {
       this.toast(msg.message);
@@ -75,30 +78,34 @@ const App = {
   },
 
   showScreen(name) {
-    for (const s of ['home', 'lobby', 'uno', 'mafia']) $('screen-' + s).classList.toggle('hidden', s !== name);
+    for (const s of ['home', 'lobby', 'uno', 'mafia', 'screw']) $('screen-' + s).classList.toggle('hidden', s !== name);
     $('roomBadge').classList.toggle('hidden', !this.code || name === 'home');
     if (this.code) $('roomCodeBadge').textContent = this.code;
   },
 
   renderLobby() {
     const L = this.lobby;
-    $('lobbyTitle').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : '🌙 لعبة المافيا';
+    $('lobbyTitle').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : L.game === 'screw' ? '🎴 لعبة سكرو' : '🌙 لعبة المافيا';
     $('joinUrl').textContent = L.joinUrl;
     $('qrImg').src = '/api/qr?text=' + encodeURIComponent(L.joinUrl);
     $('roomCodeBig').textContent = L.code;
     $('unoOptions').classList.toggle('hidden', L.game !== 'uno');
     $('mafiaOptions').classList.toggle('hidden', L.game !== 'mafia');
+    $('screwOptions').classList.toggle('hidden', L.game !== 'screw');
     $('hostControls').classList.toggle('hidden', !this.isHost);
     $('waitHost').classList.toggle('hidden', this.isHost);
     if (L.game === 'uno') $('modeSelect').value = L.options.mode || 'single';
     if (L.game === 'mafia') $('discussSelect').value = String(L.options.discussionSeconds || 60);
+    if (L.game === 'screw') ScrewLobby.render(L);
     $('playerList').innerHTML = L.players.map(p => `
       <li><span class="dot ${p.connected || p.isBot ? '' : 'off'}"></span>
       <span>${escapeHtml(p.name)}${p.id === L.hostId ? ' 👑' : ''}${p.id === this.playerId ? ' (you)' : ''}</span>
       ${this.isHost && p.isBot ? `<button class="btn small danger kick" onclick="App.send({type:'removeBot',playerId:'${p.id}'})">✕</button>` : ''}
       </li>`).join('');
     const n = L.players.length;
-    const need = L.game === 'uno' ? (n < 2 ? ` — need ${2 - n} more` : '') : (n < 5 ? ` — need ${5 - n} more (٥-١٥ لاعباً)` : '');
+    const need = L.game === 'uno' ? (n < 2 ? ` — need ${2 - n} more` : '')
+      : L.game === 'screw' ? (n < 2 ? ` — محتاج ${2 - n} كمان` : (L.options.version === 'saheb' && n < 4 ? ' — صاحب صاحبه محتاجة ٤ على الأقل' : ''))
+      : (n < 5 ? ` — need ${5 - n} more (٥-١٥ لاعباً)` : '');
     $('startBtn').textContent = `▶ Start Game (${n} players)${need}`;
   },
 
