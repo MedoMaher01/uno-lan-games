@@ -79,11 +79,24 @@ const CARD_TYPES = {
 
 const COMMANDS = ['peekOwn', 'peekOther', 'swap', 'give', 'peekAll', 'basra', 'kingSwap', 'ping', 'pong'];
 
-// Deck presets per version. Counts grounded in the videos where stated
-// (King Swap x1, خد بس x1, خد وهات >=3, numbers >=4 — see RULES-SPEC.md);
-// the rest are documented assumptions. All counts are host-editable, and for
-// 5+ players the preset is automatically DOUBLED ("كوتشينتين" — the show's
-// own rule) unless the host supplied an explicit deck config.
+// Deck presets per version. All counts are host-editable, and for 5+ players
+// the preset is automatically DOUBLED ("كوتشينتين" — the show's own rule)
+// unless the host supplied an explicit deck config.
+//
+// CLASSIC_DECK is the EXACT deck shown in the official rules video
+// (frames-sheet: «أربعة كروت من كل رقم» for 1-6 and 7-10, خد وهات x4,
+// كعب داير x2, البصرة x2, +20 x4, -1 x1, سكرو أحمر x2, سكرو أخضر x2 — 57
+// cards, and NO خد بس / كين سواب / على كيفك in the classic deck).
+const CLASSIC_DECK = {
+  num1: 4, num2: 4, num3: 4, num4: 4, num5: 4, num6: 4,
+  cmd7: 4, cmd8: 4, cmd9: 4, cmd10: 4,
+  cmdSwap: 4, cmdPeekAll: 2, cmdBasra: 2,
+  plus20: 4, minus1: 1, screwRed: 2, screwGreen: 2,
+};
+// Base deck for the season-2 family (Harami / Saheb / Oscar / Mesaharaty).
+// Counts grounded in the videos where stated (King Swap x1, خد بس x1,
+// خد وهات >=3, numbers >=4 — see RULES-SPEC.md); the rest are documented
+// assumptions.
 const BASE_DECK = {
   num1: 4, num2: 4, num3: 4, num4: 4, num5: 4, num6: 4,
   cmd7: 2, cmd8: 2, cmd9: 2, cmd10: 2,
@@ -91,18 +104,27 @@ const BASE_DECK = {
   plus20: 3, minus1: 2, screwRed: 1, screwGreen: 1,
 };
 const VERSIONS = {
-  classic:    { ar: 'سكرو كلاسيك',        en: 'Classic',        icon: '🃏', deck: { ...BASE_DECK }, doubling: true },
+  classic:    { ar: 'سكرو كلاسيك',        en: 'Classic',        icon: '🃏', deck: { ...CLASSIC_DECK }, doubling: true },
   harami:     { ar: 'سكرو الحرامي',       en: 'The Thief',      icon: '🥷', deck: { ...BASE_DECK, thief: 2 }, doubling: false },
   saheb:      { ar: 'سكرو صاحب صاحبه',    en: 'Saheb Sahebo (teams)', icon: '🤝', deck: { ...BASE_DECK, ping: 2, pong: 2 }, doubling: false, teams: true },
   oscar:      { ar: 'سكرو أوسكار',        en: 'Oscar',          icon: '🦣', deck: { ...BASE_DECK, boom: 2, lifeJacket: 2, oscarScream: 1 }, doubling: true },
   mesaharaty: { ar: 'سكرو المسحراتي — نسخة رمضان', en: 'Mesaharaty (Ramadan)', icon: '🌙', deck: { ...BASE_DECK, thief: 1, mesaharaty: 1, khashaf: 2, madfaa: 2 }, doubling: true },
+  // التخصيص: a mode of its own — the host builds the deck from the FULL card
+  // pool with completely free counts. No preset: a deck config is required
+  // (see the constructor validation). Doubling follows the classic family.
+  custom:     { ar: 'التخصيص',            en: 'Custom',         icon: '🎛️', deck: {}, doubling: true },
 };
 
 let cardSeq = 1;
 function makeCard(type) {
   const t = CARD_TYPES[type];
   if (!t) throw new Error('unknown card type: ' + type);
-  return { id: 's' + (cardSeq++), type, kind: t.kind, value: t.value, cmd: t.cmd || null, knownBy: new Set(), faceUp: false };
+  // `faceUp` is the مدفع PUBLIC flag only: set by المدفع, carried across
+  // swaps, cleared when the card enters the discard pile. There is NO
+  // persistent "who saw this card" memory in the engine — every look
+  // (peek / 7-10 / كعب داير / King Swap) is a one-time private event and
+  // the card flips face-down again immediately (memory is the game).
+  return { id: 's' + (cardSeq++), type, kind: t.kind, value: t.value, cmd: t.cmd || null, faceUp: false };
 }
 function buildDeck(config) {
   const deck = [];
@@ -146,12 +168,25 @@ class ScrewGame {
     const vinfo = VERSIONS[this.version];
     if (vinfo.teams && players.length < 4) throw new Error('Saheb Sahebo needs at least 4 players');
     this.rng = options.rng || Math.random;
-    this.deckConfig = { ...(options.deckConfig || vinfo.deck) };
-    // The show's own scaling: one deck serves up to 4 players, more players
-    // play with two decks ("كوتشينتين"). Presets only — an explicit host
-    // deck config is always used exactly as given.
-    if (!options.deckConfig && players.length > 4) {
-      for (const k of Object.keys(this.deckConfig)) this.deckConfig[k] *= 2;
+    if (this.version === 'custom') {
+      // التخصيص: the deck is EXACTLY the host's chosen map from the full card
+      // pool (free counts per type) — used as given, never auto-doubled. A
+      // config is required and must be able to deal a round: at least
+      // 4 cards per player + 1 card for the ground. Anything else BLOCKS the
+      // start with a clear message (the chosen validation for custom mode).
+      if (!options.deckConfig) throw new Error('نسخة التخصيص لازم تظبيط الكروت الأول: اختار أنواع الكروت وعدد كل نوع من لوحة التخصيص في اللوبي');
+      const total = Object.values(options.deckConfig).reduce((s, n) => s + (Math.max(0, Math.floor(n) || 0)), 0);
+      const min = players.length * 4 + 1;
+      if (total < min) throw new Error(`الكوتشينة صغيرة قوي: عندك ${total} كارت ومحتاج على الأقل ${min} كارت عشان ${players.length} لاعبين (٤ كروت لكل لاعب + كارت للأرض) — زوّد كروت من لوحة التخصيص`);
+      this.deckConfig = { ...options.deckConfig };
+    } else {
+      this.deckConfig = { ...(options.deckConfig || vinfo.deck) };
+      // The show's own scaling: one deck serves up to 4 players, more players
+      // play with two decks ("كوتشينتين"). Presets only — an explicit host
+      // deck config is always used exactly as given.
+      if (!options.deckConfig && players.length > 4) {
+        for (const k of Object.keys(this.deckConfig)) this.deckConfig[k] *= 2;
+      }
     }
     this.riggedDeck = options.deck || null;
     this.players = players.map((p, i) => ({
@@ -206,8 +241,7 @@ class ScrewGame {
     this.discardPile = [];
     const first = this.drawPile.pop();
     if (first) this.discardPile.push(first);
-    for (const p of this.players) for (const c of p.hand) c.knownBy = new Set();
-    if (first) for (const p of this.players) first.knownBy.add(p.id); // face-up card is public
+    for (const p of this.players) for (const c of p.hand) c.faceUp = false;
     this.phase = 'peek';
     this.peeks = {}; for (const p of this.players) this.peeks[p.id] = new Set();
     this.drawn = null; this.awaiting = null;
@@ -232,8 +266,10 @@ class ScrewGame {
     const seen = this.peeks[playerId];
     if (!seen.has(cardIndex) && seen.size >= 2) return { ok: false, error: 'مسموح تبص في كارتين بس!' };
     seen.add(cardIndex);
-    card.knownBy.add(playerId);
-    const events = [{ type: 'peek', playerId, privateTo: playerId }];
+    // One-time private reveal: the identity travels ONLY in this event, to
+    // the peeker only. Nothing is recorded on the card — it flips back.
+    // (Re-tapping an already-peeked index simply re-emits the reveal.)
+    const events = [{ type: 'peekReveal', playerId, privateTo: playerId, cardIndex, cardId: card.id, cardType: card.type, value: card.value }];
     if (this.players.every(pl => this.peeks[pl.id].size >= 2)) {
       this.phase = 'playing';
       events.push({ type: 'peekDone' });
@@ -295,7 +331,7 @@ class ScrewGame {
       // recycle the discard pile (keep the top card)
       const top = this.discardPile.pop();
       const rest = shuffle(this.discardPile, this.rng);
-      for (const c of rest) { c.knownBy = new Set([...c.knownBy]); c.faceUp = false; } // identities stay known to whoever saw them
+      for (const c of rest) c.faceUp = false; // recycled cards are nobody's public card anymore
       this.drawPile = rest;
       this.discardPile = top ? [top] : [];
       events.push({ type: 'reshuffle' });
@@ -321,8 +357,7 @@ class ScrewGame {
     const events = [];
     const card = this.drawFromPile(events);
     if (!card) { this.endRound(events); return { ok: true, events }; }
-    card.knownBy.add(playerId);
-    this.drawn = { playerId, card };
+    this.drawn = { playerId, card }; // only the drawer sees it — via state.drawn
     events.push({ type: 'draw', playerId });
     return { ok: true, events };
   }
@@ -337,10 +372,11 @@ class ScrewGame {
     const events = [];
     const drawnCard = this.drawn.card;
     this.drawn = null; // clear first: a Boom blast may defer the end of turn
-    drawnCard.faceUp = false;
     p.hand[handIndex] = drawnCard;
     this.throwToDiscard(old, p, events, 'swap');
-    events.push({ type: 'swapIn', playerId, cardType: drawnCard.type });
+    // NOTE: no cardType here — the swapped-in card's identity is private to
+    // the player who drew it; broadcasts must never carry it.
+    events.push({ type: 'swapIn', playerId });
     this.endTurn(events);
     return { ok: true, events };
   }
@@ -388,8 +424,7 @@ class ScrewGame {
       for (let i = 0; i < 4; i++) {
         const c = this.drawFromPile(events);
         if (!c) break;
-        c.knownBy.add(playerId);
-        drawn4.push(c);
+        drawn4.push(c); // shown to the player via awaiting.options in state
       }
       if (!drawn4.length) return { ok: false, error: 'مفيش كروت في الكومة' };
       this.awaiting = { playerId, cmd: 'khashaf', card, step: 'choose', options: drawn4 };
@@ -419,7 +454,10 @@ class ScrewGame {
    *  give:      { targetId, ownIndex }
    *  peekAll:   { mode:'others', picks:{targetId:index} } | { mode:'self', ownIndices:[i,j] }
    *  basra:     { ownIndex }
-   *  kingSwap:  step1 { targetId, targetIndex } -> step2 { decision:'keep', ownIndex } | { decision:'reject', targetId, targetIndex, ownIndex }
+   *  kingSwap:  step1 { targetId, targetIndex } (look once) -> step2 mandatory swap:
+   *             { decision:'keep', ownIndex } (seen card <-> your own blind card) |
+   *             { decision:'reject', targetId, targetIndex } (seen card <-> a THIRD player's blind card;
+   *             2-player fallback: { decision:'reject', ownIndex })
    *  wild:      { cmd:'peekOwn'|..., ...thatCmdPayload } (cmd chosen first via `as` field)
    */
   command(playerId, payload = {}) {
@@ -444,25 +482,24 @@ class ScrewGame {
     const targetOf = (pid, idx) => { const t = this.playerById(pid); return t ? { t, card: t.hand[idx] } : {}; };
 
     switch (cmd) {
-      case 'peekOwn': {
+      case 'peekOwn': { // 7/8 — look at ONE of your own cards, once, then it flips back
         const c = ownCard(payload.ownIndex);
         if (!c) return { ok: false, error: 'كارت غير موجود' };
-        c.knownBy.add(playerId);
-        events.push({ type: 'peekInfo', playerId, privateTo: playerId, ownerId: playerId, cardId: c.id });
+        events.push({ type: 'peekInfo', playerId, privateTo: playerId, looks: [{ ownerId: playerId, cardIndex: payload.ownIndex, cardId: c.id, cardType: c.type, value: c.value }] });
         return finish();
       }
-      case 'peekOther': {
+      case 'peekOther': { // 9/10 — look at ONE opponent card, once, private to you only
         const { t, card } = targetOf(payload.targetId, payload.targetIndex);
         if (!t || !card || t.id === playerId) return { ok: false, error: 'هدف غير صالح' };
-        card.knownBy.add(playerId);
-        events.push({ type: 'peekInfo', playerId, privateTo: playerId, ownerId: t.id, cardId: card.id });
+        events.push({ type: 'peekInfo', playerId, privateTo: playerId, looks: [{ ownerId: t.id, cardIndex: payload.targetIndex, cardId: card.id, cardType: card.type, value: card.value }] });
         return finish();
       }
       case 'swap': { // خد وهات — blind swap, nobody looks
         const { t, card } = targetOf(payload.targetId, payload.targetIndex);
         const mine = ownCard(payload.ownIndex);
         if (!t || !card || !mine || t.id === playerId) return { ok: false, error: 'هدف غير صالح' };
-        mine.faceUp = false; card.faceUp = false; // swapped-away cards are hidden again
+        // A مدفع-public card (faceUp) STAYS public in its new hand — the flag
+        // is only cleared when the card enters the discard pile.
         t.hand[payload.targetIndex] = mine;
         me.hand[payload.ownIndex] = card;
         events.push({ type: 'blindSwap', playerId, targetId: t.id });
@@ -473,7 +510,6 @@ class ScrewGame {
         const { t } = targetOf(payload.targetId, 0);
         const mine = ownCard(payload.ownIndex);
         if (!t || !mine || t.id === playerId) return { ok: false, error: 'هدف غير صالح' };
-        mine.faceUp = false;
         me.hand.splice(payload.ownIndex, 1);
         t.hand.push(mine);
         events.push({ type: 'give', playerId, targetId: t.id });
@@ -482,25 +518,24 @@ class ScrewGame {
         this.checkForcedScrew(me, events);
         return r;
       }
-      case 'peekAll': { // كعب داير
+      case 'peekAll': { // كعب داير — every looked-at card is revealed ONCE, then all flip back
         if (payload.mode === 'self') {
           const idxs = payload.ownIndices || [];
           if (idxs.length !== 2) return { ok: false, error: 'اختار كارتين من كروتك' };
-          for (const i of idxs) { const c = ownCard(i); if (!c) return { ok: false, error: 'كارت غير موجود' }; c.knownBy.add(playerId); }
-          events.push({ type: 'peekInfo', playerId, privateTo: playerId, ownerId: playerId, cardId: null, many: true });
+          const looks = [];
+          for (const i of idxs) { const c = ownCard(i); if (!c) return { ok: false, error: 'كارت غير موجود' }; looks.push({ ownerId: playerId, cardIndex: i, cardId: c.id, cardType: c.type, value: c.value }); }
+          events.push({ type: 'peekInfo', playerId, privateTo: playerId, looks });
         } else {
           const picks = payload.picks || {};
+          const looks = [];
           for (const other of this.players) {
             if (other.id === playerId) continue;
             const idx = picks[other.id];
             const c = other.hand[idx];
             if (!c) return { ok: false, error: 'اختار كارت من كل لاعب' };
+            looks.push({ ownerId: other.id, cardIndex: idx, cardId: c.id, cardType: c.type, value: c.value });
           }
-          for (const other of this.players) {
-            if (other.id === playerId) continue;
-            other.hand[picks[other.id]].knownBy.add(playerId);
-          }
-          events.push({ type: 'peekInfo', playerId, privateTo: playerId, ownerId: null, cardId: null, many: true });
+          events.push({ type: 'peekInfo', playerId, privateTo: playerId, looks });
         }
         return finish();
       }
@@ -515,38 +550,55 @@ class ScrewGame {
         return r;
       }
       case 'kingSwap': {
+        // شوف وبدل — Ahmed's exact flow:
+        //  step 1 (choose): look at ONE card of any OTHER player, once
+        //    (one-time private reveal in the peekInfo event; nothing is
+        //    recorded, the card flips back).
+        //  step 2 (decide): the swap is MANDATORY, exactly two branches —
+        //    (a) keep   «عجبك»: the looked-at card swaps with one of YOUR OWN
+        //        cards, which you pick WITHOUT looking at it.
+        //    (b) reject «معجبكش»: the looked-at card swaps with a card of a
+        //        THIRD player (not you, not the card's owner), chosen blind.
+        //        YOUR hand is not involved at all.
+        //  2-player fallback for (b): no third player exists, so the looked-at
+        //  card swaps with one of your own cards, chosen blind ({ownIndex}).
         if (aw.step === 'choose') {
           const { t, card } = targetOf(payload.targetId, payload.targetIndex);
           if (!t || !card || t.id === playerId) return { ok: false, error: 'هدف غير صالح' };
-          card.knownBy.add(playerId);
           aw.step = 'decide';
           aw.data = { targetId: t.id, targetIndex: payload.targetIndex, cardId: card.id };
-          events.push({ type: 'peekInfo', playerId, privateTo: playerId, ownerId: t.id, cardId: card.id });
+          events.push({ type: 'peekInfo', playerId, privateTo: playerId, looks: [{ ownerId: t.id, cardIndex: payload.targetIndex, cardId: card.id, cardType: card.type, value: card.value }] });
           events.push({ type: 'commandStep', playerId, cmd: 'kingSwap', step: 'decide' });
           return { ok: true, events };
         }
-        // step 'decide'
+        // step 'decide' — a swap MUST happen; there is no cancel path.
         const d = aw.data;
-        const mine = ownCard(payload.ownIndex);
-        if (!mine) return { ok: false, error: 'كارت غير موجود' };
+        const owner = this.playerById(d.targetId);
+        const seen = owner && owner.hand[d.targetIndex];
+        if (!seen || seen.id !== d.cardId) return { ok: false, error: 'الكارت اللي شفته اتحرك — الأمر اتلغى' };
         if (payload.decision === 'keep') {
-          const t = this.playerById(d.targetId);
-          const their = t.hand[d.targetIndex];
-          mine.faceUp = false; their.faceUp = false;
-          t.hand[d.targetIndex] = mine;
-          me.hand[payload.ownIndex] = their;
-          events.push({ type: 'kingSwap', playerId, targetId: t.id, kept: true });
+          const mine = ownCard(payload.ownIndex);
+          if (!mine) return { ok: false, error: 'كارت غير موجود' };
+          owner.hand[d.targetIndex] = mine;
+          me.hand[payload.ownIndex] = seen;
+          events.push({ type: 'kingSwap', playerId, targetId: owner.id, kept: true });
         } else if (payload.decision === 'reject') {
-          const { t, card } = targetOf(payload.targetId, payload.targetIndex);
-          // Reject = blind swap with a DIFFERENT player. Fallback for 2-player
-          // games (no third player exists): a different card of the same player.
-          const samePlayerOk = this.players.length === 2 && payload.targetIndex !== d.targetIndex;
-          if (!t || !card || t.id === playerId || (t.id === d.targetId && !samePlayerOk)) return { ok: false, error: 'لازم تبدّل مع لاعب تاني غير اللي شفته' };
-          mine.faceUp = false; card.faceUp = false;
-          t.hand[payload.targetIndex] = mine;
-          me.hand[payload.ownIndex] = card;
-          events.push({ type: 'kingSwap', playerId, targetId: t.id, kept: false });
-        } else return { ok: false, error: 'اختار: يعجبك ولا لأ' };
+          if (this.players.length === 2) {
+            // fallback: no third player — the seen card swaps with one of
+            // YOUR OWN cards, chosen blind.
+            const mine = ownCard(payload.ownIndex);
+            if (!mine) return { ok: false, error: 'كارت غير موجود' };
+            owner.hand[d.targetIndex] = mine;
+            me.hand[payload.ownIndex] = seen;
+            events.push({ type: 'kingSwap', playerId, targetId: owner.id, kept: false });
+          } else {
+            const { t, card } = targetOf(payload.targetId, payload.targetIndex);
+            if (!t || !card || t.id === playerId || t.id === d.targetId) return { ok: false, error: 'لازم تبدّل الكارت اللي شفته مع كارت عند لاعب تالت — مش انت ومش صاحبه' };
+            owner.hand[d.targetIndex] = card;
+            t.hand[payload.targetIndex] = seen;
+            events.push({ type: 'kingSwap', playerId, targetId: t.id, kept: false });
+          }
+        } else return { ok: false, error: 'اختار: عجبك ولا معجبكش — التبديل إجباري' };
         return finish();
       }
       case 'khashaf': { // الخشاف — keep 1 of the 4 drawn; the other 3 go back into the deck
@@ -557,18 +609,21 @@ class ScrewGame {
         this.drawPile = shuffle(this.drawPile.concat(rest), this.rng);
         this.throwToDiscard(aw.card, me, events, 'command');
         this.awaiting = null;
-        pick.faceUp = false;
         this.drawn = { playerId, card: pick }; // the kept card is now your drawn card — decide on it normally
         events.push({ type: 'khashafPick', playerId });
         this.log.push(`🥤 ${me.name} شرب الخشاف واختار كارت من أربعة.`);
         return { ok: true, events };
       }
-      case 'madfaa': { // المدفع — the target's cards stay face-up for everyone until swapped away
+      case 'madfaa': { // المدفع — the target's card instances become PUBLICLY known:
+        // they stay face-up to EVERYONE (all clients + host screen) until the
+        // card is discarded. Swaps do NOT hide them — whoever receives one
+        // takes it face-up (see the `faceUp` flag: set here, carried across
+        // swaps, cleared only in throwToDiscard).
         const { t } = targetOf(payload.targetId, 0);
         if (!t || t.id === playerId) return { ok: false, error: 'هدف غير صالح' };
         for (const c of t.hand) c.faceUp = true;
         events.push({ type: 'madfaa', playerId, targetId: t.id });
-        this.log.push(`💥 ${me.name} ضرب المدفع على ${t.name} — كل ورقه بقى مكشوف لحد ما يبدّله!`);
+        this.log.push(`💥 ${me.name} ضرب المدفع على ${t.name} — ورقه بقى مكشوف للكل، وبيفضل مكشوف حتى لو اتبدّل لحد تاني، لحد ما يترمي على الأرض!`);
         return finish();
       }
       default:
@@ -588,7 +643,6 @@ class ScrewGame {
     if (!old) return { ok: false, error: 'كارت غير موجود' };
     const events = [];
     this.discardPile.pop();
-    top.faceUp = false;
     p.hand[handIndex] = top;
     this.throwToDiscard(old, p, events, 'swap');
     events.push({ type: 'takeDiscard', playerId, cardType: top.type });
@@ -689,8 +743,10 @@ class ScrewGame {
 
   /** Put a card on the discard pile (making it public); Oscar Boom may detonate. */
   throwToDiscard(card, byPlayer, events, how) {
+    card.faceUp = false; // the مدفع public flag dies here: a discarded card's
+    // identity is public only while it sits on the pile (via topDiscard /
+    // the pile itself), not as a "public hand card" anymore.
     this.discardPile.push(card);
-    for (const pl of this.players) card.knownBy.add(pl.id);
     if (card.type === 'boom' && how !== 'boomForced') this.detonateBoom(card, byPlayer, events);
   }
 
@@ -720,8 +776,8 @@ class ScrewGame {
     const events = [];
     p.hand.splice(handIndex, 1);
     // forced discards do NOT re-trigger Boom (no chain explosions)
+    card.faceUp = false;
     this.discardPile.push(card);
-    for (const pl of this.players) card.knownBy.add(pl.id);
     events.push({ type: 'boomDiscard', playerId, cardType: card.type });
     this.boomQueue.shift();
     if (!this.boomQueue.length) {
@@ -804,10 +860,14 @@ class ScrewGame {
   }
 
   // ------------------------------------------------------------- state views
-  cardView(card, viewerId, ownerHand) {
-    const known = card.knownBy.has(viewerId) || card.faceUp; // faceUp = revealed by المدفع
-    return known
-      ? { id: card.id, type: card.type, value: effectiveValue(card, ownerHand || null) ?? card.value, known: true }
+  /**
+   * A hand card is visible in state ONLY when it is publicly known: the
+   * مدفع flag (faceUp). Peeked cards are NEVER in state — their identity
+   * was delivered once, privately, in an event, and the card flipped back.
+   */
+  cardView(card, ownerHand) {
+    return card.faceUp
+      ? { id: card.id, type: card.type, value: effectiveValue(card, ownerHand || null) ?? card.value, known: true, public: true }
       : { id: card.id, known: false };
   }
 
@@ -825,7 +885,7 @@ class ScrewGame {
       topDiscard: this.topDiscard() ? { id: this.topDiscard().id, type: this.topDiscard().type, value: this.topDiscard().value } : null,
       me: me ? {
         id: me.id, name: me.name, team: me.team,
-        hand: me.hand.map(c => reveal ? { id: c.id, type: c.type, value: effectiveValue(c, me.hand) ?? c.value, known: true } : this.cardView(c, playerId, me.hand)),
+        hand: me.hand.map(c => reveal ? { id: c.id, type: c.type, value: effectiveValue(c, me.hand) ?? c.value, known: true } : this.cardView(c, me.hand)),
         peekedCount: this.peeks ? (this.peeks[playerId] || new Set()).size : 0,
         totalScore: me.totalScore,
       } : null,
@@ -833,7 +893,7 @@ class ScrewGame {
         id: p.id, name: p.name, team: p.team, count: p.hand.length, totalScore: p.totalScore,
         cards: p.hand.map(c => reveal
           ? { id: c.id, type: c.type, value: effectiveValue(c, p.hand) ?? c.value, known: true }
-          : (p.id === playerId ? this.cardView(c, playerId, p.hand) : ((c.knownBy.has(playerId) || c.faceUp) ? { id: c.id, type: c.type, value: effectiveValue(c, p.hand) ?? c.value, known: true } : { id: c.id, known: false }))),
+          : this.cardView(c, p.hand)),
       })),
       drawn: this.drawn && this.drawn.playerId === playerId
         ? { id: this.drawn.card.id, type: this.drawn.card.type, value: this.drawn.card.value, cmd: this.drawn.card.cmd, kind: this.drawn.card.kind }
@@ -843,9 +903,8 @@ class ScrewGame {
         options: this.awaiting.cmd === 'khashaf' && this.awaiting.playerId === playerId
           ? (this.awaiting.options || []).map(c => ({ type: c.type, value: c.value }))
           : undefined,
-        seenCard: this.awaiting.data && this.awaiting.step === 'decide'
-          ? (() => { const t = this.playerById(this.awaiting.data.targetId); const c = t && t.hand[this.awaiting.data.targetIndex]; return c ? { ownerId: t.id, index: this.awaiting.data.targetIndex, type: c.type, value: c.value } : null; })()
-          : null,
+        // NOTE: no seenCard here on purpose — the King Swap look is a
+        // one-time private event (peekInfo); state must never carry it.
       } : null,
       awaitingBoom: !!this.awaitingBoom,
       boomTurnId: this.awaitingBoom && this.boomQueue ? this.boomQueue[0] : null,
@@ -871,6 +930,10 @@ class ScrewGame {
       topDiscard: this.topDiscard() ? { type: this.topDiscard().type, value: this.topDiscard().value } : null,
       players: this.players.map(p => ({
         id: p.id, name: p.name, team: p.team, count: p.hand.length, totalScore: p.totalScore,
+        // مدفع-public cards are face-up on the host screen too (until discarded)
+        cards: p.hand.map(c => c.faceUp
+          ? { public: true, type: c.type, value: effectiveValue(c, p.hand) ?? c.value }
+          : { public: false }),
         hand: reveal ? p.hand.map(c => ({ type: c.type, value: effectiveValue(c, p.hand) ?? c.value })) : undefined,
         roundTotal: reveal && this.lastRound ? this.lastRound.totals[p.id] : undefined,
       })),
@@ -886,4 +949,4 @@ class ScrewGame {
   }
 }
 
-module.exports = { ScrewGame, CARD_TYPES, VERSIONS, BASE_DECK, COMMANDS, buildDeck, makeCard, basraMatch, effectiveValue, handTotal, mulberry32 };
+module.exports = { ScrewGame, CARD_TYPES, VERSIONS, BASE_DECK, CLASSIC_DECK, COMMANDS, buildDeck, makeCard, basraMatch, effectiveValue, handTotal, mulberry32 };

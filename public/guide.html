@@ -30,6 +30,10 @@
       conic-gradient(#d32f2f 0 25%, #1565c0 0 50%, #2e7d32 0 75%, #f9a825 0 100%) border-box;
     border: 3px solid transparent;
   }
+  /* Drawn Screw card faces (rendered by js/screw.js into .gface spans) */
+  .gface { flex: 0 0 auto; line-height: 0; }
+  .gface .sc-card { border-radius: 9px; box-shadow: 0 4px 10px rgba(0,0,0,.4); overflow: hidden; }
+  .gface .sc-card svg { display: block; }
   .dots { display: inline-flex; gap: 3px; vertical-align: middle; margin-inline-start: 4px; }
   .dots i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 1.5px solid rgba(255,255,255,.75); }
   .count { color: #9fb0d0; font-size: 12.5px; font-weight: 600; }
@@ -198,9 +202,10 @@
   </div>
 
   <h2>🃏 سكرو — إزاي تلعب؟</h2>
-  <p class="hint">لعبة يحيى عزام الشهيرة: كل لاعب معاه <b>٤ كروت مقلوبة</b>، وفي أول الجولة بيبص في <b>كارتين بس</b> منهم — وبعد ما اللعب يبدأ مفيش بص تاني! هدفك يكون مجموع كروتك <b>أقل</b> ما يمكن.</p>
+  <p class="hint">لعبة يحيى عزام الشهيرة: كل لاعب معاه <b>٤ كروت مقلوبة</b>، وفي أول الجولة بيبص في <b>كارتين بس</b> منهم. هدفك يكون مجموع كروتك <b>أقل</b> ما يمكن.</p>
   <div class="rules-box">
     <ul>
+      <li><b>قاعدة البص — شوف مرة واحدة بس!</b> أي كارت تبص فيه (كارتين أول الجولة، أو بأوامر ٧/٨ و٩/١٠ وكعب داير وكين سواب) بيتقلب ويرجع مقلوب على طول: انت شفته مرة واحدة ولازم <b>تحفظه في دماغك</b> — اللعبة مش هتفضل فاكراهولك ولا هتعلم عليه!</li>
       <li><b>في دورك اختار واحدة من ٣ حركات:</b> (١) اسحب كارت من الكومة — شوفه وبدّله بكارت من كروتك أو ارميه أو فعّل أمره؛ (٢) خد الكارت المكشوف اللي على الأرض وبدّله بكارت من كروتك؛ (٣) <b>بصرة</b>: ارمي كارت من كروتك <b>نفس نوع</b> الكارت اللي على الأرض بالظبط (والسكرو الأحمر والأخضر بيبصّروا على بعض).</li>
       <li><b>كروت الأوامر بتشتغل بس لو سحبتها من الكومة</b> وفعّلتها في نفس الدور. لو الكارت فضل في إيدك، قيمته <b>١٠ نقط</b> عليك آخر الجولة!</li>
       <li><b>سكرووو!</b> بدل ما تلعب، دوس «سكرو»: بتقعد بره، وكل لاعب تاني بياخد دور أخير، وبعدين الورق كله بيتكشف. <b>أقل مجموع بيكسب الجولة وبياخد صفر</b>، والباقي بياخدوا مجموعهم كنقط. ولو التعادل في الأقل، الكل بياخد صفر.</li>
@@ -212,118 +217,124 @@
 
   <h2>🔢 كروت سكرو الأساسية</h2>
   <div class="g-entry">
-    <div class="mini-row"><div class="mini" style="background:linear-gradient(135deg,#2e7d32,#c62828)"><span class="sym">١-٦</span><span class="lbl">أرقام</span></div></div>
+    <div class="mini-row"><span class="gface" data-t="num1"></span><span class="gface" data-t="num3"></span><span class="gface" data-t="num6"></span></div>
     <div class="g-text"><div class="g-name">كروت الأرقام ١ لحد ٦ <span class="pts">بقيمتها</span></div>
     <p>أبسط الكروت: قيمتها هي الرقم اللي عليها. الـ١ أجمل كارت، والـ٦ تقيل عليك.</p></div>
   </div>
   <div class="g-entry">
-    <div class="mini-row"><div class="mini" style="background:linear-gradient(135deg,#b71c1c,#e53935)"><span class="sym">+٢٠</span><span class="lbl">نار</span></div></div>
+    <div class="mini-row"><span class="gface" data-t="plus20"></span></div>
     <div class="g-text"><div class="g-name">زائد عشرين <span class="pts">٢٠ نقطة</span></div>
     <p>كارثة لو فضل في إيدك آخر الجولة: ٢٠ نقطة كاملة. اتخلص منه بأي طريقة!</p></div>
   </div>
   <div class="g-entry">
-    <div class="mini-row"><div class="mini" style="background:linear-gradient(135deg,#00695c,#00acc1)"><span class="sym">−١</span><span class="lbl">سالب</span></div></div>
+    <div class="mini-row"><span class="gface" data-t="minus1"></span></div>
     <div class="g-text"><div class="g-name">سالب واحد <span class="pts">−١ نقطة</span></div>
     <p>أحلى كارت في اللعبة: بيقلّل مجموعك بدل ما يزوّده. امسك فيه بإيدك وسنانك!</p></div>
   </div>
   <div class="g-entry">
-    <div class="mini-row"><div class="mini" style="background:linear-gradient(135deg,#d50000,#ff1744)"><span class="sym">🔴</span><span class="lbl">سكرو أحمر</span></div><div class="mini" style="background:linear-gradient(135deg,#1b5e20,#00c853)"><span class="sym">🟢</span><span class="lbl">سكرو أخضر</span></div></div>
+    <div class="mini-row"><span class="gface" data-t="screwRed"></span><span class="gface" data-t="screwGreen"></span></div>
     <div class="g-text"><div class="g-name">السكرو الأحمر والأخضر <span class="pts">الأحمر ٢٥ · الأخضر صفر</span></div>
     <p>الأخضر بصفر — كارت أحلام. الأحمر بـ٢٥ — أتقل كارت في اللعبة! والمفاجأة: الأحمر والأخضر <b>بيبصّروا على بعض</b> رغم اختلاف قيمتهم.</p></div>
   </div>
 
   <h2>⚡ كروت الأوامر (بتشتغل من السحب بس — وفي إيدك بـ١٠)</h2>
   <div class="g-entry">
-    <div class="mini-row"><div class="mini" style="background:linear-gradient(135deg,#37474f,#607d8b)"><span class="sym">٧·٨</span><span class="lbl">👁️</span></div></div>
+    <div class="mini-row"><span class="gface" data-t="cmd7"></span><span class="gface" data-t="cmd8"></span></div>
     <div class="g-text"><div class="g-name">٧ و ٨ — بص في كارتك</div>
-    <p>شوف كارت واحد من كروتك المقلوبة. معلومة = قوة في سكرو.</p></div>
+    <p>شوف كارت واحد من كروتك المقلوبة — مرة واحدة وبيتقلب تاني، احفظه! معلومة = قوة في سكرو.</p></div>
   </div>
   <div class="g-entry">
-    <div class="mini-row"><div class="mini" style="background:linear-gradient(135deg,#37474f,#78909c)"><span class="sym">٩·١٠</span><span class="lbl">👀</span></div></div>
+    <div class="mini-row"><span class="gface" data-t="cmd9"></span><span class="gface" data-t="cmd10"></span></div>
     <div class="g-text"><div class="g-name">٩ و ١٠ — بص في كارت غيرك</div>
-    <p>شوف كارت واحد عند أي لاعب تاني — من غير ما هو يعرف انت شفت ايه.</p></div>
+    <p>شوف كارت واحد عند أي لاعب تاني — مرة واحدة وبيتقلب تاني، ومن غير ما هو يعرف انت شفت ايه.</p></div>
   </div>
   <div class="g-entry">
-    <div class="mini-row"><div class="mini" style="background:linear-gradient(135deg,#4e342e,#8d6e63)"><span class="sym">🔀</span><span class="lbl">خد وهات</span></div></div>
+    <div class="mini-row"><span class="gface" data-t="cmdSwap"></span></div>
     <div class="g-text"><div class="g-name">خد وهات — تبديل عمياني</div>
-    <p>بدّل كارت من كروتك بكارت عند لاعب تاني — <b>من غير ما حد يبص</b>! (في اللعبة الحقيقية، اللي يبص وهو بيبدّل بيلبس الكارتين.) منه ٣ نسخ في الكوتشينة.</p></div>
+    <p>بدّل كارت من كروتك بكارت عند لاعب تاني — <b>من غير ما حد يبص</b>! (في اللعبة الحقيقية، اللي يبص وهو بيبدّل بيلبس الكارتين.) منه ٤ نسخ في كوتشينة الكلاسيك.</p></div>
   </div>
   <div class="g-entry">
-    <div class="mini-row"><div class="mini" style="background:linear-gradient(135deg,#00695c,#26a69a)"><span class="sym">🎁</span><span class="lbl">خد بس</span></div></div>
+    <div class="mini-row"><span class="gface" data-t="cmdGive"></span></div>
     <div class="g-text"><div class="g-name">خد بس — ادّي كارت لحد</div>
     <p>ادّي كارت من كروتك لأي لاعب — هو بياخده من غير ما يشوفه، وانت كروتك بتنقص! منه نسخة واحدة بس في الكوتشينة.</p></div>
   </div>
   <div class="g-entry">
-    <div class="mini-row"><div class="mini" style="background:linear-gradient(135deg,#283593,#5c6bc0)"><span class="sym">🔄</span><span class="lbl">كعب داير</span></div></div>
+    <div class="mini-row"><span class="gface" data-t="cmdPeekAll"></span></div>
     <div class="g-text"><div class="g-name">كعب داير</div>
-    <p>اختار: شوف كارت واحد عند <b>كل</b> لاعب تاني، أو شوف <b>كارتين من كروتك</b> انت. (قاعدة الموسم التاني المعدّلة.)</p></div>
+    <p>اختار: شوف كارت واحد عند <b>كل</b> لاعب تاني، أو شوف <b>كارتين من كروتك</b> انت. الكل بيتقلب تاني بعد ما تشوفه — احفظ على قد ما تقدر! (قاعدة الموسم التاني المعدّلة.)</p></div>
   </div>
   <div class="g-entry">
-    <div class="mini-row"><div class="mini" style="background:linear-gradient(135deg,#f9a825,#ffd54f);color:#4e2600"><span class="sym">✨</span><span class="lbl">بصرة</span></div></div>
+    <div class="mini-row"><span class="gface" data-t="cmdBasra"></span></div>
     <div class="g-text"><div class="g-name">بصرة (الأمر)</div>
     <p>ارمي أي كارت من كروتك مهما كان اللي على الأرض — تخلّص من أتقل كارت عندك!</p></div>
   </div>
   <div class="g-entry">
-    <div class="mini-row"><div class="mini" style="background:linear-gradient(135deg,#6a1b9a,#8e24aa)"><span class="sym">👑</span><span class="lbl">كين سواب</span></div></div>
-    <div class="g-text"><div class="g-name">كين سواب — شوف وبعدين بدّل</div>
-    <p>شوف كارت عند لاعب: عجبك؟ بدّله بكارت من كروتك. ما عجبكش؟ <b>لازم برضه تبدّل</b> — بس عمياني مع لاعب تاني غيره! منه نسخة واحدة بس.</p></div>
+    <div class="mini-row"><span class="gface" data-t="cmdKingSwap"></span></div>
+    <div class="g-text"><div class="g-name">كين سواب — شوف وبدّل</div>
+    <p>شوف كارت واحد عند أي لاعب (مرة واحدة وبيتقلب تاني). وبعدين <b>التبديل إجباري</b>: <b>عجبك؟</b> خده وبدّله بكارت من كروتك — وانت بتختار كارتك <b>من غير ما تشوفه</b>. <b>ما عجبكش؟</b> الكارت اللي شفته نفسه بيتبدّل بكارت عند <b>لاعب تالت</b> (مش انت ومش صاحبه) وانت بتختار عمياني — وكروتك انت مش بتتلمس خالص! (وفي لعبة لاعبين بس، الرفض بيبدّل الكارت اللي شفته بكارت من كروتك عمياني.) منه نسخة واحدة بس في كوتشينات الموسم التاني.</p></div>
   </div>
   <div class="g-entry">
-    <div class="mini-row"><div class="mini" style="background:linear-gradient(135deg,#212121,#616161)"><span class="sym">🎲</span><span class="lbl">على كيفك</span></div></div>
+    <div class="mini-row"><span class="gface" data-t="cmdWild"></span></div>
     <div class="g-text"><div class="g-name">على كيفك — الأمر البري</div>
     <p>بيقلّد أي أمر يعجبك — بس بشرط: الأمر ده لازم يكون <b>اتلعب قبل كده في نفس الجولة</b>! لو لسه مفيش أوامر اتلعبت، الكارت ده ملوش لازمة المرة دي.</p></div>
   </div>
 
   <h2>🎭 كروت النسخ الخاصة</h2>
   <div class="g-entry">
-    <div class="mini-row"><div class="mini" style="background:linear-gradient(135deg,#12001f,#4a148c)"><span class="sym">🥷</span><span class="lbl">الحرامي</span></div></div>
+    <div class="mini-row"><span class="gface" data-t="thief"></span></div>
     <div class="g-text"><div class="g-name">الحرامي — نسخة الحرامي <span class="pts">في الإيد ١٠</span></div>
     <p>لو فضل معاك لآخر الجولة، <b>بيسرق سكور اللي قال سكرو</b> (بتتبدّل سكوراتكم)! بس اللي قال سكرو لازم يخمّن مين الحرامي — لو خمّن صح، السرقة بتتلغي. ولو السكرو كان إجباري، مفيش سرقة. ولو الحرامي فضل معاك وانت مش كسبان… هو نفسه بـ١٠ نقط.</p></div>
   </div>
   <div class="g-entry">
-    <div class="mini-row"><div class="mini" style="background:linear-gradient(135deg,#e65100,#0d47a1)"><span class="sym">🏓</span><span class="lbl">بينج/بونج</span></div></div>
+    <div class="mini-row"><span class="gface" data-t="ping"></span><span class="gface" data-t="pong"></span></div>
     <div class="g-text"><div class="g-name">بينج وبونج — نسخة صاحب صاحبه (فرق) <span class="pts">في الإيد ١٠</span></div>
     <p>اللعيبة فرق بالتناوب في القعدة. <b>بينج</b> بيفوّت دور الخصم الجاي، و<b>بونج</b> بيفوّت دور خصمين ورا بعض — عشان صاحبك في الفريق يلعب بدالهم! النسخة دي محتاجة ٤ لاعبين على الأقل.</p></div>
   </div>
   <div class="g-entry">
-    <div class="mini-row"><div class="mini" style="background:linear-gradient(135deg,#000,#b71c1c)"><span class="sym">💣</span><span class="lbl">البوم</span></div></div>
+    <div class="mini-row"><span class="gface" data-t="boom"></span></div>
     <div class="g-text"><div class="g-name">البوم — نسخة أوسكار <span class="pts">في الإيد ١٠</span></div>
     <p>لغم! أول ما يترمي على الأرض بيفرقع: <b>كل لاعب تاني لازم يبصّر كارت من كروته</b> (إلا اللي رماه، وإلا اللي قال سكرو وقاعد بره). ممكن حد يفضّي إيدك… قصدي إيده، ويعمل سكرو إجباري!</p></div>
   </div>
   <div class="g-entry">
-    <div class="mini-row"><div class="mini" style="background:linear-gradient(135deg,#01579b,#29b6f6)"><span class="sym">🛟</span><span class="lbl">لايف جاكت</span></div></div>
+    <div class="mini-row"><span class="gface" data-t="lifeJacket"></span></div>
     <div class="g-text"><div class="g-name">اللايف جاكت — نسخة أوسكار <span class="pts">بينسخ أقل كارت</span></div>
     <p>قيمته = قيمة <b>أقل كارت تاني</b> في إيدك: معاك ١؟ الجاكت بقى ١. معاك −١؟ بقى −١! بس خلي بالك: معاك +٢٠ كأقل كارت، الجاكت بيبقى ٢٠ وتبقى مصيبة ٤٠! ولوحده من غير كروت تانية بيتحسب صفر. وملوش بصرة ولا يتاخد من الأرض.</p></div>
   </div>
   <div class="g-entry">
-    <div class="mini-row"><div class="mini" style="background:linear-gradient(135deg,#8d6e00,#ffc107);color:#3a2c00"><span class="sym">🦣</span><span class="lbl">صرخة أوسكار</span></div></div>
+    <div class="mini-row"><span class="gface" data-t="oscarScream"></span></div>
     <div class="g-text"><div class="g-name">صرخة أوسكار — نسخة أوسكار <span class="pts">في الإيد ١٠</span></div>
     <p>القنبلة النووية: لو سحبته من الكومة أو لعبته من إيدك، <b>الجولة كلها بتتلغي</b> — الورق بيتلم ويتخلط ويتوزّع من الأول، والكل بيبص في كارتين من جديد. مفيش نقط بتتحسب عن الجولة الملغية!</p></div>
   </div>
   <div class="g-entry">
-    <div class="mini-row"><div class="mini" style="background:linear-gradient(135deg,#1a237e,#3949ab)"><span class="sym">📣</span><span class="lbl">المسحراتي</span></div></div>
+    <div class="mini-row"><span class="gface" data-t="mesaharaty"></span></div>
     <div class="g-text"><div class="g-name">المسحراتي — نسخة رمضان <span class="pts">في الإيد ١٠</span></div>
     <p>«اصحى يا نايم!» أول ما تسحبه من الكومة وتلعبه، <b>سكرو إجباري بيتنادى في لحظتها</b> وانت اللي قال سكرو — الكل بياخد دور أخير والورق بيتكشف. لو فضل في إيدك من غير ما يتلعب، ملوش أي تأثير.</p></div>
   </div>
   <div class="g-entry">
-    <div class="mini-row"><div class="mini" style="background:linear-gradient(135deg,#4e2600,#ef6c00)"><span class="sym">🥤</span><span class="lbl">الخشاف</span></div></div>
+    <div class="mini-row"><span class="gface" data-t="khashaf"></span></div>
     <div class="g-text"><div class="g-name">الخشاف — نسخة رمضان <span class="pts">في الإيد ١٠</span></div>
     <p>اشرب وروّق: اسحب <b>٤ كروت</b>، بص فيهم، اختار اللي يعجبك يكمل معاك كأنه الكارت اللي سحبته، والتلاتة الباقيين بيرجعوا جوه الكومة تاني.</p></div>
   </div>
   <div class="g-entry">
-    <div class="mini-row"><div class="mini" style="background:linear-gradient(135deg,#3e2723,#6d4c41)"><span class="sym">💥</span><span class="lbl">المدفع</span></div></div>
+    <div class="mini-row"><span class="gface" data-t="madfaa"></span></div>
     <div class="g-text"><div class="g-name">المدفع — نسخة رمضان <span class="pts">في الإيد ١٠</span></div>
-    <p>بووم! اختار لاعب واكشف <b>كل كروته</b> — بتفضل مكشوفة للكل لآخر الجولة، ومفيش طريقة يخبي كارت مكشوف غير إنه <b>يبدّله</b> ويخرجه من إيده.</p></div>
+    <p>بووم! اختار لاعب واكشف <b>كل كروته</b> — وبتفضل مكشوفة <b>للكل</b> (على موبايلات اللعيبة وشاشة الهوست كمان). ولو الكارت المكشوف <b>اتبدّل</b> وراح للاعب تاني، بيروح له <b>مكشوف زي ما هو</b> — الكارت المكشوف ما بيتخبيش غير لما <b>يترمي على الأرض</b> وينزل في كومة الرمي!</p></div>
   </div>
   <div class="rules-box">
     <ul>
-      <li><b>النسخ الخمسة:</b> 🃏 كلاسيك (الأصلية، بالتدبيلة) · 🥷 الحرامي (سرقة السكور) · 🤝 صاحب صاحبه (فرق + بينج/بونج) · 🦣 أوسكار (بوم + لايف جاكت + الصرخة) · 🌙 المسحراتي (رمضان: مسحراتي + خشاف + مدفع — والحرامي موجود في الكوتشينة بس <b>متسلسل</b>، ما بيعملش حاجة في رمضان!).</li>
-      <li><b>تخصيص الكروت:</b> المضيف يقدر من اللوبي يدخّل أو يلغي أي كارت ويغيّر عدد نسخه براحته — النسخة بتحدد التوزيعة الابتدائية بس.</li>
+      <li><b>النسخ الخمسة:</b> 🃏 كلاسيك (الأصلية زي فيديو الشرح بالظبط: أرقام وأوامر ٧-١٠ ×٤، خد وهات ×٤، كعب داير وبصرة ×٢، +٢٠ ×٤، −١ ×١، سكرو أحمر وأخضر ×٢ — ٥٧ كارت، وبالـتدبيلة) · 🥷 الحرامي (سرقة السكور) · 🤝 صاحب صاحبه (فرق + بينج/بونج) · 🦣 أوسكار (بوم + لايف جاكت + الصرخة) · 🌙 المسحراتي (رمضان: مسحراتي + خشاف + مدفع — والحرامي موجود في الكوتشينة بس <b>متسلسل</b>، ما بيعملش حاجة في رمضان!).</li>
+      <li><b>وضع التخصيص 🎛️:</b> نسخة سادسة قائمة بذاتها — المضيف بيبني الكوتشينة من الصفر من <b>كل كروت النسخ كلها</b> وبعدد <b>حر تماماً</b> لكل نوع (من صفر لأي عدد). الشرط الوحيد: المجموع يكفي التوزيع (٤ كروت لكل لاعب + كارت للأرض)، وإلا البداية بتترفض برسالة واضحة.</li>
+      <li><b>تعديل كروت النسخ:</b> المضيف يقدر من اللوبي يدخّل أو يلغي أي كارت ويغيّر عدد نسخه في أي نسخة من الخمسة — النسخة بتحدد التوزيعة الابتدائية بس.</li>
       <li><b>عدد اللاعبين:</b> من ٢ لـ١٠. أكتر من ٤ لاعبين؟ الكوتشينة بتتضاعف تلقائياً (كوتشينتين زي ما بيعملوا في البرنامج) — إلا لو المضيف خصّص الكروت بنفسه.</li>
     </ul>
   </div>
 
   <p style="text-align:center; margin-top:26px"><a class="btn back-link" href="/">⬅ رجوع للعبة</a></p>
 </div>
+<script src="/js/screw.js"></script>
+<script>
+  // Drawn Screw card faces (same renderer as the game itself — no emoji).
+  document.querySelectorAll('.gface').forEach(el => { el.innerHTML = screwFace({ type: el.dataset.t }, 52); });
+</script>
 </body>
 </html>

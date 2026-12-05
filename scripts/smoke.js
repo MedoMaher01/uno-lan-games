@@ -191,7 +191,9 @@ class Client {
   for (const c of [shost, sp2]) { c.action('peek', { cardIndex: 0 }); c.action('peek', { cardIndex: 1 }); }
   await sleep(300);
   check(shost.lastState.phase === 'playing', 'peek phase ends after everyone peeked 2');
-  check(shost.lastState.me.hand.filter(c => c.known).length === 2, 'exactly the 2 peeked cards are known to me');
+  check(shost.lastState.me.hand.every(c => !c.known), 'peek-once: peeked cards flipped back — state keeps nothing known (memory is the game)');
+  check(shost.inbox.some(m => m.type === 'events' && m.events.some(e => e.type === 'peekReveal' && e.cardType)), 'the peek identity arrived as a one-time private event');
+  check(!sp2.inbox.some(m => m.type === 'events' && m.events.some(e => e.type === 'peekReveal' && e.privateTo === shost.playerId)), 'no peek reveal of the host\'s cards reached the other player');
   check(shost.lastState.players.find(p => p.id === sp2.playerId).cards.every(c => !c.known), 'opponent cards stay hidden from me');
   // current player draws and throws the card away
   const sActor = [shost, sp2].find(c => c.playerId === shost.lastState.turnId);

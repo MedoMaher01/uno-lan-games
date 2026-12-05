@@ -47,7 +47,7 @@ test('saheb needs >= 4 players; screw needs 2-10', () => {
 });
 
 // ---------------------------------------------------------------- deal & peek
-test('deal: 4 cards each; peek exactly 2; third peek rejected; peeked cards known only to owner', () => {
+test('deal: 4 cards each; peek exactly 2; third peek rejected', () => {
   const g = new ScrewGame(mk(4), { rng: mulberry32(11) });
   assert.equal(g.phase, 'peek');
   for (const p of g.players) assert.equal(p.hand.length, 4);
@@ -56,13 +56,34 @@ test('deal: 4 cards each; peek exactly 2; third peek rejected; peeked cards know
   assert.ok(g.peek(a.id, 1).ok);
   assert.equal(g.peek(a.id, 2).ok, false, 'third peek rejected');
   assert.equal(g.phase, 'peek', 'phase waits for everyone');
-  const stA = g.stateFor(a.id);
-  assert.equal(stA.me.hand[0].known, true);
-  assert.equal(stA.me.hand[2].known, false);
-  const stB = g.stateFor(g.players[1].id);
-  assert.equal(stB.players[0].cards[0].known, false, 'opponent cannot see my peeked card');
   finishPeek(g);
   assert.equal(g.phase, 'playing');
+});
+
+test('peek-once: the initial peek delivers the identity ONLY in a one-time private event — state never carries it', () => {
+  const g = new ScrewGame(mk(4), { rng: mulberry32(11) });
+  const a = g.players[0];
+  const r = g.peek(a.id, 0);
+  assert.ok(r.ok);
+  const ev = r.events.find(e => e.type === 'peekReveal');
+  assert.ok(ev, 'a peekReveal event is emitted');
+  assert.equal(ev.privateTo, a.id, 'the reveal is private to the peeker only');
+  assert.equal(ev.cardId, a.hand[0].id);
+  assert.equal(ev.cardType, a.hand[0].type, 'the event carries the card identity — once');
+  // ...but NO state view contains it: not the peeker's, not anyone else's,
+  // and not the public host state.
+  const stA = g.stateFor(a.id);
+  assert.ok(stA.me.hand.every(c => !c.known && c.type === undefined), 'even my own state shows the card face-down again');
+  const stB = g.stateFor(g.players[1].id);
+  assert.ok(stB.players[0].cards.every(c => !c.known && c.type === undefined), 'opponents never see it');
+  assert.ok(g.publicState().players.every(p => p.cards.every(c => !c.public)), 'host state has no peeked identity either');
+  // re-tapping the same index re-emits the one-time reveal (handles re-renders)
+  const r2 = g.peek(a.id, 0);
+  assert.ok(r2.ok && r2.events.some(e => e.type === 'peekReveal' && e.cardType === a.hand[0].type));
+  // after the peek phase ends, later broadcasts still contain nothing
+  finishPeek(g);
+  assert.equal(g.phase, 'playing');
+  assert.ok(g.stateFor(a.id).me.hand.every(c => !c.known), 'peeked cards stay face-down in state — memory is the game');
 });
 
 // ---------------------------------------------------------------- turn options
@@ -128,11 +149,17 @@ test('commands activate ONLY from a deck draw; a drawn number cannot activate; s
   g.drawDeck(me2.id);
   assert.ok(g.activateDrawn(me2.id).ok);
   assert.equal(g.awaiting.cmd, 'peekOther');
-  // resolve: peek at player 0's first card
+  // resolve: peek at player 0's first card — peek-once: the identity comes
+  // ONLY in the one-time private peekInfo event; state keeps it face-down
   const target = g.players.find(p => p.id !== me2.id);
-  assert.ok(g.command(me2.id, { targetId: target.id, targetIndex: 0 }).ok);
-  assert.ok(target.hand[0].knownBy.has(me2.id));
-  assert.equal(g.stateFor(me2.id).players.find(p => p.id === target.id).cards[0].known, true);
+  const res = g.command(me2.id, { targetId: target.id, targetIndex: 0 });
+  assert.ok(res.ok);
+  const info = res.events.find(e => e.type === 'peekInfo');
+  assert.ok(info && info.privateTo === me2.id, 'the look is a private event to the looker only');
+  assert.equal(info.looks.length, 1);
+  assert.equal(info.looks[0].cardType, target.hand[0].type, 'the event carries the identity — once');
+  assert.equal(info.looks[0].ownerId, target.id);
+  assert.equal(g.stateFor(me2.id).players.find(p => p.id === target.id).cards[0].known, false, 'the card flips back — even the looker\'s state does not keep it');
   assert.equal(g.stateFor(g.players.find(p => p.id !== me2.id && p.id !== target.id).id).players.find(p => p.id === target.id).cards[0].known, false, 'peek is private');
   // a command swapped INTO the hand does not create an awaiting state
   const g2 = rigGame(4, { draw: ['cmd7'], discard: ['num2'], turn: 0 });
@@ -145,11 +172,19 @@ test('commands activate ONLY from a deck draw; a drawn number cannot activate; s
 
 function rigDraw(g, type) { g.drawPile = [makeCard(type)]; const me = cur(g); assert.ok(g.drawDeck(me.id).ok); assert.ok(g.activateDrawn(me.id).ok); return me; }
 
-test('command peekOwn (7/8): reveals one of my cards to me', () => {
+test('command peekOwn (7/8): reveals one of my cards to me — once, via a private event only', () => {
   const g = rigGame(4, { turn: 0 });
   const me = rigDraw(g, 'cmd7');
-  assert.ok(g.command(me.id, { ownIndex: 3 }).ok);
-  assert.ok(me.hand[3].knownBy.has(me.id));
+  const res = g.command(me.id, { ownIndex: 3 });
+  assert.ok(res.ok);
+  const info = res.events.find(e => e.type === 'peekInfo');
+  assert.ok(info && info.privateTo === me.id);
+  assert.equal(info.looks[0].cardType, me.hand[3].type);
+  assert.equal(info.looks[0].ownerId, me.id);
+  // flip-back: a later state broadcast (after the next player's turn) still
+  // does not contain the looked-at card anywhere
+  const nxt = cur(g); g.drawDeck(nxt.id); g.discardDrawn(nxt.id);
+  assert.ok(g.stateFor(me.id).me.hand.every(c => !c.known), 'the looked-at card flipped back for good');
 });
 
 test('command swap (خد وهات): blind swap — cards exchange, receivers learn nothing', () => {
@@ -159,8 +194,10 @@ test('command swap (خد وهات): blind swap — cards exchange, receivers lea
   assert.ok(g.command(me.id, { targetId: other.id, targetIndex: 0, ownIndex: 0 }).ok);
   assert.equal(me.hand[0].type, 'num6');
   assert.equal(other.hand[0].type, 'num1');
-  assert.equal(me.hand[0].knownBy.has(me.id), false, 'received card is unknown to me');
-  assert.equal(other.hand[0].knownBy.has(other.id), false, 'received card is unknown to them');
+  assert.equal(g.stateFor(me.id).me.hand[0].known, false, 'received card is unknown to me');
+  assert.equal(g.stateFor(other.id).me.hand[0].known, false, 'received card is unknown to them');
+  assert.equal(me.hand[0].faceUp, false);
+  assert.equal(other.hand[0].faceUp, false);
 });
 
 test('command give (خد بس): my hand shrinks, target grows, receiver does not see the card', () => {
@@ -172,19 +209,32 @@ test('command give (خد بس): my hand shrinks, target grows, receiver does not
   assert.equal(me.hand.length, 3);
   assert.equal(other.hand.length, 5);
   assert.equal(other.hand[4].type, givenType);
-  assert.equal(other.hand[4].knownBy.has(other.id), false);
+  assert.equal(g.stateFor(other.id).me.hand[4].known, false, 'the receiver does not see the given card');
 });
 
-test('command peekAll (كعب داير): one card of every opponent, or two of mine', () => {
+test('command peekAll (كعب داير): one card of every opponent, or two of mine — all revealed once, then all flip back', () => {
   const g = rigGame(4, { turn: 0 });
   const me = rigDraw(g, 'cmdPeekAll');
   const picks = {}; for (const p of g.players) if (p.id !== me.id) picks[p.id] = 2;
-  assert.ok(g.command(me.id, { mode: 'others', picks }).ok);
-  for (const p of g.players) if (p.id !== me.id) assert.ok(p.hand[2].knownBy.has(me.id), p.name);
+  const res = g.command(me.id, { mode: 'others', picks });
+  assert.ok(res.ok);
+  const info = res.events.find(e => e.type === 'peekInfo');
+  assert.ok(info && info.privateTo === me.id, 'all looks arrive in one private event');
+  assert.equal(info.looks.length, 3, 'one look per opponent');
+  for (const look of info.looks) {
+    const owner = g.playerById(look.ownerId);
+    assert.equal(look.cardType, owner.hand[look.cardIndex].type, 'each look carries the real identity — once');
+  }
+  // flip-back: no state view keeps any of them
+  for (const p of g.players) assert.ok(g.stateFor(me.id).players.find(x => x.id === p.id).cards.every(c => !c.known), 'everything flipped back');
   const g2 = rigGame(4, { turn: 0 });
   const me2 = rigDraw(g2, 'cmdPeekAll');
-  assert.ok(g2.command(me2.id, { mode: 'self', ownIndices: [0, 3] }).ok);
-  assert.ok(me2.hand[0].knownBy.has(me2.id) && me2.hand[3].knownBy.has(me2.id));
+  const res2 = g2.command(me2.id, { mode: 'self', ownIndices: [0, 3] });
+  assert.ok(res2.ok);
+  const info2 = res2.events.find(e => e.type === 'peekInfo');
+  assert.equal(info2.looks.length, 2);
+  assert.deepEqual(info2.looks.map(l => l.cardIndex), [0, 3]);
+  assert.ok(g2.stateFor(me2.id).me.hand.every(c => !c.known), 'my two looked-at cards flipped back too');
 });
 
 test('command basra (بصرة): throw any card regardless of the top discard', () => {
@@ -195,25 +245,49 @@ test('command basra (بصرة): throw any card regardless of the top discard', (
   assert.equal(g.topDiscard().type, 'cmdBasra', 'the command card itself lands on top after resolving');
 });
 
-test('command kingSwap: look first — keep swaps with the seen card; reject forces a blind swap with someone else', () => {
+test('command kingSwap (شوف وبدل): look once — keep takes it for my blind card; reject swaps the SEEN card with a THIRD player', () => {
   const g = rigGame(4, { hands: [['num6', 'num2', 'num3', 'num4'], ['minus1', 'num5', 'num4', 'num3'], ['num1', 'num1', 'num1', 'num1'], ['num2', 'num2', 'num2', 'num2']], turn: 0 });
   const me = rigDraw(g, 'cmdKingSwap');
   const t = g.players[1];
-  assert.ok(g.command(me.id, { targetId: t.id, targetIndex: 0 }).ok, 'step 1: look');
+  const lookRes = g.command(me.id, { targetId: t.id, targetIndex: 0 });
+  assert.ok(lookRes.ok, 'step 1: look');
   assert.equal(g.awaiting.step, 'decide');
-  assert.ok(t.hand[0].knownBy.has(me.id), 'I saw the -1');
+  const info = lookRes.events.find(e => e.type === 'peekInfo');
+  assert.ok(info && info.privateTo === me.id && info.looks[0].cardType === 'minus1', 'I saw the -1 — once, in a private event');
+  assert.equal(g.stateFor(me.id).players.find(p => p.id === t.id).cards[0].known, false, 'the seen card is NOT kept in state');
+  assert.equal(g.stateFor(me.id).awaiting.seenCard, undefined, 'state never carries the seen card');
+  // the swap is MANDATORY while deciding: no other action is allowed
+  assert.equal(g.drawDeck(me.id).ok, false, 'cannot draw while the king swap decision is pending');
+  assert.equal(g.callScrew(me.id).ok, false, 'cannot call screw while deciding');
+  assert.equal(g.command(me.id, {}).ok, false, 'a decision is required — no cancel');
+  // branch (a) keep: the seen card swaps with MY card, picked blind
   assert.ok(g.command(me.id, { decision: 'keep', ownIndex: 0 }).ok);
-  assert.equal(me.hand[0].type, 'minus1');
-  assert.equal(t.hand[0].type, 'num6');
-  // reject path
+  assert.equal(me.hand[0].type, 'minus1', 'I took the card I liked');
+  assert.equal(t.hand[0].type, 'num6', 'the owner got my blind card');
+  // branch (b) reject: the SEEN card swaps with a THIRD player's card —
+  // the looker's own hand is NOT involved at all
   const g2 = rigGame(4, { hands: [['num6', 'num2', 'num3', 'num4'], ['plus20', 'num5', 'num4', 'num3'], ['num1', 'num1', 'num1', 'num1'], ['num2', 'num2', 'num2', 'num2']], turn: 0 });
   const me2 = rigDraw(g2, 'cmdKingSwap');
   const t2 = g2.players[1], t3 = g2.players[2];
+  const myHandBefore = me2.hand.map(c => c.id);
   g2.command(me2.id, { targetId: t2.id, targetIndex: 0 }); // see the +20 — no thanks
-  assert.equal(g2.command(me2.id, { decision: 'reject', targetId: t2.id, targetIndex: 1, ownIndex: 0 }).ok, false, 'cannot reject-swap with the same player');
-  assert.ok(g2.command(me2.id, { decision: 'reject', targetId: t3.id, targetIndex: 0, ownIndex: 0 }).ok);
-  assert.equal(me2.hand[0].type, 'num1', 'blind-swapped with the third player');
-  assert.equal(me2.hand[0].knownBy.has(me2.id), false, 'reject swap is blind');
+  assert.equal(g2.command(me2.id, { decision: 'reject', targetId: t2.id, targetIndex: 1 }).ok, false, 'cannot reject-swap with the owner himself');
+  assert.equal(g2.command(me2.id, { decision: 'reject', targetId: me2.id, targetIndex: 0 }).ok, false, 'cannot reject-swap with myself');
+  assert.ok(g2.command(me2.id, { decision: 'reject', targetId: t3.id, targetIndex: 0 }).ok);
+  assert.equal(t3.hand[0].type, 'plus20', 'the third player received the seen card');
+  assert.equal(t2.hand[0].type, 'num1', 'the owner received the third player\'s card');
+  assert.deepEqual(me2.hand.map(c => c.id), myHandBefore, 'my hand is completely untouched by a reject');
+  assert.equal(g2.stateFor(me2.id).players.find(p => p.id === t3.id).cards[0].known, false, 'the reject swap is blind — nobody learns the moved cards');
+});
+
+test('command kingSwap in a 2-player game: reject falls back to swapping the seen card with my own blind card', () => {
+  const g = rigGame(2, { hands: [['num6', 'num2', 'num3', 'num4'], ['plus20', 'num5', 'num4', 'num3']], turn: 0 });
+  const me = rigDraw(g, 'cmdKingSwap');
+  const t = g.players[1];
+  g.command(me.id, { targetId: t.id, targetIndex: 0 }); // see the +20
+  assert.ok(g.command(me.id, { decision: 'reject', ownIndex: 1 }).ok, 'no third player exists — own-card fallback');
+  assert.equal(me.hand[1].type, 'plus20', 'the seen card came to me after all');
+  assert.equal(t.hand[0].type, 'num2', 'the owner got my blind card');
 });
 
 test('command wild (على كيفك): copies only a command already played this round', () => {
@@ -230,8 +304,10 @@ test('command wild (على كيفك): copies only a command already played this 
   const me = rigDraw(g, 'cmdWild');
   assert.equal(g.awaiting.cmd, 'wild');
   assert.equal(g.command(me.id, { as: 'swap', targetId: g.players[1].id, targetIndex: 0, ownIndex: 0 }).ok, false, 'swap was not played yet');
-  assert.ok(g.command(me.id, { as: 'peekOwn', ownIndex: 2 }).ok);
-  assert.ok(me.hand[2].knownBy.has(me.id));
+  const res = g.command(me.id, { as: 'peekOwn', ownIndex: 2 });
+  assert.ok(res.ok);
+  const info = res.events.find(e => e.type === 'peekInfo');
+  assert.ok(info && info.looks[0].cardType === me.hand[2].type, 'the copied look still arrives as a one-time private event');
 });
 
 test('ping skips one opponent (teammate plays next); pong skips two', () => {
@@ -416,15 +492,12 @@ function randomCommandPayload(g, me) {
       if (g.awaiting.step === 'choose') { const t = other(); return merge({ targetId: t.id, targetIndex: idxOf(t) }); }
       if (g.rng() < 0.5) return merge({ decision: 'keep', ownIndex: idxOf(me) });
       const seen = g.awaiting.data.targetId;
-      const seenIdx = g.awaiting.data.targetIndex;
       const alts = others.filter(p => p.id !== seen);
-      if (!alts.length) { // 2-player game: reject swaps with a different card of the same opponent
-        const t = others[0];
-        let ti = idxOf(t); if (ti === seenIdx) ti = (ti + 1) % t.hand.length;
-        return merge({ decision: 'reject', targetId: t.id, targetIndex: ti, ownIndex: idxOf(me) });
+      if (!alts.length) { // 2-player game: no third player — reject swaps the seen card with my own blind card
+        return merge({ decision: 'reject', ownIndex: idxOf(me) });
       }
-      const t = rnd(alts);
-      return merge({ decision: 'reject', targetId: t.id, targetIndex: idxOf(t), ownIndex: idxOf(me) });
+      const t = rnd(alts); // reject: the SEEN card swaps with a third player's card; my hand is untouched
+      return merge({ decision: 'reject', targetId: t.id, targetIndex: idxOf(t) });
     }
     default: return {};
   }
@@ -498,20 +571,37 @@ test('full simulated games end cleanly: classic 2p & 10p, harami 4p, saheb 10p, 
   simulateGame(2, 'harami', 108);
 });
 
-test('preset counts grounded in the videos: king swap x1, خد بس x1, خد وهات >=3, numbers >=4; mesaharaty preset has its 3 cards + chained thief', () => {
+test('classic preset composition matches the rules video EXACTLY (57 cards)', () => {
+  const { CLASSIC_DECK } = require('../engine/screw.js');
+  assert.deepEqual(VERSIONS.classic.deck, {
+    num1: 4, num2: 4, num3: 4, num4: 4, num5: 4, num6: 4,
+    cmd7: 4, cmd8: 4, cmd9: 4, cmd10: 4,
+    cmdSwap: 4, cmdPeekAll: 2, cmdBasra: 2,
+    plus20: 4, minus1: 1, screwRed: 2, screwGreen: 2,
+  });
+  assert.deepEqual(CLASSIC_DECK, VERSIONS.classic.deck);
+  const total = Object.values(VERSIONS.classic.deck).reduce((a, b) => a + b, 0);
+  assert.equal(total, 57, 'the video deck is 57 cards');
   const classic = buildDeck(VERSIONS.classic.deck);
   const count = (deck, t) => deck.filter(c => c.type === t).length;
-  assert.equal(count(classic, 'cmdKingSwap'), 1, 'the show: مافيش منه غير كارت واحد');
-  assert.equal(count(classic, 'cmdGive'), 1, 'خد بس: مافيش منه كارت واحد');
-  assert.ok(count(classic, 'cmdSwap') >= 3, 'three خد وهات were played in one episode stretch');
-  assert.ok(count(classic, 'num6') >= 4, 'four 6s were discarded in one episode stretch');
+  assert.equal(count(classic, 'cmdKingSwap'), 0, 'no كين سواب in the classic deck');
+  assert.equal(count(classic, 'cmdGive'), 0, 'no خد بس in the classic deck');
+  assert.equal(count(classic, 'cmdWild'), 0, 'no على كيفك in the classic deck');
+});
+
+test('preset counts grounded in the videos (season-2 family): king swap x1, خد بس x1, خد وهات >=3, numbers >=4; mesaharaty preset has its 3 cards + chained thief', () => {
   const mesa = buildDeck(VERSIONS.mesaharaty.deck);
+  const count = (deck, t) => deck.filter(c => c.type === t).length;
+  assert.equal(count(mesa, 'cmdKingSwap'), 1, 'the show: مافيش منه غير كارت واحد');
+  assert.equal(count(mesa, 'cmdGive'), 1, 'خد بس: مافيش منه كارت واحد');
+  assert.ok(count(mesa, 'cmdSwap') >= 3, 'three خد وهات were played in one episode stretch');
+  assert.ok(count(mesa, 'num6') >= 4, 'four 6s were discarded in one episode stretch');
   for (const t of ['mesaharaty', 'khashaf', 'madfaa', 'thief']) assert.ok(count(mesa, t) >= 1, 'mesaharaty deck has ' + t);
 });
 
 test('deck scaling: preset doubles for 5+ players (كوتشينتين); an explicit config is used as-is', () => {
   const g6 = new ScrewGame(mk(6), { version: 'classic', rng: mulberry32(5) });
-  assert.equal(g6.deckConfig.cmdKingSwap, 2, 'preset doubled for 6 players');
+  assert.equal(g6.deckConfig.cmdSwap, 8, 'preset doubled for 6 players (خد وهات 4 -> 8)');
   const total6 = g6.players.reduce((s, p) => s + p.hand.length, 0) + g6.drawPile.length + g6.discardPile.length;
   assert.equal(total6, Object.values(VERSIONS.classic.deck).reduce((a, b) => a + b, 0) * 2);
   const gCustom = new ScrewGame(mk(6), { rng: mulberry32(5), deckConfig: { num1: 30, num2: 30 } });
@@ -576,6 +666,114 @@ test('madfaa: the target\'s cards are revealed to everyone until he swaps them a
   g.drawDeck(p2.id);
   assert.ok(g.swapDrawn(p2.id, 0).ok);
   assert.equal(victim.hand[0].faceUp, false, 'the newly received card is hidden');
+});
+
+test('madfaa public flag: STAYS public across a blind swap (new owner takes it face-up) and clears only on discard', () => {
+  const g = rigGame(4, {
+    version: 'mesaharaty',
+    hands: [['num1', 'num2', 'num3', 'num4'], ['num5', 'num6', 'num1', 'num2'], ['num3', 'num4', 'num5', 'num6'], ['num2', 'num2', 'num2', 'num2']],
+    draw: ['num6', 'num6', 'madfaa'], turn: 0, // top = madfaa
+  });
+  const me = cur(g); // p0
+  const victim = g.players[2];
+  g.drawDeck(me.id); g.activateDrawn(me.id);
+  assert.ok(g.command(me.id, { targetId: victim.id }).ok);
+  const publicCard = victim.hand[1];
+  assert.equal(publicCard.faceUp, true);
+  // the host screen (public state) shows it face-up too
+  const pub = g.publicState().players.find(p => p.id === victim.id);
+  assert.equal(pub.cards[1].public, true);
+  assert.equal(pub.cards[1].type, publicCard.type);
+  assert.equal(pub.cards[0].public, true, 'all the victim\'s cards are public');
+  // play around the table back to p0 (draw + discard for p1, p2, p3)
+  for (let k = 0; k < 3; k++) { const p = cur(g); g.drawDeck(p.id); g.discardDrawn(p.id); }
+  assert.equal(cur(g).id, me.id);
+  // p0 plays خد وهات and blindly takes the victim's public card
+  g.drawPile.push(makeCard('cmdSwap'));
+  g.drawDeck(me.id);
+  assert.ok(g.activateDrawn(me.id).ok);
+  assert.ok(g.command(me.id, { targetId: victim.id, targetIndex: 1, ownIndex: 0 }).ok);
+  assert.equal(me.hand[0].id, publicCard.id, 'I received the revealed card');
+  assert.equal(me.hand[0].faceUp, true, 'it STAYS public in its new hand — swaps do not hide it');
+  const thirdView = g.stateFor(g.players[3].id).players.find(p => p.id === me.id);
+  assert.equal(thirdView.cards[0].known, true, 'everyone still sees it face-up');
+  assert.equal(thirdView.cards[0].public, true);
+  assert.equal(g.publicState().players.find(p => p.id === me.id).cards[0].public, true, 'host screen too');
+  // the card I gave the victim in that swap was my own (never public), but
+  // the victim's OTHER original cards remain public.
+  assert.equal(victim.hand[1].faceUp, false, 'the card the victim received from me was never revealed');
+  assert.ok([0, 2, 3].every(i => victim.hand[i].faceUp), 'the victim\'s other cards are still public');
+  // now discard the public card: play around back to p0, draw + swap it out
+  for (let k = 0; k < 3; k++) { const p = cur(g); g.drawDeck(p.id); g.discardDrawn(p.id); }
+  assert.equal(cur(g).id, me.id);
+  g.drawDeck(me.id);
+  assert.ok(g.swapDrawn(me.id, 0).ok, 'swap out the public card — it lands on the discard pile');
+  assert.equal(g.topDiscard().id, publicCard.id);
+  assert.equal(publicCard.faceUp, false, 'the public flag clears when the card enters the discard pile');
+});
+
+// ---------------------------------------------------------------- custom mode
+test('custom mode (التخصيص): no config or a too-small deck blocks the start with a clear message', () => {
+  assert.throws(() => new ScrewGame(mk(3), { version: 'custom' }), /التخصيص/, 'no deck config at all');
+  assert.throws(() => new ScrewGame(mk(3), { version: 'custom', deckConfig: {} }), /صغيرة|الأقل/, 'empty deck');
+  assert.throws(() => new ScrewGame(mk(4), { version: 'custom', deckConfig: { num1: 10 } }), /17/, 'needs 4x4+1 = 17 cards');
+  const ok = new ScrewGame(mk(4), { version: 'custom', deckConfig: { num1: 17 }, rng: mulberry32(2) });
+  assert.equal(ok.version, 'custom');
+  assert.equal(ok.deckConfig.num1, 17, 'exactly the minimum works');
+});
+
+test('custom mode: arbitrary cross-version counts are used exactly as given (never doubled)', () => {
+  const cfg = { num1: 9, thief: 3, madfaa: 2, khashaf: 1, ping: 2, screwRed: 5, oscarScream: 1, cmdKingSwap: 4 };
+  const total = Object.values(cfg).reduce((a, b) => a + b, 0);
+  const g = new ScrewGame(mk(6), { version: 'custom', deckConfig: cfg, rng: mulberry32(9) });
+  assert.deepEqual(g.deckConfig, cfg, 'config used exactly — even with 6 players, no doubling');
+  const all = [...g.players.flatMap(p => p.hand), ...g.drawPile, ...g.discardPile];
+  assert.equal(all.length, total);
+  const count = t => all.filter(c => c.type === t).length;
+  assert.equal(count('thief'), 3, 'cards from the Harami version');
+  assert.equal(count('madfaa'), 2, 'cards from the Mesaharaty version');
+  assert.equal(count('ping'), 2, 'cards from the Saheb version');
+  assert.equal(count('oscarScream'), 1, 'cards from the Oscar version');
+  assert.equal(count('cmdKingSwap'), 4, 'free counts beyond any preset');
+});
+
+test('custom mode: a full simulated custom game completes', () => {
+  const cfg = {
+    num1: 5, num2: 5, num3: 5, num4: 5, num5: 5, num6: 5,
+    cmd7: 2, cmd9: 2, cmdSwap: 2, cmdGive: 1, cmdPeekAll: 1, cmdBasra: 2, cmdKingSwap: 2, cmdWild: 1,
+    plus20: 2, minus1: 1, screwRed: 1, screwGreen: 1, thief: 1, madfaa: 1, khashaf: 1,
+  };
+  const g = new ScrewGame(mk(4), { version: 'custom', deckConfig: cfg, rng: mulberry32(42) });
+  finishPeek(g);
+  let steps = 0;
+  while (g.phase === 'playing' && steps++ < 20000) {
+    if (g.awaitingBoom) { const v = g.playerById(g.boomQueue[0]); assert.ok(g.boomDiscard(v.id, 0).ok); continue; }
+    if (g.awaiting) {
+      const me = g.playerById(g.awaiting.playerId);
+      const r = g.command(me.id, randomCommandPayload(g, me));
+      assert.ok(r.ok, `custom command ${g.awaiting && g.awaiting.cmd} resolves: ${r.error || ''}`);
+      continue;
+    }
+    const me = cur(g);
+    if (!me || me.hand.length === 0) break;
+    const roll = g.rng();
+    if (!g.screwCallerId && roll < 0.06) { g.callScrew(me.id); continue; }
+    if (roll < 0.12) { // try a basra
+      const top = g.topDiscard();
+      const idx = me.hand.findIndex(c => basraMatch(c, top, me.hand));
+      if (idx >= 0) { assert.ok(g.basra(me.id, idx).ok); continue; }
+    }
+    const dr = g.drawDeck(me.id);
+    if (!dr.ok) break;
+    if (g.phase !== 'playing') break;
+    const drawnCard = g.drawn.card;
+    const wildUseless = drawnCard.cmd === 'wild' && ![...g.playedCommands].some(c => ['peekOwn', 'peekOther', 'swap', 'give', 'peekAll', 'basra', 'kingSwap'].includes(c));
+    if (drawnCard.kind === 'cmd' && !wildUseless && g.rng() < 0.6) { assert.ok(g.activateDrawn(me.id).ok); continue; }
+    if (g.rng() < 0.5) g.swapDrawn(me.id, Math.floor(g.rng() * me.hand.length));
+    else g.discardDrawn(me.id);
+  }
+  assert.equal(g.phase, 'roundOver', 'the custom game finished');
+  for (const p of g.players) assert.equal(p.totalScore, g.lastRound.roundScores[p.id]);
 });
 
 test('match target: reaching the target ends the match — highest total is the screwed one', () => {

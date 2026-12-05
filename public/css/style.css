@@ -178,11 +178,12 @@ h1 { font-size: 30px; line-height: 1.15; margin: 8px 0 18px; }
 .deck-row .deck-count { min-width: 26px; text-align: center; font-weight: 900; font-size: 16px; }
 /* game screen + per-version themes */
 #screen-screw { display: flex; flex-direction: column; max-width: 720px; border-radius: 18px; }
-#screen-screw[data-version="classic"] { background: radial-gradient(500px 300px at 50% 0%, rgba(46,125,50,.4), transparent 70%); }
+#screen-screw[data-version="classic"] { background: radial-gradient(500px 300px at 50% 0%, rgba(88,28,135,.55), transparent 70%); }
 #screen-screw[data-version="harami"] { background: radial-gradient(500px 300px at 50% 0%, rgba(183,28,28,.38), transparent 70%); }
 #screen-screw[data-version="saheb"] { background: radial-gradient(500px 300px at 50% 0%, rgba(21,101,192,.42), transparent 70%); }
 #screen-screw[data-version="oscar"] { background: radial-gradient(500px 300px at 50% 0%, rgba(255,193,7,.30), transparent 70%); }
 #screen-screw[data-version="mesaharaty"] { background: radial-gradient(500px 300px at 50% 0%, rgba(106,27,154,.45), transparent 70%); }
+#screen-screw[data-version="custom"] { background: radial-gradient(500px 300px at 50% 0%, rgba(230,126,34,.35), transparent 70%); }
 .screw-title { text-align: center; font-size: 20px; font-weight: 900; padding: 10px; border-radius: 14px; background: rgba(0,0,0,.3); margin-bottom: 10px; }
 #screwOpponents { display: grid; gap: 8px; margin-bottom: 8px; }
 .sc-opp { background: rgba(255,255,255,.06); border: 2px solid transparent; border-radius: 12px; padding: 7px 10px; }
@@ -195,21 +196,20 @@ h1 { font-size: 30px; line-height: 1.15; margin: 8px 0 18px; }
 .sc-mini.tappable { cursor: pointer; outline: 2px dashed rgba(255,213,79,.7); border-radius: 8px; }
 #screwTable { display: flex; align-items: center; justify-content: center; gap: 26px; padding: 12px 0 4px; min-height: 130px; }
 #screwTable .pile { width: auto; height: auto; }
+/* Card faces are drawn inline SVG (see screwFace in js/screw.js) modeled on
+   the real cards — the wrapper only frames/shadows them. */
 .sc-card {
-  border-radius: 10px; border: 2.5px solid #fff; color: #fff; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,.4); text-align: center;
-  padding: 3px; position: relative; overflow: hidden;
+  border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,.4);
+  padding: 0; position: relative; overflow: hidden; line-height: 0;
 }
-.sc-card .sc-big { font-size: 24px; font-weight: 900; line-height: 1.1; }
-.sc-card .sc-lbl { font-size: 8.5px; font-weight: 800; margin-top: 2px; line-height: 1.25; }
-.sc-card .sc-corner { position: absolute; top: 2px; inset-inline-start: 5px; font-size: 12px; font-weight: 900; }
-.sc-back { background: repeating-linear-gradient(45deg, #263238, #263238 7px, #37474f 7px, #37474f 14px); border-color: #90a4ae; }
-#screen-screw[data-version="harami"] .sc-back { background: repeating-linear-gradient(45deg, #2a0a0a, #2a0a0a 7px, #4a1010 7px, #4a1010 14px); border-color: #e57373; }
-#screen-screw[data-version="oscar"] .sc-back { background: repeating-linear-gradient(45deg, #3a2c00, #3a2c00 7px, #5c4700 7px, #5c4700 14px); border-color: #ffd54f; }
-#screen-screw[data-version="mesaharaty"] .sc-back { background: repeating-linear-gradient(45deg, #1a0b2e, #1a0b2e 7px, #31154f 7px, #31154f 14px); border-color: #ba68c8; }
-#screen-screw[data-version="saheb"] .sc-back { background: repeating-linear-gradient(45deg, #0d2136, #0d2136 7px, #173f63 7px, #173f63 14px); border-color: #64b5f6; }
-.sc-mini .sc-card .sc-big { font-size: 13px; }
-.sc-mini .sc-card .sc-lbl { display: none; }
+.sc-card svg { display: block; }
+/* Card back: dark navy with a subtle screw motif; the outer stroke is
+   tinted per version (CSS stroke overrides the SVG presentation attribute). */
+#screen-screw[data-version="harami"] .sc-back svg rect:first-of-type { stroke: #8e2f35; }
+#screen-screw[data-version="oscar"] .sc-back svg rect:first-of-type { stroke: #8a6d1f; }
+#screen-screw[data-version="mesaharaty"] .sc-back svg rect:first-of-type { stroke: #6d3f9e; }
+#screen-screw[data-version="saheb"] .sc-back svg rect:first-of-type { stroke: #2f5d8a; }
+#screen-screw[data-version="custom"] .sc-back svg rect:first-of-type { stroke: #b3541e; }
 #screwDrawnZone { text-align: center; margin: 4px 0; }
 #screwDrawnCard { display: flex; justify-content: center; }
 #screwActions { display: flex; gap: 9px; justify-content: center; padding: 8px 4px; min-height: 52px; flex-wrap: wrap; align-items: center; }
