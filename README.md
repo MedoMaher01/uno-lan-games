@@ -11,12 +11,15 @@ Wi-Fi or mobile hotspot as the host laptop.
 
 ## ▶️ How to run / طريقة التشغيل
 
-**Requirements:** Node.js 18+ on the host laptop (the computer that runs the server).
+**الطريقة الأساسية — من غير npm ومن غير تثبيت أي حاجة:**
+استخدم النسخة المحمولة (Portable): فك الضغط ودوس على **`start.bat`** مرتين —
+خلاص، السيرفر اشتغل. النسخة المحمولة جواها نسخة Node جاهزة وكل المكتبات،
+ومش محتاجة إنترنت ولا npm ولا Node مثبّت على اللاب.
 
-```bash
-npm install   # first time only
-npm start
-```
+**Main way — no npm, no installs:** use the Portable build. Extract it and
+double-click **`start.bat`** — the server is up. The portable bundle carries
+its own Node runtime and all dependencies; it needs no internet, no npm and
+no pre-installed Node.
 
 The terminal prints the join address, e.g.:
 
@@ -159,7 +162,7 @@ exactly what the room already knows).
 
 **How to open it:**
 
-1. Start the server (`npm start`) and create a room from a phone as usual.
+1. Start the server (double-click `start.bat` in the portable build) and create a room from a phone as usual.
 2. On the laptop, open **`http://localhost:3000/host`** in Chrome
    (or `http://<LAN-IP>:3000/host` from any other screen on the network).
    There is also a «📺 شاشة الهوست» link on the home screen and in the lobby.
