@@ -7,10 +7,9 @@
 const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
-const express = require('express');
+const fs = require('fs');
 const http = require('http');
-const { WebSocketServer } = require('ws');
-const QRCode = require('qrcode');
+const { WebSocketServer } = require('./ws-mini.js');
 const { UnoGame } = require('../engine/uno.js');
 const { MafiaGame } = require('../engine/mafia.js');
 const { ScrewGame } = require('../engine/screw.js');
@@ -41,20 +40,72 @@ function lanIp() {
   return c.length ? c[0].ip : '127.0.0.1';
 }
 
-// ---------- HTTP ----------
-const app = express();
-app.get('/host', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'host.html')));
-app.use(express.static(path.join(__dirname, '..', 'public')));
-app.get('/api/network-info', (req, res) => {
-  const ip = lanIp();
-  res.json({ ip, port: PORT, url: `http://${ip}:${PORT}`, candidates: lanCandidates() });
-});
-app.get('/api/qr', async (req, res) => {
+// ---------- HTTP (built-in http module only — zero npm dependencies) ----------
+const PUBLIC_DIR = path.join(__dirname, '..', 'public');
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.webp': 'image/webp',
+  '.txt': 'text/plain; charset=utf-8',
+};
+
+function sendFile(req, res, filePath) {
+  fs.readFile(filePath, (err, data) => {
+    if (err) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Not found');
+      return;
+    }
+    res.writeHead(200, {
+      'Content-Type': MIME_TYPES[path.extname(filePath).toLowerCase()] || 'application/octet-stream',
+      'Content-Length': data.length,
+    });
+    res.end(req.method === 'HEAD' ? undefined : data);
+  });
+}
+
+function handleHttp(req, res) {
+  let pathname;
   try {
-    const svg = await QRCode.toString(String(req.query.text || ''), { type: 'svg', margin: 1, width: 260 });
-    res.type('image/svg+xml').send(svg);
-  } catch { res.status(400).send('bad qr'); }
-});
+    pathname = new URL(req.url, 'http://localhost').pathname;
+  } catch {
+    res.writeHead(400); res.end(); return;
+  }
+  if (pathname === '/api/network-info') {
+    const ip = lanIp();
+    const body = JSON.stringify({ ip, port: PORT, url: `http://${ip}:${PORT}`, candidates: lanCandidates() });
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(body) });
+    res.end(body);
+    return;
+  }
+  let rel;
+  try { rel = decodeURIComponent(pathname); } catch { res.writeHead(400); res.end(); return; }
+  if (rel === '/host') { sendFile(req, res, path.join(PUBLIC_DIR, 'host.html')); return; }
+  if (rel === '/') rel = '/index.html';
+  // Path-traversal safety: the resolved file must stay inside public/.
+  const filePath = path.normalize(path.join(PUBLIC_DIR, rel));
+  if (filePath !== PUBLIC_DIR && !filePath.startsWith(PUBLIC_DIR + path.sep)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Forbidden');
+    return;
+  }
+  fs.stat(filePath, (err, st) => {
+    if (err || !st.isFile()) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Not found');
+      return;
+    }
+    sendFile(req, res, filePath);
+  });
+}
 
 // ---------- Rooms ----------
 const rooms = new Map();
@@ -246,7 +297,7 @@ function handleGameAction(room, player, msg) {
 }
 
 // ---------- WebSocket ----------
-const server = http.createServer(app);
+const server = http.createServer(handleHttp);
 const wss = new WebSocketServer({ server });
 
 wss.on('connection', ws => {

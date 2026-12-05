@@ -40,7 +40,8 @@ h1 { font-size: 30px; line-height: 1.15; margin: 8px 0 18px; }
 .join-row input { flex: 1; letter-spacing: 3px; font-weight: 800; text-align: center; }
 .hint { color: #93a5c9; font-size: 13.5px; line-height: 1.5; }
 .qr-box { text-align: center; background: rgba(255,255,255,.06); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
-.qr-box img { width: 220px; height: 220px; background: #fff; border-radius: 12px; }
+.qr-box img, .qr-box svg { width: 220px; height: 220px; background: #fff; border-radius: 12px; }
+.qr-box svg { display: block; margin: 0 auto; }
 .join-url { font-family: monospace; font-size: 16px; margin-top: 10px; word-break: break-all; color: #8fd0ff; }
 .room-code-big { font-size: 30px; font-weight: 900; letter-spacing: 6px; margin-top: 6px; }
 .player-list { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }

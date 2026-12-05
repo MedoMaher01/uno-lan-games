@@ -1,7 +1,7 @@
 'use strict';
 /** End-to-end smoke test against a running server (spawn one with PORT env). */
 const { spawn } = require('child_process');
-const WebSocket = require('ws');
+// Zero-dependency: use Node's built-in global WebSocket client (Node >= 22).
 
 const PORT = 3100;
 const BASE = `ws://127.0.0.1:${PORT}/ws`;
@@ -14,9 +14,9 @@ class Client {
   connect() {
     return new Promise(res => {
       this.ws = new WebSocket(BASE);
-      this.ws.on('open', res);
-      this.ws.on('message', raw => {
-        const m = JSON.parse(raw);
+      this.ws.addEventListener('open', () => res(), { once: true });
+      this.ws.addEventListener('message', ev => {
+        const m = JSON.parse(ev.data);
         this.inbox.push(m);
         this.waiters = this.waiters.filter(w => !w(m));
         if (m.type === 'state') this.lastState = m.state;

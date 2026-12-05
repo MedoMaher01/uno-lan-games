@@ -87,7 +87,14 @@ const App = {
     const L = this.lobby;
     $('lobbyTitle').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : L.game === 'screw' ? '🎴 لعبة سكرو' : '🌙 لعبة المافيا';
     $('joinUrl').textContent = L.joinUrl;
-    $('qrImg').src = '/api/qr?text=' + encodeURIComponent(L.joinUrl);
+    // QR is generated locally in the browser (vendored qrcode-generator,
+    // MIT, by Kazuhiko Arase) — no server endpoint, works fully offline.
+    try {
+      const qr = qrcode(0, 'M');
+      qr.addData(L.joinUrl);
+      qr.make();
+      $('qrBox').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 12, scalable: true });
+    } catch { $('qrBox').innerHTML = ''; }
     $('roomCodeBig').textContent = L.code;
     $('unoOptions').classList.toggle('hidden', L.game !== 'uno');
     $('mafiaOptions').classList.toggle('hidden', L.game !== 'mafia');

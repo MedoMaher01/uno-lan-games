@@ -12,14 +12,19 @@ Wi-Fi or mobile hotspot as the host laptop.
 ## ▶️ How to run / طريقة التشغيل
 
 **الطريقة الأساسية — من غير npm ومن غير تثبيت أي حاجة:**
-استخدم النسخة المحمولة (Portable): فك الضغط ودوس على **`start.bat`** مرتين —
-خلاص، السيرفر اشتغل. النسخة المحمولة جواها نسخة Node جاهزة وكل المكتبات،
-ومش محتاجة إنترنت ولا npm ولا Node مثبّت على اللاب.
+المشروع نفسه **صفر اعتماديات** (Node.js built-ins بس — مفيش `node_modules`
+ولا أي مكتبات خارجية). نزّل السورس زي ما هو ودوس على **`start.bat`** مرتين —
+خلاص، السيرفر اشتغل. أو من التيرمينال: `node server/server.js`.
+مفيش أي خطوة تثبيت: لا `npm install` ولا غيره.
 
-**Main way — no npm, no installs:** use the Portable build. Extract it and
-double-click **`start.bat`** — the server is up. The portable bundle carries
-its own Node runtime and all dependencies; it needs no internet, no npm and
-no pre-installed Node.
+**Main way — no npm, nothing to install:** the source itself is
+**zero-dependency** (Node.js built-ins only — no `node_modules`, no external
+packages). Download it as-is and double-click **`start.bat`**, or run
+`node server/server.js`. There is no install step at all.
+
+**No Node on the laptop at all?** Use the Portable build instead: it carries
+its own Node runtime (`node.exe`) next to the same zero-dependency source —
+extract it and double-click **`start.bat`**.
 
 The terminal prints the join address, e.g.:
 
@@ -38,7 +43,7 @@ Players can lock their phones or switch tabs safely: the game automatically
 reconnects and restores each player's exact seat and hand
 (a persistent `playerToken` is kept in `sessionStorage`).
 
-**Tests:** `npm test` (59 unit/simulation tests) · **Smoke test:** `npm run smoke`
+**Tests (dev only):** `node --test tests/*.test.js` (59 unit/simulation tests) · **Smoke test:** `node scripts/smoke.js`
 
 ---
 
@@ -205,7 +210,8 @@ to it. The narration uses the browser's built-in `speechSynthesis` — still
 ## 📁 Project layout
 
 ```
-server/server.js   Express + ws server, LAN IP detection, rooms, bot driver, phase timers, host-screen watchers
+server/server.js   Zero-dependency HTTP + WebSocket server (Node built-ins), LAN IP detection, rooms, bot driver, phase timers, host-screen watchers
+server/ws-mini.js  Minimal RFC 6455 WebSocket implementation on http/net/crypto (replaces the `ws` package)
 engine/uno.js      Pure No Mercy rules engine (168 cards, all edge cases) + publicState() for the host screen
 engine/mafia.js    Pure Mafia engine (roles, night/day flow, win detection) + publicState() for the host screen
 engine/screw.js    Pure Screw engine (5 versions, deck-config driven, 2–10 players) + publicState() for the host screen
@@ -218,10 +224,15 @@ scripts/smoke.js   End-to-end WebSocket smoke test against a real server
 ## 📝 Notes / simplifications vs. the original spec
 
 - The frontend is **vanilla HTML/CSS/JS** (explicitly allowed by the spec)
-  instead of React/Vite — fewer moving parts, and `npm start` works with no
-  build step on any laptop.
-- The QR code is generated **on the server** by the bundled `qrcode` package
-  (`/api/qr`) — still 100% offline at runtime; nothing is fetched externally.
+  instead of React/Vite — fewer moving parts, and plain
+  `node server/server.js` runs it with no build step on any laptop.
+- The whole server is **zero-dependency**: HTTP static serving, the
+  WebSocket protocol (`server/ws-mini.js`, written from RFC 6455) — all on
+  Node built-ins. Nothing to install, ever.
+- The QR code is generated **in the browser** by the vendored
+  `qrcode-generator` library (MIT, © Kazuhiko Arase) in
+  `public/js/vendor/` — still 100% offline at runtime; nothing is fetched
+  externally.
 - If the flipped starting card is Discard All or Skip Everyone, it has no
   first-player effect (there is nothing to discard / nobody to skip yet);
   flipped Skip / Reverse / +2 / +4 do affect the first player as specified.
