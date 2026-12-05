@@ -38,11 +38,5 @@ const SoundFX = (() => {
     lose() { [400, 350, 300, 220].forEach((f, i) => tone(f, 0.2, 'triangle', 0.15, i * 0.13)); },
     night() { tone(220, 0.4, 'sine', 0.12, 0, 180); },
     dawn() { [392, 523, 659].forEach((f, i) => tone(f, 0.18, 'sine', 0.14, i * 0.09)); },
-    // --- Screw (سكرو) ---
-    flip() { tone(700, 0.07, 'triangle', 0.16, 0, 990); tone(990, 0.06, 'triangle', 0.1, 0.05); },
-    peekSnd() { tone(1180, 0.09, 'sine', 0.14); tone(1480, 0.1, 'sine', 0.1, 0.07); },
-    screw() { [330, 415, 494, 659, 830].forEach((f, i) => tone(f, 0.24, 'sawtooth', 0.16, i * 0.09)); tone(165, 0.7, 'square', 0.2, 0, 82); },
-    boom() { tone(70, 0.6, 'sawtooth', 0.34, 0, 34); tone(48, 0.7, 'square', 0.3, 0.03, 26); tone(900, 0.1, 'square', 0.1, 0, 200); },
-    steal() { tone(880, 0.12, 'square', 0.12, 0, 440); tone(660, 0.12, 'square', 0.12, 0.1, 330); tone(440, 0.2, 'square', 0.14, 0.2, 220); },
   };
 })();

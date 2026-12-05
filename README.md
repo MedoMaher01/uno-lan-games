@@ -1,10 +1,10 @@
-# 🎮 LAN Games — UNO Show 'Em No Mercy + Mafia + سكرو (Screw)
+# 🎮 LAN Games — UNO Show 'Em No Mercy + Mafia
 
-Three multiplayer party games on **one local server**, playable on Android (Chrome)
+Two multiplayer party games on **one local server**, playable on Android (Chrome)
 and iPhone (Safari) with **zero internet** — everyone connects to the same
 Wi-Fi or mobile hotspot as the host laptop.
 
-ثلاث ألعاب جماعية على سيرفر محلي واحد — بدون إنترنت نهائياً. كل اللاعبين يتصلون
+لعبتان جماعيتان على سيرفر محلي واحد — بدون إنترنت نهائياً. كل اللاعبين يتصلون
 بنفس شبكة الواي فاي أو الهوت سبوت من هواتفهم (أندرويد وآيفون).
 
 ---
@@ -36,14 +36,14 @@ The terminal prints the join address, e.g.:
    (the host laptop can be the hotspot, or one phone can host the hotspot).
 2. Each player opens the printed URL in their phone browser — or scans the
    **QR code** shown on the lobby screen.
-3. The host creates a room (UNO, Mafia or Screw), everyone joins with the
+3. The host creates a room (UNO or Mafia), everyone joins with the
    4-letter room code, and the host presses **Start Game**.
 
 Players can lock their phones or switch tabs safely: the game automatically
 reconnects and restores each player's exact seat and hand
 (a persistent `playerToken` is kept in `sessionStorage`).
 
-**Tests (dev only):** `node --test tests/*.test.js` (59 unit/simulation tests) · **Smoke test:** `node scripts/smoke.js`
+**Tests (dev only):** `node --test tests/*.test.js` (27 unit/simulation tests) · **Smoke test:** `node scripts/smoke.js`
 
 ---
 
@@ -113,75 +113,6 @@ Arabic Mafia role set as documented on sahra.games/mafia and the «مافيا - 
 
 ---
 
-## 🃏 Game 3 — سكرو (Screw), Yahya Azzam's game
-
-The Egyptian card game from Yahya Azzam's YouTube channel: 4 face-down cards
-each, you may **peek at only 2** at the start, and the lowest hand total wins
-the round. Full researched rules: `~/workspace/screw-research/RULES-SPEC.md`
-(in the research folder, not the app bundle).
-
-- **Peek = see ONCE, then the card flips back.** Every look in the game —
-  the initial 2-card peek, 7/8, 9/10, كعب داير, and the King Swap look —
-  is delivered as a one-time private event to the looker only. Game state
-  never stores who saw what: after the reveal moment the card renders
-  face-down again with no marker. Memory is the game.
-- **Drawn card faces, no emoji.** Card faces are inline SVG modeled on the
-  real cards from the rules video: numbers 1–6 = white card + dark-navy
-  circle, commands 7–10 = white card + teal circle, every command/special
-  card carries an original pictogram + its Arabic name, the Red Screw is a
-  red card with a drawn screw (25), the Green Screw a green «سكرو درايفر»
-  card with a drawn screwdriver (0), and the back is dark navy with a
-  subtle screw motif. Same art on the player UI, the host screen and the
-  in-game guide.
-- **2–10 players.** More than 4 players? The deck automatically doubles
-  (two decks — «كوتشينتين», the show's own rule), unless the host customised it.
-- **Five versions + a Custom mode, picked in the lobby** — each version
-  with its own theme, sounds and extra cards:
-  - 🃏 **Classic** — the original, with the **exact 57-card deck from the
-    rules video** (numbers and 7–10 ×4, خد وهات ×4, كعب داير ×2, البصرة ×2,
-    +20 ×4, −1 ×1, Red/Green Screw ×2 — no خد بس / كين سواب / على كيفك);
-    a failed Screw call **doubles** your score.
-  - 🥷 **Harami (الحرامي)** — the Thief card steals the Screw caller's round
-    score, unless the caller guesses who holds it (a guess is mandatory).
-    No doubling.
-  - 🤝 **Saheb Sahebo (صاحب صاحبه)** — team play (4+ players): **Ping** skips
-    one opponent, **Pong** skips two, so your teammate plays. No doubling.
-  - 🦣 **Oscar (أوسكار)** — **Boom** 💣 (a mine: everyone else must throw a
-    card), **Life Jacket** 🛟 (copies your lowest card — beware the +20!),
-    and **Oscar's Scream** (annuls the whole round and re-deals).
-  - 🌙 **Mesaharaty (المسحراتي — Ramadan)** — **Mesaharaty** 📣 (drawing it
-    calls a forced Screw instantly), **Khashaf** 🥤 (draw 4, keep 1, return
-    3), **Madfaa** 💥 (reveals all of a player's cards **publicly — they
-    stay face-up to everyone, even after being swapped to another player,
-    until the card is discarded**) — and the Thief is in the deck but
-    **chained up**: it does nothing in Ramadan.
-  - 🎛️ **Custom (التخصيص)** — a standalone sixth mode: the host builds the
-    deck from the **full card pool** (every card type from all versions)
-    with **completely free counts** (0 to any number). The deck is used
-    exactly as built; the start is blocked with a clear message unless it
-    holds at least 4×players + 1 cards.
-- **Per-version deck tweaks:** in the lobby the host can include/exclude
-  **every** card type of a version preset and set its copy count (0–20) —
-  version presets are just the starting point.
-- **Match target (الفورة):** cumulative rounds until someone's total reaches
-  **50 or 100** (host picks; endless also available) — then the **highest**
-  total loses the match («المسكرود») and the lowest wins.
-- **The three turn options** from the show: draw from the deck (swap it in /
-  throw it / activate its command), take the face-up discard, or **بصرة** —
-  throw a hand card of the **same type** as the top discard (Red Screw ↔
-  Green Screw also match). Commands only fire when drawn from the deck;
-  a command held in hand is worth 10. **على كيفك** (the wildcard) can only
-  copy a command already played that round, and **كين سواب (شوف وبدل)**
-  works exactly like the show: look at one card (once), then the swap is
-  **mandatory** — like it and it swaps with one of **your own** cards picked
-  blind, or reject it and the **seen card itself** swaps with a card of a
-  **third player** (your hand is not involved).
-- Animations + WebAudio sound effects per version (card flips, peeks, swaps,
-  the dramatic Screw call, the Boom blast) — 100% offline, and every card and
-  version is explained in the in-game guide (📖 شرح الكروت).
-
----
-
 ## 📺 شاشة الهوست — Host Screen (with Mafia voice narration)
 
 The laptop that runs the server can also act as the room's **big display** —
@@ -206,12 +137,6 @@ exactly what the room already knows).
   as they happen; and the round/match result with the score table.
 - **Mafia:** the current phase (night / dawn / discussion / voting), who is
   alive and who is dead, the dawn announcement, voting results, and the winner.
-- **Screw:** the version banner, whose turn it is, each player's card count
-  and cumulative score, the top discard (drawn face), any cards made public
-  by **المدفع** shown face-up under their owner, a live event feed (Screw
-  calls, basras, booms, cannon hits…), the round-end reveal with hands and
-  scores, and the match result when the target is reached. Public info
-  only — the server never sends the host screen any player's hidden cards.
 
 **🎙️ Mafia voice narration (الراوي الصوتي):** press **«🔊 تفعيل الصوت»** once
 (Chrome requires a click before any sound). From then on the host screen
@@ -240,10 +165,9 @@ server/server.js   Zero-dependency HTTP + WebSocket server (Node built-ins), LAN
 server/ws-mini.js  Minimal RFC 6455 WebSocket implementation on http/net/crypto (replaces the `ws` package)
 engine/uno.js      Pure No Mercy rules engine (168 cards, all edge cases) + publicState() for the host screen
 engine/mafia.js    Pure Mafia engine (roles, night/day flow, win detection) + publicState() for the host screen
-engine/screw.js    Pure Screw engine (5 versions + custom mode, deck-config driven, 2–10 players) + publicState() for the host screen
 public/            Mobile-first frontend (vanilla HTML/CSS/JS, SVG cards, Web Audio SFX)
 public/host.html   📺 Host display screen (شاشة الهوست) — big spectator view + Arabic voice narrator (js/host.js)
-tests/             node:test suites — No Mercy + Mafia + Screw edge cases and full-game simulations
+tests/             node:test suites — No Mercy + Mafia edge cases and full-game simulations
 scripts/smoke.js   End-to-end WebSocket smoke test against a real server
 ```
 

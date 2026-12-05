@@ -173,62 +173,6 @@ class Client {
   const rawPub = JSON.stringify(mpub);
   check(!rawPub.includes('"role":') && !rawPub.includes('detectiveLog') && !rawPub.includes('mafiaVotes'), 'mafia host payload contains no private fields at all');
 
-  // ---------- Screw flow ----------
-  console.log('Screw flow:');
-  const shost = new Client('SHost'); await shost.connect();
-  shost.send({ type: 'create', game: 'screw', name: 'SHost' });
-  await shost.waitFor(m => m.type === 'created', 3000, 'screw created');
-  const scode = shost.code;
-  const sp2 = new Client('SP2'); await sp2.connect();
-  sp2.send({ type: 'join', code: scode, name: 'SP2' });
-  await sp2.waitFor(m => m.type === 'joined', 3000, 'screw joined');
-  shost.send({ type: 'setOptions', options: { version: 'mesaharaty', deckConfig: null, matchTarget: 100 } });
-  shost.send({ type: 'start' });
-  await shost.waitFor(m => m.type === 'state' && m.state.game === 'screw', 3000, 'screw state');
-  check(shost.lastState.version === 'mesaharaty', 'screw room runs the mesaharaty (Ramadan) version');
-  check(shost.lastState.phase === 'peek' && shost.lastState.me.hand.length === 4, 'screw deals 4 face-down cards');
-  check(shost.lastState.me.hand.every(c => !c.known), 'all cards start hidden');
-  for (const c of [shost, sp2]) { c.action('peek', { cardIndex: 0 }); c.action('peek', { cardIndex: 1 }); }
-  await sleep(300);
-  check(shost.lastState.phase === 'playing', 'peek phase ends after everyone peeked 2');
-  check(shost.lastState.me.hand.every(c => !c.known), 'peek-once: peeked cards flipped back — state keeps nothing known (memory is the game)');
-  check(shost.inbox.some(m => m.type === 'events' && m.events.some(e => e.type === 'peekReveal' && e.cardType)), 'the peek identity arrived as a one-time private event');
-  check(!sp2.inbox.some(m => m.type === 'events' && m.events.some(e => e.type === 'peekReveal' && e.privateTo === shost.playerId)), 'no peek reveal of the host\'s cards reached the other player');
-  check(shost.lastState.players.find(p => p.id === sp2.playerId).cards.every(c => !c.known), 'opponent cards stay hidden from me');
-  // current player draws and throws the card away
-  const sActor = [shost, sp2].find(c => c.playerId === shost.lastState.turnId);
-  sActor.action('drawDeck');
-  await sleep(300);
-  check(!!(sActor.lastState.drawn && sActor.lastState.drawn.type), 'drawer privately sees the drawn card');
-  const sOther = sActor === shost ? sp2 : shost;
-  check(!(sOther.lastState.drawn && sOther.lastState.drawn.type), 'the other player does not see the drawn card');
-  sActor.action('discardDrawn');
-  await sleep(300);
-  // the other player calls Screw; the first player takes the last lap turn
-  const caller = sOther;
-  caller.action('callScrew');
-  await sleep(300);
-  check(shost.lastState.screwCallerId === caller.playerId, 'screw call registered');
-  const lapper = caller === shost ? sp2 : shost;
-  lapper.action('drawDeck');
-  await sleep(250);
-  lapper.action('discardDrawn');
-  await sleep(400);
-  check(shost.lastState.phase === 'roundOver' && !!shost.lastState.lastRound, 'round ends after the final lap with a scoring breakdown');
-  // host screen for screw: public info only
-  const swatch = new Client('SHostScreen'); await swatch.connect();
-  swatch.send({ type: 'watch', code: scode });
-  await swatch.waitFor(m => m.type === 'watching', 3000, 'screw watching');
-  await swatch.waitFor(m => m.type === 'state' && m.state.game === 'screw', 3000, 'screw host state');
-  const spub = swatch.lastState;
-  check(spub.me === undefined, 'screw host screen is not a player');
-  check(spub.players.every(p => typeof p.count === 'number' || Array.isArray(p.hand)), 'screw host sees counts (hands only at round end)');
-  check(!JSON.stringify(spub).includes('"knownBy"'), 'screw host payload has no private knowledge fields');
-  // host starts round 2
-  shost.action('nextRound');
-  await sleep(300);
-  check(shost.lastState.phase === 'peek' && shost.lastState.round === 2, 'host starts round 2, scores kept');
-
   server.kill();
   console.log(failures === 0 ? '\nSMOKE TEST PASSED' : `\nSMOKE TEST FAILED (${failures})`);
   process.exit(failures ? 1 : 0);

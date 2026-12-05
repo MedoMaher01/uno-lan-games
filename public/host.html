@@ -74,10 +74,6 @@
   .p-chip.danger .pcount { color: #ff8a80; }
   @keyframes dangerpulse { from { box-shadow: 0 0 4px rgba(255,23,68,.3); } to { box-shadow: 0 0 26px rgba(255,23,68,.8); } }
   .p-chip.dead { opacity: .45; filter: grayscale(.85); }
-  /* Screw drawn card faces (shared renderer from js/screw.js) */
-  .sc-card { border-radius: 8px; box-shadow: 0 3px 8px rgba(0,0,0,.45); line-height: 0; overflow: hidden; }
-  .sc-card svg { display: block; }
-  .hfaces { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
   .feed { max-width: 900px; margin: 20px auto 0; font-size: 19px; font-weight: 700; }
   .feed li { list-style: none; padding: 7px 14px; margin-bottom: 6px; background: rgba(255,255,255,.05); border-radius: 10px; text-align: center; }
   .score-table { margin: 10px auto; border-collapse: collapse; font-size: 21px; }
@@ -147,22 +143,6 @@
     <ul class="feed" id="unoFeed"></ul>
   </section>
 
-  <!-- Screw host view -->
-  <section id="hostScrew" class="hidden" dir="rtl" lang="ar">
-    <div class="big-banner" id="screwBanner">🎴 سكرو</div>
-    <div class="uno-stage">
-      <div class="pile-box">كومة السحب<br><span class="num" id="screwDrawCount">–</span></div>
-      <div class="top-card-wrap">
-        <div class="top-card-label">الكارت اللي على الأرض</div>
-        <div id="screwTopHost"></div>
-      </div>
-      <div class="pile-box">الجولة<br><span class="num" id="screwRound">–</span></div>
-    </div>
-    <div class="players-grid" id="screwPlayers"></div>
-    <div id="screwResult"></div>
-    <ul class="feed" id="screwFeed"></ul>
-  </section>
-
   <!-- Mafia host view -->
   <section id="hostMafia" class="hidden" dir="rtl" lang="ar">
     <div class="big-banner" id="mafiaBanner">🌙 لعبة المافيا</div>
@@ -175,7 +155,6 @@
   </section>
 </main>
 
-<script src="/js/screw.js"></script>
 <script src="/js/host.js"></script>
 </body>
 </html>

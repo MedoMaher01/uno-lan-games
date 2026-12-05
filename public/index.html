@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>LAN Games — UNO No Mercy + Mafia + سكرو</title>
+<title>LAN Games — UNO No Mercy + Mafia</title>
 <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -23,7 +23,6 @@
     <div class="card-menu">
       <button class="big-btn uno-btn" id="createUnoBtn">🃏 Create UNO<br><small>Show 'Em No Mercy — 168 cards, 2-15 players</small></button>
       <button class="big-btn mafia-btn" id="createMafiaBtn">🌙 إنشاء لعبة مافيا<br><small>ستايل محمد عدنان — 5-15 لاعباً</small></button>
-      <button class="big-btn screw-btn" id="createScrewBtn">🎴 إنشاء لعبة سكرو<br><small>سكرو يحيى عزام — ٥ نسخ + وضع التخصيص الحر، 2-10 لاعبين</small></button>
     </div>
     <div class="join-box">
       <label class="fld">Join a room
@@ -35,7 +34,7 @@
     </div>
     <p class="hint">📶 Everyone must be connected to the <b>same Wi-Fi or hotspot</b> as the host device.</p>
     <p style="text-align:center"><a class="btn" href="/host" style="display:inline-block;text-decoration:none">📺 شاشة الهوست — Host Screen (شاشة عرض فقط)</a></p>
-    <p style="text-align:center"><a class="btn" href="/guide.html" style="display:inline-block;text-decoration:none">📖 شرح الكروت — Card Guide (UNO + مافيا + سكرو)</a></p>
+    <p style="text-align:center"><a class="btn" href="/guide.html" style="display:inline-block;text-decoration:none">📖 شرح الكروت — Card Guide (UNO + مافيا)</a></p>
   </section>
 
   <!-- LOBBY -->
@@ -48,7 +47,6 @@
       <p class="hint">Scan the QR or open the link, then enter the room code.</p>
     </div>
     <ul id="playerList" class="player-list"></ul>
-    <div id="screwOptions" class="hidden"></div>
     <div id="hostControls" class="hidden">
       <div id="unoOptions" class="opt-box hidden">
         <label>Mode:
@@ -106,27 +104,6 @@
     <ul id="mafiaLog" class="mafia-log"></ul>
   </section>
 
-  <!-- SCREW / سكرو -->
-  <section id="screen-screw" class="screen hidden" dir="rtl" lang="ar" data-version="classic">
-    <div id="screwVersionTitle" class="screw-title"></div>
-    <div id="screwOpponents"></div>
-    <div id="screwTable">
-      <div class="pile"><div class="pile-label">الكومة<br><span id="screwDrawCount"></span></div></div>
-      <div id="screwTop" class="pile"></div>
-    </div>
-    <div id="screwStatus" class="status-line"></div>
-    <div id="screwDrawnZone" class="hidden">
-      <div class="hint" style="text-align:center">الكارت اللي سحبته:</div>
-      <div id="screwDrawnCard"></div>
-    </div>
-    <div id="screwActions"></div>
-    <div id="screwMyScore" class="status-line"></div>
-    <div id="screwHand"></div>
-    <div style="text-align:center;margin-top:6px"><a class="btn small" href="/guide.html" target="_blank" style="text-decoration:none">📖 شرح كروت سكرو</a></div>
-    <div id="screwFlash" class="hidden"></div>
-    <div id="screwOverlay" class="overlay hidden"></div>
-  </section>
-
   <!-- MODAL -->
   <div id="modal" class="overlay hidden"><div class="modal-box" id="modalBox"></div></div>
   <div id="toast" class="hidden"></div>
@@ -136,6 +113,5 @@
 <script src="/js/app.js"></script>
 <script src="/js/uno.js"></script>
 <script src="/js/mafia.js"></script>
-<script src="/js/screw.js"></script>
 </body>
 </html>
