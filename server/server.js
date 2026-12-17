@@ -122,7 +122,7 @@ function makeRoom(game, hostName) {
     code: newCode(), game, hostId: null,
     players: new Map(), // id -> {id,name,token,isBot,ws}
     watchers: new Set(), // host display screens (شاشة الهوست) — never players, public state only
-    engine: null, options: game === 'uno' ? { mode: 'single' } : { discussionSeconds: 60 },
+    engine: null, options: game === 'uno' ? { mode: 'single', doubleDeck: false } : { discussionSeconds: 60 },
     timer: null, botTimer: null,
   };
   const host = addPlayer(room, hostName, false);
@@ -237,7 +237,7 @@ function armTimers(room) {
 function startGame(room) {
   const humansAndBots = [...room.players.values()];
   if (room.game === 'uno') {
-    room.engine = new UnoGame(humansAndBots.map(p => ({ id: p.id, name: p.name, isBot: p.isBot })), { mode: room.options.mode });
+    room.engine = new UnoGame(humansAndBots.map(p => ({ id: p.id, name: p.name, isBot: p.isBot })), { mode: room.options.mode, doubleDeck: !!room.options.doubleDeck });
   } else {
     room.engine = new MafiaGame(humansAndBots.map(p => ({ id: p.id, name: p.name })), { discussionSeconds: room.options.discussionSeconds });
   }

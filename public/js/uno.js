@@ -76,22 +76,15 @@ const UnoUI = {
   onState(st) {
     this.state = st;
     const me = st.me;
-    // opponents
-    $('unoOpponents').innerHTML = st.players.filter(p => p.id !== App.playerId).map(p => {
-      const danger = !p.eliminated && p.count >= 20 && p.count <= 24;
-      return `<div class="opp ${st.turnId === p.id ? 'turn' : ''} ${p.eliminated ? 'dead' : ''} ${danger ? 'danger' : ''}">
-        <div>${escapeHtml(p.name)}${p.isBot ? '' : ''}</div>
-        <div class="cnt">${p.eliminated ? '💀' : '🂠 ' + p.count}</div>
-        ${danger ? '<div class="mercy">⚠ MERCY DANGER</div>' : ''}
-        <div>${p.totalScore} pts</div></div>`;
-    }).join('');
+    // player wheel: ALL players always visible; spotlight follows the turn
+    this.renderWheel(st);
     // table
     $('discardPile').innerHTML = st.topCard ? cardSVG(st.topCard, 92) : '';
     $('drawCount').textContent = st.drawPileCount;
     const sb = $('stackBadge');
     if (st.pendingStack) { sb.classList.remove('hidden'); $('stackTotal').textContent = '+' + st.pendingStack.total; }
     else sb.classList.add('hidden');
-    $('colorIndicator').innerHTML = `Color: <b style="color:${COLOR_HEX[st.currentColor]}">● ${COLOR_NAME[st.currentColor]}</b> ${st.direction === 1 ? '➡' : '⬅'} · Round ${st.round}`;
+    $('colorIndicator').innerHTML = `Color: <b style="color:${COLOR_HEX[st.currentColor]}">● ${COLOR_NAME[st.currentColor]}</b> ${st.direction === 1 ? '➡' : '⬅'} · Round ${st.round}${st.doubleDeck ? ' · 🃏🃏 ضعف الورق (خروج عند 35)' : ''}`;
     // status
     const myTurn = st.turnId === App.playerId && st.phase === 'playing';
     let status = '';
@@ -122,14 +115,81 @@ const UnoUI = {
       hand.appendChild(div);
     }
     // my own mercy warning
-    if (me && !me.eliminated && me.hand.length >= 20 && me.hand.length <= 24) {
-      $('unoStatus').textContent += ` ⚠️ You have ${me.hand.length} cards — 25 = KNOCKOUT!`;
+    const mercyLimit = st.mercyLimit || 25;
+    if (me && !me.eliminated && me.hand.length >= mercyLimit - 5 && me.hand.length < mercyLimit) {
+      $('unoStatus').textContent += ` ⚠️ You have ${me.hand.length} cards — ${mercyLimit} = KNOCKOUT!`;
     }
     // awaiting choice modal
     if (st.awaiting && st.awaiting.playerId === App.playerId) this.showChoiceModal(st.awaiting);
     else if (!st.awaiting) hideModal();
     // round over overlay
     this.renderOverlay(st);
+  },
+
+  /**
+   * Spotlight wheel: every player stays visible in seat order. The player
+   * whose turn it is gets the spotlight (glow + scale up); the next and
+   * previous players in the CURRENT direction get a softer light; everyone
+   * else dims. Chips are persistent DOM nodes, so when the turn moves (or a
+   * Reverse flips the direction) the light glides via CSS transitions
+   * instead of jumping, and NEXT/PREV badges swap sides immediately.
+   */
+  renderWheel(st) {
+    const box = $('unoOpponents');
+    const mercyLimit = st.mercyLimit || 25;
+    // neighbours of the turn player among ACTIVE players, in current direction
+    const active = st.players.filter(p => !p.eliminated);
+    let nextId = null, prevId = null;
+    if (st.phase === 'playing' && st.turnId && active.length > 1) {
+      const seat = st.players;
+      const from = seat.findIndex(p => p.id === st.turnId);
+      const step = dir => {
+        let i = from;
+        do { i = (i + dir + seat.length) % seat.length; } while (seat[i].eliminated);
+        return seat[i].id;
+      };
+      nextId = step(st.direction);   // who plays after the spotlight
+      prevId = step(-st.direction);  // who played before it
+    }
+    // direction dial: rotates with play direction, flips on Reverse
+    let dial = box.querySelector('.wheel-dial');
+    if (!dial) {
+      dial = document.createElement('div');
+      dial.className = 'wheel-dial';
+      box.appendChild(dial);
+    }
+    dial.textContent = st.direction === 1 ? '↻' : '↺';
+    dial.title = st.direction === 1 ? 'Direction: clockwise' : 'Direction: counter-clockwise';
+    dial.classList.toggle('flipped', st.direction !== 1);
+
+    const seen = new Set();
+    st.players.forEach((p, seatIdx) => {
+      seen.add(p.id);
+      let chip = box.querySelector(`[data-pid="${p.id}"]`);
+      if (!chip) {
+        chip = document.createElement('div');
+        chip.dataset.pid = p.id;
+        chip.innerHTML = '<div class="opp-name"></div><div class="cnt"></div><div class="opp-badge"></div><div class="opp-score"></div>';
+        box.appendChild(chip);
+      }
+      chip.style.order = seatIdx + 1; // seat order never changes; only the light moves
+      const isTurn = st.phase === 'playing' && st.turnId === p.id;
+      const isNext = p.id === nextId && !isTurn;
+      const isPrev = p.id === prevId && !isTurn;
+      const danger = !p.eliminated && p.count >= mercyLimit - 5 && p.count < mercyLimit;
+      chip.className = 'opp'
+        + (isTurn ? ' spot' : isNext || isPrev ? ' near' : ' far')
+        + (isNext ? ' is-next' : '') + (isPrev ? ' is-prev' : '')
+        + (p.id === App.playerId ? ' me' : '')
+        + (p.eliminated ? ' dead' : '') + (danger ? ' danger' : '');
+      chip.querySelector('.opp-name').textContent = p.name + (p.id === App.playerId ? ' (you)' : '');
+      chip.querySelector('.cnt').textContent = p.eliminated ? '💀' : '🂠 ' + p.count;
+      chip.querySelector('.opp-badge').textContent =
+        isTurn ? '🎯 الدور' : isNext && isPrev ? 'التالي · السابق' : isNext ? 'التالي ⏭' : isPrev ? 'السابق ⏮' : danger ? '⚠ MERCY DANGER' : '';
+      chip.querySelector('.opp-score').textContent = p.totalScore + ' pts';
+    });
+    // remove chips of players who left the room
+    box.querySelectorAll('[data-pid]').forEach(el => { if (!seen.has(el.dataset.pid)) el.remove(); });
   },
 
   tapCard(card, isLegal, el) {

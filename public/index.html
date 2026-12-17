@@ -47,12 +47,19 @@
       <p class="hint">Scan the QR or open the link, then enter the room code.</p>
     </div>
     <ul id="playerList" class="player-list"></ul>
+    <p id="lobbyDeckInfo" class="hint" style="text-align:center"></p>
     <div id="hostControls" class="hidden">
       <div id="unoOptions" class="opt-box hidden">
         <label>Mode:
           <select id="modeSelect">
             <option value="single">Single Round</option>
             <option value="match">Match — first to 1000 pts</option>
+          </select>
+        </label>
+        <label>الورق:
+          <select id="deckSelect">
+            <option value="single">عادي — 168 كارت، خروج عند 25</option>
+            <option value="double">🃏🃏 ضعف الورق — 336 كارت، خروج عند 35</option>
           </select>
         </label>
         <button id="addBotBtn" class="btn small">+ Add Bot 🤖</button>

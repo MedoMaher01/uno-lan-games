@@ -20,6 +20,7 @@ const App = {
     $('addBotBtn').onclick = () => this.send({ type: 'addBot' });
     $('leaveBtn').onclick = () => { sessionStorage.removeItem('lanGamesSession'); location.href = '/'; };
     $('modeSelect').onchange = e => this.send({ type: 'setOptions', options: { mode: e.target.value } });
+    $('deckSelect').onchange = e => this.send({ type: 'setOptions', options: { doubleDeck: e.target.value === 'double' } });
     $('discussSelect').onchange = e => this.send({ type: 'setOptions', options: { discussionSeconds: +e.target.value } });
     $('muteBtn').onclick = () => { $('muteBtn').textContent = SoundFX.toggleMute() ? '🔇' : '🔊'; };
     this.connect();
@@ -97,7 +98,13 @@ const App = {
     $('mafiaOptions').classList.toggle('hidden', L.game !== 'mafia');
     $('hostControls').classList.toggle('hidden', !this.isHost);
     $('waitHost').classList.toggle('hidden', this.isHost);
-    if (L.game === 'uno') $('modeSelect').value = L.options.mode || 'single';
+    if (L.game === 'uno') {
+      $('modeSelect').value = L.options.mode || 'single';
+      $('deckSelect').value = L.options.doubleDeck ? 'double' : 'single';
+      $('lobbyDeckInfo').textContent = L.options.doubleDeck
+        ? '🃏🃏 مود ضعف الورق: 336 كارت — الخروج عند 35 كارت'
+        : '🃏 المود العادي: 168 كارت — الخروج عند 25 كارت';
+    } else $('lobbyDeckInfo').textContent = '';
     if (L.game === 'mafia') $('discussSelect').value = String(L.options.discussionSeconds || 60);
     $('playerList').innerHTML = L.players.map(p => `
       <li><span class="dot ${p.connected || p.isBot ? '' : 'off'}"></span>

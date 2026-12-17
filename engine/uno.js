@@ -6,6 +6,7 @@
  * Wild Reverse Draw 4 (incl. 2-player self-rebound), Wild Color Roulette,
  * UNO call + Catch penalty, scoring (+250 per Mercy elimination),
  * Single Round and 1000-point Match modes.
+ * Optional Double Deck mode: two full decks (336 cards), Mercy limit 35.
  */
 
 const COLORS = ['red', 'yellow', 'green', 'blue'];
@@ -27,8 +28,10 @@ function makeCard(color, kind, value) {
   return { id: 'c' + (cardSeq++), color, kind, value: value ?? null };
 }
 
-/** Build the exact official 168-card No Mercy deck. */
-function buildDeck() {
+/** Build the exact official 168-card No Mercy deck.
+ *  With double=true, two full decks are combined (336 cards). */
+function buildDeck(double = false) {
+  if (double) return [...buildDeck(false), ...buildDeck(false)];
   const deck = [];
   for (const color of COLORS) {
     for (let v = 0; v <= 9; v++) { deck.push(makeCard(color, 'num', v)); deck.push(makeCard(color, 'num', v)); } // two of each 0-9
@@ -64,12 +67,14 @@ function shuffle(arr, rng) {
 class UnoGame {
   /**
    * @param {Array<{id:string,name:string,isBot?:boolean}>} players 2-15
-   * @param {object} [options] { mode:'single'|'match', rng, deck (test override) }
+   * @param {object} [options] { mode:'single'|'match', doubleDeck?:boolean, rng, deck (test override) }
    */
   constructor(players, options = {}) {
     if (players.length < 2 || players.length > 15) throw new Error('UNO needs 2-15 players');
     this.rng = options.rng || Math.random;
     this.mode = options.mode || 'single';
+    this.doubleDeck = !!options.doubleDeck;
+    this.mercyLimit = this.doubleDeck ? 35 : 25;
     this.players = players.map(p => ({
       id: p.id, name: p.name, isBot: !!p.isBot,
       hand: [], setAside: [], eliminated: false, totalScore: 0,
@@ -123,7 +128,7 @@ class UnoGame {
   // ---------- round setup ----------
   startRound() {
     this.round++;
-    const deck = this._deckOverride ? [...this._deckOverride] : shuffle(buildDeck(), this.rng);
+    const deck = this._deckOverride ? [...this._deckOverride] : shuffle(buildDeck(this.doubleDeck), this.rng);
     this._deckOverride = null;
     for (const p of this.players) { p.hand = []; p.setAside = []; p.eliminated = false; }
     for (let i = 0; i < 7; i++) for (const p of this.players) p.hand.push(deck.pop());
@@ -186,7 +191,7 @@ class UnoGame {
 
   // ---------- Mercy Rule ----------
   checkMercy(player, events) {
-    if (!player.eliminated && player.hand.length >= 25) {
+    if (!player.eliminated && player.hand.length >= this.mercyLimit) {
       player.eliminated = true;
       player.setAside = player.hand;
       player.hand = [];
@@ -421,7 +426,7 @@ class UnoGame {
       if (this.drawPile.length === 0) break;
       const c = this.drawPile.pop();
       victim.hand.push(c); revealed.push(c);
-      if (victim.hand.length >= 25) { this.checkMercy(victim, events); break; }
+      if (victim.hand.length >= this.mercyLimit) { this.checkMercy(victim, events); break; }
       if (c.color === color) break; // wilds have color null -> never match
     }
     events.push({ type: 'roulette', targetId: victim.id, color, revealed });
@@ -575,6 +580,8 @@ class UnoGame {
       game: 'uno',
       phase: this.phase,
       mode: this.mode,
+      doubleDeck: this.doubleDeck,
+      mercyLimit: this.mercyLimit,
       round: this.round,
       me: me ? { id: me.id, name: me.name, hand: me.eliminated ? [] : me.hand, eliminated: me.eliminated, totalScore: me.totalScore } : null,
       players: this.players.map(p => ({
@@ -611,6 +618,8 @@ class UnoGame {
       game: 'uno',
       phase: this.phase,
       mode: this.mode,
+      doubleDeck: this.doubleDeck,
+      mercyLimit: this.mercyLimit,
       round: this.round,
       players: this.players.map(p => ({
         id: p.id, name: p.name, isBot: p.isBot,

@@ -54,17 +54,57 @@ h1 { font-size: 30px; line-height: 1.15; margin: 8px 0 18px; }
 
 /* ---------- UNO ---------- */
 #screen-uno { display: flex; flex-direction: column; max-width: 720px; }
-#unoOpponents { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; min-height: 64px; }
+/* Spotlight wheel: all players visible; the light glides with the turn.
+   .spot = whose turn it is · .near = next/previous in current direction ·
+   .far = everyone else. Transitions make the spotlight move, not jump. */
+#unoOpponents {
+  display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center;
+  min-height: 84px; padding: 10px 4px 6px;
+}
+.wheel-dial {
+  order: 0; flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 21px; font-weight: 900; color: #ffd54f;
+  background: rgba(255,213,79,.10); border: 2px solid rgba(255,213,79,.45);
+  transition: transform .55s cubic-bezier(.34,1.4,.4,1), color .3s, border-color .3s;
+}
+.wheel-dial.flipped { transform: rotate(-180deg) scaleX(-1); color: #8fd0ff; border-color: rgba(143,208,255,.55); background: rgba(143,208,255,.10); }
 .opp {
   background: rgba(255,255,255,.07); border: 2px solid transparent; border-radius: 12px;
   padding: 7px 10px; text-align: center; min-width: 74px; font-size: 13px; position: relative;
+  transition: transform .5s cubic-bezier(.34,1.35,.4,1), opacity .45s ease,
+              filter .45s ease, box-shadow .45s ease, background .45s ease, border-color .45s ease;
+  will-change: transform, opacity;
 }
-.opp.turn { border-color: #ffd54f; box-shadow: 0 0 14px rgba(255,213,79,.5); }
-.opp.dead { opacity: .45; filter: grayscale(.8); }
+.opp .opp-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+.opp .opp-badge { min-height: 15px; font-size: 10.5px; font-weight: 800; color: #ffd54f; }
+.opp .opp-score { font-size: 11.5px; color: #b9c6e2; }
+.opp.me .opp-name { color: #8fd0ff; }
+.opp.spot {
+  transform: translateY(-6px) scale(1.16); opacity: 1; filter: brightness(1.18); z-index: 2;
+  border-color: #ffd54f; background: rgba(255,213,79,.16);
+  box-shadow: 0 0 0 2px rgba(255,213,79,.35), 0 0 26px rgba(255,213,79,.75), 0 10px 22px rgba(0,0,0,.45);
+}
+.opp.near {
+  transform: translateY(-2px) scale(1.05); opacity: .94; filter: brightness(1.05); z-index: 1;
+  border-color: rgba(255,213,79,.45); background: rgba(255,255,255,.10);
+  box-shadow: 0 0 14px rgba(255,213,79,.30);
+}
+.opp.near .opp-badge { color: #ffe082; }
+.opp.far { transform: scale(.93); opacity: .52; filter: brightness(.78) saturate(.75); }
+.opp.dead { opacity: .38 !important; filter: grayscale(.85); transform: scale(.9); }
 .opp .cnt { font-size: 20px; font-weight: 900; }
 .opp.danger { border-color: #ff1744; animation: pulse-red 0.8s infinite alternate; }
+.opp.danger .opp-badge { color: #ff8a80; }
 @keyframes pulse-red { from { box-shadow: 0 0 4px rgba(255,23,68,.4); } to { box-shadow: 0 0 18px rgba(255,23,68,.95); } }
-.opp .mercy { font-size: 10.5px; color: #ff8a80; font-weight: 700; }
+@media (max-width: 480px) {
+  .opp { min-width: 62px; padding: 6px 7px; font-size: 12px; }
+  .opp .cnt { font-size: 17px; }
+  .opp.spot { transform: translateY(-5px) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opp, .wheel-dial { transition-duration: .01s; }
+}
 #unoTable {
   position: relative; display: flex; align-items: center; justify-content: center; gap: 26px;
   padding: 20px 0 8px; min-height: 150px;

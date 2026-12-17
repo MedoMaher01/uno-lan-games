@@ -49,6 +49,8 @@ reconnects and restores each player's exact seat and hand
 
 ## 🃏 Game 1 — UNO Show 'Em No Mercy (exact official rules)
 
+- **Optional Double Deck mode (ضعف الورق)** — host picks it in the lobby: two full decks (**336 cards**) and the Mercy knockout limit rises to **35 cards**. Normal mode is unchanged.
+- **Spotlight wheel UI** — every player stays visible in seat order; the spotlight (glow + scale) glides smoothly to whoever's turn it is, the next/previous players in the current direction stay softly lit with التالي/السابق badges that swap instantly on Reverse, and everyone else dims. Same wheel on the host screen.
 - **Exact 168-card deck** — per color: two of every number 0–9 (yes, **two 0s**),
   Skip ×3, Reverse ×3, Draw Two ×3, colored Draw Four ×2, Skip Everyone ×2,
   Discard All ×3; plus Wild Reverse Draw 4 ×8, Wild Color Roulette ×8,
@@ -78,7 +80,7 @@ reconnects and restores each player's exact seat and hand
 - 2–15 players, optional 🤖 AI bots to fill seats. All logic is validated on the
   server; each phone only ever receives its own cards.
 - Mobile UI: live `STACK: +N` warning badge, pulsing red **Mercy danger meter**
-  at 20–24 cards, knockout → spectator mode, animations for Roulette / 7-swap /
+  within 5 cards of the knockout limit (20–24 normal, 30–34 double deck), knockout → spectator mode, animations for Roulette / 7-swap /
   0-rotation / Discard All / knockout, and synthesized Web Audio sound effects
   (no audio files) with a mute toggle.
 

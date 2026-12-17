@@ -280,3 +280,66 @@ test('16 players rejected (over the new max)', () => {
   const players = Array.from({ length: 16 }, (_, i) => ({ id: 'p' + i, name: 'P' + i }));
   assert.throws(() => new UnoGame(players), /2-15/);
 });
+
+// ---------- Double Deck mode (ضعف الورق) ----------
+test('double deck: buildDeck(true) = 336 cards, exactly two of every card', () => {
+  const single = buildDeck(false), dbl = buildDeck(true);
+  assert.equal(single.length, 168);
+  assert.equal(dbl.length, 336);
+  const count = d => { const m = {}; for (const c of d) { const k = `${c.color}|${c.kind}|${c.value}`; m[k] = (m[k] || 0) + 1; } return m; };
+  const cs = count(single), cd = count(dbl);
+  for (const k of Object.keys(cs)) assert.equal(cd[k], cs[k] * 2, k);
+  assert.equal(new Set(dbl.map(c => c.id)).size, 336, 'all card ids unique');
+});
+
+test('double deck: mercy limit 35 — 25..34 cards survive, knockout exactly at 35', () => {
+  const players = [0, 1, 2].map(i => ({ id: 'p' + i, name: 'P' + i }));
+  const g = new UnoGame(players, { rng: mulberry32(7), doubleDeck: true });
+  assert.equal(g.mercyLimit, 35);
+  assert.equal(g.stateFor('p0').mercyLimit, 35);
+  assert.equal(g.stateFor('p0').doubleDeck, true);
+  assert.equal(g.publicState().mercyLimit, 35);
+  // conserved: 336 cards across hands + piles after the deal
+  const total = g.players.reduce((s, p) => s + p.hand.length, 0) + g.drawPile.length + g.discardPile.length;
+  assert.equal(total, 336);
+  // victim draws a huge stack: survives past 25, knocked out exactly at 35
+  g.pendingStack = null; g.awaiting = null; g.direction = 1; g.phase = 'playing';
+  const victim = g.players[0];
+  victim.hand = nums('red', 20);
+  g.drawPile = nums('blue', 100);
+  g.discardPile = [C('red', 'num', 5)]; g.currentColor = 'red'; g.turnIdx = 0;
+  g.pendingStack = { total: 30, minValue: 2, fromId: 'p1' };
+  const r = g.drawStack('p0');
+  assert.ok(r.ok);
+  assert.equal(victim.eliminated, true);
+  assert.equal(victim.setAside.length, 35, 'stopped exactly at 35, not 25');
+});
+
+test('double deck: 34 cards is NOT a knockout; normal mode still knocks out at 25', () => {
+  const mk = doubleDeck => new UnoGame([0, 1].map(i => ({ id: 'p' + i, name: 'P' + i })),
+    { rng: mulberry32(3), doubleDeck });
+  const gd = mk(true), gn = mk(false);
+  assert.equal(gn.mercyLimit, 25);
+  for (const [g, handSize, shouldDie] of [[gd, 34, false], [gd, 35, true], [gn, 24, false], [gn, 25, true]]) {
+    const p = g.players[0];
+    p.eliminated = false; p.hand = nums('red', handSize); p.setAside = [];
+    const events = [];
+    assert.equal(g.checkMercy(p, events), shouldDie, `limit=${g.mercyLimit} hand=${handSize}`);
+  }
+});
+
+test('double deck: full 6-bot game terminates, cards conserved at 336', () => {
+  const players = Array.from({ length: 6 }, (_, i) => ({ id: 'b' + i, name: 'Bot' + i, isBot: true }));
+  const g = new UnoGame(players, { rng: mulberry32(99), doubleDeck: true });
+  let turns = 0;
+  while (g.phase === 'playing' && turns++ < 5000) {
+    const actor = g.awaiting ? g.awaiting.playerId : g.currentPlayer().id;
+    const r = g.botTakeTurn(actor);
+    assert.ok(r.ok, `bot turn failed: ${r.error}`);
+  }
+  assert.notEqual(g.phase, 'playing', 'game ended');
+  assert.ok(g.winnerId);
+  const total = g.players.reduce((s, p) => s + p.hand.length + p.setAside.length, 0)
+    + g.drawPile.length + g.discardPile.length;
+  assert.equal(total, 336);
+});

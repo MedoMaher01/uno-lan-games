@@ -169,7 +169,7 @@ const Host = {
     for (const e of events || []) {
       if (this.game === 'mafia' || (this.state && this.state.game === 'mafia')) this.narrate(e);
       switch (e.type) {
-        case 'knockout': this.pushFeed(`💀 ${this.nameOf(e.playerId)} خرج بقاعدة الرحمة (25 كارت)!`); break;
+        case 'knockout': this.pushFeed(`💀 ${this.nameOf(e.playerId)} خرج بقاعدة الرحمة!`); break;
         case 'roulette': this.pushFeed(`🎯 روليت الألوان على ${this.nameOf(e.targetId)} — سحب ${e.revealed ? e.revealed.length : 0} كارت`); break;
         case 'swap7': this.pushFeed(`7️⃣ ${this.nameOf(e.playerId)} بدّل إيده مع ${this.nameOf(e.targetId)}!`); break;
         case 'rotate0': this.pushFeed('0️⃣ كل الأيادي اتبدلت مع الدوران!'); break;
@@ -241,15 +241,40 @@ const Host = {
     // most recently played cards (excluding the current top card)
     const recent = (st.recentCards || []).slice(0, -1).slice(-4);
     $('recentRow').innerHTML = recent.map((c, i) => `<div class="rc">${cardSVG(c, 58)}<small>${i === recent.length - 1 ? 'الأحدث' : ''}</small></div>`).join('');
-    // players
-    $('unoPlayers').innerHTML = st.players.map(p => {
-      const danger = !p.eliminated && p.count >= 20 && p.count <= 24;
-      return `<div class="p-chip ${st.turnId === p.id && st.phase === 'playing' ? 'turn' : ''} ${p.eliminated ? 'dead' : ''} ${danger ? 'danger' : ''}">
-        <div class="pname">${esc(p.name)}${p.isBot ? ' 🤖' : ''}</div>
-        <div class="pcount">${p.eliminated ? '💀' : '🂠 ' + p.count}</div>
-        ${danger ? '<div style="color:#ff8a80;font-weight:900">⚠ خطر الرحمة!</div>' : ''}
-        <div class="pscore">${p.totalScore} pts</div></div>`;
-    }).join('');
+    // players — spotlight wheel: all visible, light glides with the turn;
+    // next/previous follow the current direction and swap on Reverse.
+    const mercyLimit = st.mercyLimit || 25;
+    const seat = st.players;
+    let nextId = null, prevId = null;
+    if (st.phase === 'playing' && st.turnId && seat.filter(p => !p.eliminated).length > 1) {
+      const from = seat.findIndex(p => p.id === st.turnId);
+      const step = dir => { let i = from; do { i = (i + dir + seat.length) % seat.length; } while (seat[i].eliminated); return seat[i].id; };
+      nextId = step(st.direction); prevId = step(-st.direction);
+    }
+    const box = $('unoPlayers');
+    const seen = new Set();
+    seat.forEach((p, seatIdx) => {
+      seen.add(p.id);
+      let chip = box.querySelector(`[data-pid="${p.id}"]`);
+      if (!chip) {
+        chip = document.createElement('div');
+        chip.dataset.pid = p.id;
+        chip.innerHTML = '<div class="pname"></div><div class="pcount"></div><div class="pbadge"></div><div class="pscore"></div>';
+        box.appendChild(chip);
+      }
+      chip.style.order = seatIdx;
+      const isTurn = st.phase === 'playing' && st.turnId === p.id;
+      const isNext = p.id === nextId && !isTurn, isPrev = p.id === prevId && !isTurn;
+      const danger = !p.eliminated && p.count >= mercyLimit - 5 && p.count < mercyLimit;
+      chip.className = 'p-chip' + (isTurn ? ' spot' : isNext || isPrev ? ' near' : ' far')
+        + (p.eliminated ? ' dead' : '') + (danger ? ' danger' : '');
+      chip.querySelector('.pname').textContent = p.name + (p.isBot ? ' 🤖' : '');
+      chip.querySelector('.pcount').textContent = p.eliminated ? '💀' : '🂠 ' + p.count;
+      chip.querySelector('.pbadge').textContent =
+        isTurn ? '🎯 الدور' : isNext && isPrev ? 'التالي · السابق' : isNext ? 'التالي ⏭' : isPrev ? 'السابق ⏮' : danger ? '⚠ خطر الرحمة!' : '';
+      chip.querySelector('.pscore').textContent = p.totalScore + ' pts';
+    });
+    box.querySelectorAll('[data-pid]').forEach(el => { if (!seen.has(el.dataset.pid)) el.remove(); });
     // result table
     const res = $('unoResult');
     if ((st.phase === 'roundOver' || st.phase === 'matchOver') && st.lastRoundScores) {

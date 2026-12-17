@@ -65,11 +65,25 @@
   .p-chip {
     min-width: 148px; max-width: 210px; text-align: center; padding: 12px 14px; border-radius: 16px;
     background: rgba(255,255,255,.06); border: 3px solid rgba(255,255,255,.15);
+    transition: transform .5s cubic-bezier(.34,1.35,.4,1), opacity .45s ease,
+                filter .45s ease, box-shadow .45s ease, background .45s ease, border-color .45s ease;
+    will-change: transform, opacity;
   }
+  .p-chip .pbadge { min-height: 20px; font-size: 14px; font-weight: 900; color: #ffd54f; }
+  .p-chip.spot {
+    transform: translateY(-8px) scale(1.15); opacity: 1; filter: brightness(1.18); z-index: 2;
+    border-color: #ffd54f; background: rgba(255,213,79,.14);
+    box-shadow: 0 0 0 2px rgba(255,213,79,.35), 0 0 34px rgba(255,213,79,.7), 0 12px 26px rgba(0,0,0,.5);
+  }
+  .p-chip.near {
+    transform: translateY(-3px) scale(1.05); opacity: .94; filter: brightness(1.05);
+    border-color: rgba(255,213,79,.45); background: rgba(255,255,255,.09);
+    box-shadow: 0 0 18px rgba(255,213,79,.3);
+  }
+  .p-chip.far { transform: scale(.93); opacity: .52; filter: brightness(.78) saturate(.75); }
   .p-chip .pname { font-size: 21px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .p-chip .pcount { font-size: 34px; font-weight: 900; }
   .p-chip .pscore { font-size: 14px; color: #b0bec5; font-weight: 700; }
-  .p-chip.turn { border-color: #ffd54f; box-shadow: 0 0 22px rgba(255,213,79,.55); background: rgba(255,213,79,.10); }
   .p-chip.danger { border-color: #ff1744; animation: dangerpulse .8s infinite alternate; }
   .p-chip.danger .pcount { color: #ff8a80; }
   @keyframes dangerpulse { from { box-shadow: 0 0 4px rgba(255,23,68,.3); } to { box-shadow: 0 0 26px rgba(255,23,68,.8); } }
