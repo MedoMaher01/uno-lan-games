@@ -40,7 +40,7 @@ class Client {
 }
 
 (async () => {
-  const server = spawn('node', ['server/server.js'], { cwd: __dirname + '/..', env: { ...process.env, PORT }, stdio: 'pipe' });
+  const server = spawn('node', ['server/server.js'], { cwd: __dirname + '/..', env: { ...process.env, PORT, GRACE_LOBBY_MS: '700', GRACE_GAME_MS: '900' }, stdio: 'pipe' });
   let banner = '';
   server.stdout.on('data', d => { banner += d; });
   await sleep(1200);
@@ -127,6 +127,120 @@ class Client {
   big.send({ type: 'start' });
   await big.waitFor(m => m.type === 'state' && m.state.game === 'uno', 4000, '15-player game starts');
   check(big.lastState.me.hand.length === 7, '15-player game deals 7 cards each');
+
+
+  // ---------- Lobby management: rename bot, reorder, kick, leave, disconnect ----------
+  console.log('Lobby management:');
+  const lh = new Client('LH'); await lh.connect();
+  lh.send({ type: 'create', game: 'uno', name: 'LH' });
+  await lh.waitFor(m => m.type === 'created', 3000, 'lobby room created');
+  const la = new Client('LA'); await la.connect();
+  la.send({ type: 'join', code: lh.code, name: 'LA' });
+  await la.waitFor(m => m.type === 'joined', 3000, 'LA joined');
+  const lb = new Client('LB'); await lb.connect();
+  lb.send({ type: 'join', code: lh.code, name: 'LB' });
+  await lb.waitFor(m => m.type === 'joined', 3000, 'LB joined');
+  lh.send({ type: 'addBot' }); lh.send({ type: 'addBot' });
+  await sleep(350);
+  check(lh.lastLobby.players.length === 5, 'lobby: host + 2 humans + 2 bots');
+  const bot1 = lh.lastLobby.players.find(p => p.isBot);
+  lh.send({ type: 'renameBot', playerId: bot1.id, name: 'روبوت مارو' });
+  await sleep(300);
+  check(lh.lastLobby.players.find(p => p.id === bot1.id).name === 'روبوت مارو', 'bot renamed from lobby');
+  // reorder: move LB to seat 2 (right after host)
+  const order = lh.lastLobby.players.map(p => p.id);
+  const lbIdx = order.indexOf(lb.playerId);
+  order.splice(lbIdx, 1); order.splice(1, 0, lb.playerId);
+  lh.send({ type: 'reorder', order });
+  await sleep(300);
+  check(lh.lastLobby.players[1].id === lb.playerId, 'seat order changed manually (LB now seat 2)');
+  // kick LA in the lobby; their token must never rejoin
+  const laToken = la.token;
+  lh.send({ type: 'kick', playerId: la.playerId });
+  await la.waitFor(m => m.type === 'kicked', 3000, 'LA got kicked notice');
+  await sleep(250);
+  check(!lh.lastLobby.players.some(p => p.id === la.playerId), 'kicked player removed from lobby list');
+  const la2 = new Client('LA2'); await la2.connect();
+  la2.send({ type: 'rejoin', code: lh.code, token: laToken });
+  const kickBack = await la2.waitFor(m => m.type === 'kicked', 3000, 'kicked token rejected').catch(() => null);
+  check(!!kickBack, 'kicked player cannot rejoin with the same token');
+  // disconnect in lobby: after grace the player is gone from the list
+  const lc = new Client('LC'); await lc.connect();
+  lc.send({ type: 'join', code: lh.code, name: 'LC' });
+  await lc.waitFor(m => m.type === 'joined', 3000, 'LC joined');
+  lc.ws.close();
+  await sleep(1400); // > GRACE_LOBBY_MS
+  check(!lh.lastLobby.players.some(p => p.id === lc.playerId), 'disconnected lobby player removed after grace');
+  // leave room voluntarily
+  lb.send({ type: 'leave' });
+  await sleep(350);
+  check(!lh.lastLobby.players.some(p => p.id === lb.playerId), 'leave room removes the player');
+
+  // ---------- Custom deck mode + mid-game kick/leave/disconnect ----------
+  console.log('Custom mode + mid-game removal:');
+  const ch = new Client('CH'); await ch.connect();
+  ch.send({ type: 'create', game: 'uno', name: 'CH' });
+  await ch.waitFor(m => m.type === 'created', 3000, 'custom room created');
+  const cps = [];
+  for (const nm of ['C2', 'C3', 'C4']) {
+    const c = new Client(nm); await c.connect();
+    c.send({ type: 'join', code: ch.code, name: nm });
+    await c.waitFor(m => m.type === 'joined', 3000, nm + ' joined');
+    cps.push(c);
+  }
+  ch.send({ type: 'addBot' });
+  ch.send({ type: 'setOptions', options: { deckMode: 'custom', deckCopies: 3, mercyLimit: 40 } });
+  await sleep(350);
+  check(ch.lastLobby.options.deckMode === 'custom' && ch.lastLobby.options.deckCopies === 3
+    && ch.lastLobby.options.mercyLimit === 40, 'custom options stored (3 copies, limit 40)');
+  ch.send({ type: 'start' });
+  await ch.waitFor(m => m.type === 'state' && m.state.game === 'uno', 3000, 'custom game state');
+  check(ch.lastState.deckCopies === 3 && ch.lastState.mercyLimit === 40, 'engine running custom mode');
+  const customTotal = ch.lastState.players.reduce((s2, p) => s2 + p.count, 0)
+    + ch.lastState.drawPileCount + ch.lastState.discardPileCount + (ch.lastState.awaiting ? 1 : 0);
+  check(customTotal === 504, `custom card conservation: ${customTotal} (504 expected)`);
+  // kick C4 mid-game
+  ch.send({ type: 'kick', playerId: cps[2].playerId });
+  await cps[2].waitFor(m => m.type === 'kicked', 3000, 'C4 kicked mid-game');
+  await sleep(350);
+  check(ch.lastState.players.find(p => p.id === cps[2].playerId).removed === true, 'kicked mid-game seat marked removed');
+  check(ch.lastState.turnId !== cps[2].playerId, 'turn is not stuck on the kicked player');
+  // C3 leaves mid-game
+  cps[1].send({ type: 'leave' });
+  await sleep(400);
+  check(ch.lastState.players.find(p => p.id === cps[1].playerId).removed === true, 'mid-game leave removes the seat');
+  // C2 disconnects mid-game: after grace the seat becomes a bot
+  cps[0].ws.close();
+  await sleep(1800); // > GRACE_GAME_MS
+  const c2Seat = ch.lastLobby.players.find(p => p.id === cps[0].playerId);
+  check(!!c2Seat && c2Seat.isBot === true, 'disconnected mid-game seat converted to bot');
+  check(ch.lastState.phase === 'playing', 'game continues after kick + leave + disconnect');
+  // host leaves: host duty transfers to a remaining human (add one first via back-to-lobby is
+  // not possible mid-game, so verify transfer in a fresh lobby instead)
+  const th = new Client('TH'); await th.connect();
+  th.send({ type: 'create', game: 'uno', name: 'TH' });
+  await th.waitFor(m => m.type === 'created', 3000, 'transfer room created');
+  const tp = new Client('TP'); await tp.connect();
+  tp.send({ type: 'join', code: th.code, name: 'TP' });
+  await tp.waitFor(m => m.type === 'joined', 3000, 'TP joined');
+  th.send({ type: 'leave' });
+  await sleep(400);
+  check(tp.lastLobby && tp.lastLobby.hostId === tp.playerId, 'host leaving transfers host to next human');
+  // disconnected player does not start the game
+  const dh = new Client('DH'); await dh.connect();
+  dh.send({ type: 'create', game: 'uno', name: 'DH' });
+  await dh.waitFor(m => m.type === 'created', 3000, 'disconnect-start room created');
+  const dp = new Client('DP'); await dp.connect();
+  dp.send({ type: 'join', code: dh.code, name: 'DP' });
+  await dp.waitFor(m => m.type === 'joined', 3000, 'DP joined');
+  dh.send({ type: 'addBot' });
+  await sleep(250);
+  dp.ws.close();
+  await sleep(250); // disconnected but still inside grace
+  dh.send({ type: 'start' });
+  await dh.waitFor(m => m.type === 'state' && m.state.game === 'uno', 3000, 'game starts without disconnected player');
+  check(!dh.lastState.players.some(p => p.id === dp.playerId), 'disconnected player was not dealt into the game');
+  check(dh.lastState.players.length === 2, 'game started with host + bot only');
 
   // ---------- Mafia flow ----------
   console.log('Mafia flow:');

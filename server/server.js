@@ -16,6 +16,16 @@ const { MafiaGame } = require('../engine/mafia.js');
 const PORT = process.env.PORT || 3000;
 const UNO_MIN = 2, UNO_MAX = 15;
 const MAFIA_MIN = 5, MAFIA_MAX = 15;
+// Disconnect grace: a phone that locks its screen or drops Wi-Fi for a few
+// seconds can rejoin with its token. After the grace expires the seat is
+// gone: in the lobby the player is removed (and never starts the game);
+// mid-UNO-game the seat becomes a bot so the round never stalls; mid-Mafia
+// the player is removed as dead. Env overrides exist for tests.
+const GRACE_LOBBY_MS = +(process.env.GRACE_LOBBY_MS || 15000);
+const GRACE_GAME_MS = +(process.env.GRACE_GAME_MS || 30000);
+// Custom deck mode ceilings (technical protection only, not game limits):
+const MAX_DECK_COPIES = 1000;   // 168,000 cards
+const MAX_MERCY_LIMIT = 100000; // knockout threshold
 
 // ---------- LAN / hotspot IP detection ----------
 function lanCandidates() {
@@ -117,12 +127,34 @@ function newCode() {
 const newId = () => crypto.randomBytes(8).toString('hex');
 const newToken = () => crypto.randomBytes(16).toString('hex');
 
+function defaultUnoOptions() {
+  return { mode: 'single', deckMode: 'single', deckCopies: 1, mercyLimit: 25, doubleDeck: false };
+}
+/** Validate/clamp host-chosen UNO options. deckMode: single (168/25),
+ *  double (336/35), custom (host-chosen copies + knockout limit). */
+function normalizeUnoOptions(prev, patch) {
+  const o = { ...prev, ...(patch || {}) };
+  if (!['single', 'match'].includes(o.mode)) o.mode = 'single';
+  if (!['single', 'double', 'custom'].includes(o.deckMode)) {
+    o.deckMode = o.doubleDeck ? 'double' : 'single'; // legacy clients
+  }
+  if (o.deckMode === 'single') { o.deckCopies = 1; o.mercyLimit = 25; }
+  else if (o.deckMode === 'double') { o.deckCopies = 2; o.mercyLimit = 35; }
+  else {
+    o.deckCopies = Math.max(1, Math.min(Math.floor(+o.deckCopies) || 1, MAX_DECK_COPIES));
+    o.mercyLimit = Math.max(8, Math.min(Math.floor(+o.mercyLimit) || 25, MAX_MERCY_LIMIT));
+  }
+  o.doubleDeck = o.deckMode === 'double';
+  return { mode: o.mode, deckMode: o.deckMode, deckCopies: o.deckCopies, mercyLimit: o.mercyLimit, doubleDeck: o.doubleDeck };
+}
+
 function makeRoom(game, hostName) {
   const room = {
     code: newCode(), game, hostId: null,
-    players: new Map(), // id -> {id,name,token,isBot,ws}
+    players: new Map(), // id -> {id,name,token,isBot,ws,disconnectTimer} — Map order = seat order
+    bannedTokens: new Set(), // kicked players can never rejoin with the same token
     watchers: new Set(), // host display screens (شاشة الهوست) — never players, public state only
-    engine: null, options: game === 'uno' ? { mode: 'single', doubleDeck: false } : { discussionSeconds: 60 },
+    engine: null, options: game === 'uno' ? defaultUnoOptions() : { discussionSeconds: 60 },
     timer: null, botTimer: null,
   };
   const host = addPlayer(room, hostName, false);
@@ -131,7 +163,7 @@ function makeRoom(game, hostName) {
   return { room, host };
 }
 function addPlayer(room, name, isBot) {
-  const p = { id: newId(), name: String(name || 'Player').slice(0, 20), token: newToken(), isBot: !!isBot, ws: null };
+  const p = { id: newId(), name: String(name || 'Player').slice(0, 20), token: newToken(), isBot: !!isBot, ws: null, disconnectTimer: null, detached: false };
   room.players.set(p.id, p);
   return p;
 }
@@ -186,6 +218,76 @@ function broadcastState(room, events = []) {
   driveBots(room);
 }
 
+// ---------- leaving / kicking / disconnects ----------
+function transferHost(room) {
+  const humans = [...room.players.values()].filter(p => !p.isBot);
+  const next = humans.find(p => p.ws) || humans[0] || null;
+  room.hostId = next ? next.id : null;
+  return next;
+}
+function cleanupRoom(room) {
+  const humans = [...room.players.values()].filter(p => !p.isBot);
+  if (humans.length) return false;
+  clearTimeout(room.timer); clearTimeout(room.botTimer);
+  for (const p of room.players.values()) clearTimeout(p.disconnectTimer);
+  for (const ws of room.watchers) send(ws, { type: 'roomClosed', code: room.code });
+  rooms.delete(room.code);
+  return true;
+}
+/**
+ * Remove a player from the room for good. reason: 'kick' | 'leave' | 'disconnect'.
+ * Kicked tokens are banned from rejoining. Mid-game the engine eliminates
+ * the seat and the turn/phase advances; host duty passes to the next human.
+ */
+function detachPlayer(room, player, reason) {
+  if (!room.players.has(player.id)) return;
+  clearTimeout(player.disconnectTimer);
+  player.detached = true;
+  room.players.delete(player.id);
+  if (reason === 'kick') room.bannedTokens.add(player.token);
+  let events = [];
+  if (room.engine) {
+    const r = room.engine.removePlayer(player.id, reason);
+    if (r.ok) events = r.events;
+  }
+  if (player.ws && reason !== 'disconnect') {
+    send(player.ws, { type: reason === 'kick' ? 'kicked' : 'left', code: room.code });
+    try { player.ws.close(); } catch {}
+  }
+  player.ws = null;
+  if (room.hostId === player.id) transferHost(room);
+  if (cleanupRoom(room)) return;
+  broadcastLobby(room);
+  if (room.engine) broadcastState(room, events);
+}
+/** Grace expired after a disconnect: the seat does not come back. */
+function onGraceExpired(room, player) {
+  if (player.ws || player.detached || !room.players.has(player.id)) return;
+  if (!room.engine || room.game !== 'uno') {
+    // Lobby (any game) or Mafia mid-game: removed outright.
+    detachPlayer(room, player, 'disconnect');
+    return;
+  }
+  // UNO mid-game: a bot takes over the seat (hand + score kept), the old
+  // token dies so the disconnected phone cannot reclaim the seat, and host
+  // duty passes on if needed. The round never waits on a dead phone.
+  player.isBot = true;
+  player.token = newToken();
+  const r = room.engine.convertToBot(player.id);
+  const ep = room.engine.playerById(player.id);
+  if (ep) player.name = ep.name;
+  if (room.hostId === player.id) transferHost(room);
+  if (cleanupRoom(room)) return;
+  broadcastLobby(room);
+  broadcastState(room, r.ok ? r.events : []);
+}
+/** Disconnected humans never start a game: prune them before dealing. */
+function pruneDisconnected(room) {
+  const gone = [...room.players.values()].filter(p => !p.isBot && !p.ws);
+  for (const p of gone) detachPlayer(room, p, 'disconnect');
+  return gone.length;
+}
+
 // ---------- bots (UNO) ----------
 function driveBots(room) {
   if (room.game !== 'uno' || !room.engine || room.engine.phase !== 'playing') return;
@@ -235,14 +337,32 @@ function armTimers(room) {
 
 // ---------- game lifecycle ----------
 function startGame(room) {
+  pruneDisconnected(room); // whoever is disconnected does not start the game
   const humansAndBots = [...room.players.values()];
   if (room.game === 'uno') {
-    room.engine = new UnoGame(humansAndBots.map(p => ({ id: p.id, name: p.name, isBot: p.isBot })), { mode: room.options.mode, doubleDeck: !!room.options.doubleDeck });
+    const o = normalizeUnoOptions(defaultUnoOptions(), room.options);
+    room.options = o;
+    room.engine = new UnoGame(
+      humansAndBots.map(p => ({ id: p.id, name: p.name, isBot: p.isBot })),
+      { mode: o.mode, doubleDeck: o.doubleDeck, deckCopies: o.deckCopies, mercyLimit: o.mercyLimit });
   } else {
     room.engine = new MafiaGame(humansAndBots.map(p => ({ id: p.id, name: p.name })), { discussionSeconds: room.options.discussionSeconds });
   }
   broadcastLobby(room);
   broadcastState(room, [{ type: 'gameStart', game: room.game }]);
+}
+
+function backToLobby(room) {
+  // Players removed mid-game (kicked / left / disconnected) do not return
+  // to the lobby list either.
+  if (room.engine && room.game === 'uno') {
+    for (const ep of room.engine.players) if (ep.removed) room.players.delete(ep.id);
+  }
+  room.engine = null;
+  clearTimeout(room.timer); clearTimeout(room.botTimer);
+  if (!room.players.has(room.hostId)) transferHost(room);
+  if (cleanupRoom(room)) return;
+  broadcastLobby(room);
 }
 
 function handleGameAction(room, player, msg) {
@@ -258,8 +378,11 @@ function handleGameAction(room, player, msg) {
       case 'callUno': r = g.callUno(player.id); break;
       case 'catch': r = g.catchUno(player.id); break;
       case 'nextRound':
-        if (player.id === room.hostId && (g.phase === 'roundOver')) { g.startRound(); r = { ok: true, events: g.lastEvents }; }
-        else r = { ok: false, error: 'فقط المضيف يبدأ الجولة التالية' };
+        if (player.id !== room.hostId || g.phase !== 'roundOver') r = { ok: false, error: 'فقط المضيف يبدأ الجولة التالية' };
+        else if (g.players.filter(p => !p.removed).length < UNO_MIN) {
+          backToLobby(room);
+          return send(player.ws, { type: 'error', message: 'مش باقي لاعبين كفاية لجولة جديدة — رجعنا للوبي' });
+        } else { g.startRound(); r = { ok: true, events: g.lastEvents }; }
         break;
     }
   } else {
@@ -306,9 +429,11 @@ wss.on('connection', ws => {
         case 'rejoin': {
           const r = rooms.get(String(msg.code || '').toUpperCase());
           if (!r) return send(ws, { type: 'error', message: 'Room not found' });
-          const p = [...r.players.values()].find(x => x.token === msg.token);
+          if (r.bannedTokens.has(msg.token)) return send(ws, { type: 'kicked', code: r.code });
+          const p = [...r.players.values()].find(x => x.token === msg.token && !x.isBot);
           if (!p) return send(ws, { type: 'error', message: 'Session expired' });
           room = r; player = p; player.ws = ws;
+          clearTimeout(player.disconnectTimer); player.disconnectTimer = null;
           send(ws, { type: 'joined', code: room.code, playerId: player.id, token: player.token });
           broadcastLobby(room);
           if (room.engine) { send(ws, { type: 'state', state: room.engine.stateFor(player.id) }); }
@@ -330,12 +455,56 @@ wss.on('connection', ws => {
         }
         case 'setOptions': {
           if (!room || player.id !== room.hostId || room.engine) return;
-          Object.assign(room.options, msg.options || {});
+          if (room.game === 'uno') room.options = normalizeUnoOptions(room.options, msg.options || {});
+          else if (msg.options && msg.options.discussionSeconds) {
+            room.options.discussionSeconds = Math.max(15, Math.min(600, Math.floor(+msg.options.discussionSeconds) || 60));
+          }
+          broadcastLobby(room);
+          break;
+        }
+        case 'kick': {
+          // Host can remove anyone who joined — lobby or mid-game.
+          if (!room || player.id !== room.hostId) return;
+          const target = room.players.get(msg.playerId);
+          if (!target || target.id === room.hostId) return;
+          detachPlayer(room, target, 'kick');
+          break;
+        }
+        case 'leave': {
+          if (!room || !player) return;
+          const r = room, p = player;
+          room = null; player = null;
+          detachPlayer(r, p, 'leave');
+          break;
+        }
+        case 'renameBot': {
+          if (!room || player.id !== room.hostId) return;
+          const b = room.players.get(msg.playerId);
+          const name = String(msg.name || '').trim().slice(0, 20);
+          if (!b || !b.isBot || !name) return;
+          b.name = name;
+          if (room.engine && room.game === 'uno') {
+            const ep = room.engine.playerById(b.id);
+            if (ep) ep.name = name;
+            broadcastState(room, []);
+          }
+          broadcastLobby(room);
+          break;
+        }
+        case 'reorder': {
+          // Host sets the seat order in the lobby; seat order = play order.
+          if (!room || player.id !== room.hostId || room.engine) return;
+          const order = Array.isArray(msg.order) ? msg.order : [];
+          if (order.length !== room.players.size) return;
+          if (!order.every(id => room.players.has(id)) || new Set(order).size !== order.length) return;
+          room.players = new Map(order.map(id => [id, room.players.get(id)]));
           broadcastLobby(room);
           break;
         }
         case 'start': {
           if (!room || player.id !== room.hostId) return;
+          pruneDisconnected(room); // disconnected players do not start
+          if (!rooms.has(room.code)) return;
           const n = room.players.size;
           if (room.game === 'uno' && (n < UNO_MIN || n > UNO_MAX)) return send(ws, { type: 'error', message: `UNO needs ${UNO_MIN}-${UNO_MAX} players` });
           if (room.game === 'mafia' && (n < MAFIA_MIN || n > MAFIA_MAX)) return send(ws, { type: 'error', message: `المافيا تحتاج ${MAFIA_MIN}-${MAFIA_MAX} لاعباً` });
@@ -357,9 +526,7 @@ wss.on('connection', ws => {
         }
         case 'backToLobby': {
           if (!room || player.id !== room.hostId) return;
-          room.engine = null;
-          clearTimeout(room.timer); clearTimeout(room.botTimer);
-          broadcastLobby(room);
+          backToLobby(room);
           break;
         }
         case 'gameAction': {
@@ -374,8 +541,15 @@ wss.on('connection', ws => {
   });
   ws.on('close', () => {
     if (watchRoom) watchRoom.watchers.delete(ws);
-    if (player) player.ws = null;
-    if (room) broadcastLobby(room);
+    if (room && player && !player.detached && player.ws === ws) {
+      // Grace period: brief drops (screen lock, Wi-Fi hiccup) can rejoin
+      // with the token; after that the seat is removed / bot-converted.
+      player.ws = null;
+      broadcastLobby(room);
+      const r = room, p = player;
+      clearTimeout(p.disconnectTimer);
+      p.disconnectTimer = setTimeout(() => onGraceExpired(r, p), r.engine ? GRACE_GAME_MS : GRACE_LOBBY_MS);
+    }
   });
 });
 

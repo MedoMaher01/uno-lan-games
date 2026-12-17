@@ -7,6 +7,9 @@
  * UNO call + Catch penalty, scoring (+250 per Mercy elimination),
  * Single Round and 1000-point Match modes.
  * Optional Double Deck mode: two full decks (336 cards), Mercy limit 35.
+ * Optional Custom mode: any number of deck copies + any Mercy limit.
+ * Players can be removed mid-round (kick / leave / disconnect): their hand
+ * is set aside, the turn passes on, and they never come back next round.
  */
 
 const COLORS = ['red', 'yellow', 'green', 'blue'];
@@ -29,9 +32,17 @@ function makeCard(color, kind, value) {
 }
 
 /** Build the exact official 168-card No Mercy deck.
- *  With double=true, two full decks are combined (336 cards). */
-function buildDeck(double = false) {
-  if (double) return [...buildDeck(false), ...buildDeck(false)];
+ *  buildDeck(true) = two full decks (336). buildDeck(n) = n full decks
+ *  (custom mode; n is clamped by the server, hard cap here as a backstop). */
+const MAX_DECK_COPIES = 1000; // 168,000 cards — technical ceiling, not a game limit
+function buildDeck(copies = false) {
+  if (copies === true) copies = 2;
+  if (typeof copies === 'number' && copies > 1) {
+    const n = Math.min(Math.floor(copies), MAX_DECK_COPIES);
+    const deck = [];
+    for (let i = 0; i < n; i++) deck.push(...buildDeck(false));
+    return deck;
+  }
   const deck = [];
   for (const color of COLORS) {
     for (let v = 0; v <= 9; v++) { deck.push(makeCard(color, 'num', v)); deck.push(makeCard(color, 'num', v)); } // two of each 0-9
@@ -67,17 +78,25 @@ function shuffle(arr, rng) {
 class UnoGame {
   /**
    * @param {Array<{id:string,name:string,isBot?:boolean}>} players 2-15
-   * @param {object} [options] { mode:'single'|'match', doubleDeck?:boolean, rng, deck (test override) }
+   * @param {object} [options] { mode:'single'|'match', doubleDeck?:boolean,
+   *   deckCopies?:number, mercyLimit?:number, rng, deck (test override) }
    */
   constructor(players, options = {}) {
     if (players.length < 2 || players.length > 15) throw new Error('UNO needs 2-15 players');
     this.rng = options.rng || Math.random;
     this.mode = options.mode || 'single';
     this.doubleDeck = !!options.doubleDeck;
-    this.mercyLimit = this.doubleDeck ? 35 : 25;
+    // Custom mode: host-chosen deck copies + knockout limit. Legacy
+    // doubleDeck still means exactly 2 copies / limit 35.
+    this.deckCopies = options.deckCopies
+      ? Math.max(1, Math.min(Math.floor(options.deckCopies), MAX_DECK_COPIES))
+      : (this.doubleDeck ? 2 : 1);
+    this.mercyLimit = options.mercyLimit
+      ? Math.max(2, Math.floor(options.mercyLimit))
+      : (this.doubleDeck ? 35 : 25);
     this.players = players.map(p => ({
       id: p.id, name: p.name, isBot: !!p.isBot,
-      hand: [], setAside: [], eliminated: false, totalScore: 0,
+      hand: [], setAside: [], eliminated: false, removed: false, totalScore: 0,
     }));
     this.round = 0;
     this.phase = 'lobby'; // 'playing' | 'roundOver' | 'matchOver'
@@ -128,10 +147,13 @@ class UnoGame {
   // ---------- round setup ----------
   startRound() {
     this.round++;
-    const deck = this._deckOverride ? [...this._deckOverride] : shuffle(buildDeck(this.doubleDeck), this.rng);
+    const deck = this._deckOverride ? [...this._deckOverride] : shuffle(buildDeck(this.deckCopies), this.rng);
     this._deckOverride = null;
-    for (const p of this.players) { p.hand = []; p.setAside = []; p.eliminated = false; }
-    for (let i = 0; i < 7; i++) for (const p of this.players) p.hand.push(deck.pop());
+    // Removed players (kicked / left / disconnected) stay out for good:
+    // no hand, still eliminated, never dealt back in.
+    for (const p of this.players) { p.hand = []; p.setAside = []; p.eliminated = !!p.removed; }
+    const seated = this.players.filter(p => !p.removed);
+    for (let i = 0; i < 7; i++) for (const p of seated) p.hand.push(deck.pop());
     // Flip the starting card; wild draw/roulette cards go back and we flip again.
     let first = deck.pop();
     let guard = 0;
@@ -150,9 +172,9 @@ class UnoGame {
     this.winnerId = null;
     this.lastEvents = [{ type: 'roundStart', round: this.round }];
     // Apply a flipped colored action card's effect to the first player.
-    this.turnIdx = 0;
+    this.turnIdx = this.players.findIndex(p => !p.removed);
     if (first.kind === 'skip') {
-      this.turnIdx = this.nextActiveIdx(0, 1);
+      this.turnIdx = this.nextActiveIdx(this.turnIdx, 1);
       this.lastEvents.push({ type: 'initialFlip', card: first, note: 'skip-first' });
     } else if (first.kind === 'reverse') {
       this.direction = -1;
@@ -208,6 +230,49 @@ class UnoGame {
     const active = this.activePlayers();
     if (active.length === 1) { this.endRound(active[0], events); return true; }
     return false;
+  }
+
+  /**
+   * Remove a player from the game for good (host kick, voluntary leave, or
+   * a disconnect that outlived its grace period). Their hand is set aside
+   * (it returns to the draw pile on the next reshuffle), the turn passes to
+   * the next active player, and a pending stack aimed at them passes on to
+   * whoever is next. They are NOT dealt into later rounds. No Mercy bonus
+   * is paid for a removal — that is only for knockouts.
+   */
+  removePlayer(playerId, reason = 'left') {
+    const events = [];
+    const player = this.playerById(playerId);
+    if (!player || player.removed) return { ok: false, error: 'Player not in game' };
+    const wasCurrent = this.phase === 'playing' && this.currentPlayer() && this.currentPlayer().id === playerId;
+    player.removed = true;
+    if (this.awaiting && this.awaiting.playerId === playerId) {
+      player.setAside.push(this.awaiting.card); // the drawn must-play card leaves with them
+      this.awaiting = null;
+    }
+    if (!player.eliminated) {
+      player.eliminated = true;
+      player.setAside = [...player.setAside, ...player.hand];
+      player.hand = [];
+    }
+    if (this.unoVulnerableId === playerId) this.unoVulnerableId = null;
+    events.push({ type: 'playerRemoved', playerId, reason });
+    if (this.phase === 'playing') {
+      if (!this.checkRoundEnd(events) && wasCurrent) {
+        this.turnIdx = this.nextActiveIdx(this.idxOf(player), 1);
+      }
+    }
+    return { ok: true, events };
+  }
+
+  /** A disconnected player's seat is taken over by a bot so the round is
+   *  never held hostage. The seat keeps its hand and score. */
+  convertToBot(playerId) {
+    const player = this.playerById(playerId);
+    if (!player || player.removed || player.isBot) return { ok: false, error: 'Cannot convert' };
+    player.isBot = true;
+    if (!player.name.includes('🤖')) player.name = '🤖 ' + player.name;
+    return { ok: true, events: [{ type: 'playerBecameBot', playerId }] };
   }
 
   endRound(winner, events) {
@@ -581,13 +646,14 @@ class UnoGame {
       phase: this.phase,
       mode: this.mode,
       doubleDeck: this.doubleDeck,
+      deckCopies: this.deckCopies,
       mercyLimit: this.mercyLimit,
       round: this.round,
       me: me ? { id: me.id, name: me.name, hand: me.eliminated ? [] : me.hand, eliminated: me.eliminated, totalScore: me.totalScore } : null,
       players: this.players.map(p => ({
         id: p.id, name: p.name, isBot: p.isBot,
         count: p.eliminated ? p.setAside.length : p.hand.length,
-        eliminated: p.eliminated, totalScore: p.totalScore,
+        eliminated: p.eliminated, removed: !!p.removed, totalScore: p.totalScore,
       })),
       topCard: this.topCard() || null,
       currentColor: this.currentColor,
@@ -619,12 +685,13 @@ class UnoGame {
       phase: this.phase,
       mode: this.mode,
       doubleDeck: this.doubleDeck,
+      deckCopies: this.deckCopies,
       mercyLimit: this.mercyLimit,
       round: this.round,
       players: this.players.map(p => ({
         id: p.id, name: p.name, isBot: p.isBot,
         count: p.eliminated ? p.setAside.length : p.hand.length,
-        eliminated: p.eliminated, totalScore: p.totalScore,
+        eliminated: p.eliminated, removed: !!p.removed, totalScore: p.totalScore,
       })),
       topCard: this.topCard() || null,
       recentCards: this.discardPile.slice(-6), // most recently played cards (bottom..top)
@@ -641,4 +708,4 @@ class UnoGame {
   }
 }
 
-module.exports = { UnoGame, buildDeck, cardPoints, COLORS, DRAW_VALUES, WILD_KINDS, mulberry32 };
+module.exports = { UnoGame, buildDeck, cardPoints, COLORS, DRAW_VALUES, WILD_KINDS, mulberry32, MAX_DECK_COPIES };

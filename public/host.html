@@ -61,33 +61,41 @@
   .recent-row { display: flex; gap: 10px; justify-content: center; align-items: flex-end; margin-top: 10px; min-height: 90px; }
   .recent-row .rc { text-align: center; opacity: .92; }
   .recent-row .rc small { display: block; color: #90a4ae; font-weight: 700; font-size: 12px; margin-top: 3px; }
-  .players-grid { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 20px; }
+  /* The reel (البكرة): turn player always centered, reel slides around them */
+  .players-grid {
+    --slot: 196px;
+    position: relative; height: 168px; margin-top: 14px; overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
   .p-chip {
-    min-width: 148px; max-width: 210px; text-align: center; padding: 12px 14px; border-radius: 16px;
+    position: absolute; left: 50%; top: 50%; width: 176px;
+    transform: translate(-50%, -50%) translateX(calc(var(--rel, 0) * var(--slot))) scale(var(--sc, 1));
+    text-align: center; padding: 12px 14px; border-radius: 16px;
     background: rgba(255,255,255,.06); border: 3px solid rgba(255,255,255,.15);
-    transition: transform .5s cubic-bezier(.34,1.35,.4,1), opacity .45s ease,
+    transition: transform .65s cubic-bezier(.34,1.25,.4,1), opacity .5s ease,
                 filter .45s ease, box-shadow .45s ease, background .45s ease, border-color .45s ease;
     will-change: transform, opacity;
   }
   .p-chip .pbadge { min-height: 20px; font-size: 14px; font-weight: 900; color: #ffd54f; }
   .p-chip.spot {
-    transform: translateY(-8px) scale(1.15); opacity: 1; filter: brightness(1.18); z-index: 2;
+    filter: brightness(1.18); z-index: 10;
     border-color: #ffd54f; background: rgba(255,213,79,.14);
     box-shadow: 0 0 0 2px rgba(255,213,79,.35), 0 0 34px rgba(255,213,79,.7), 0 12px 26px rgba(0,0,0,.5);
   }
   .p-chip.near {
-    transform: translateY(-3px) scale(1.05); opacity: .94; filter: brightness(1.05);
+    filter: brightness(1.05);
     border-color: rgba(255,213,79,.45); background: rgba(255,255,255,.09);
     box-shadow: 0 0 18px rgba(255,213,79,.3);
   }
-  .p-chip.far { transform: scale(.93); opacity: .52; filter: brightness(.78) saturate(.75); }
+  .p-chip.far { filter: brightness(.8) saturate(.75); }
   .p-chip .pname { font-size: 21px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .p-chip .pcount { font-size: 34px; font-weight: 900; }
   .p-chip .pscore { font-size: 14px; color: #b0bec5; font-weight: 700; }
   .p-chip.danger { border-color: #ff1744; animation: dangerpulse .8s infinite alternate; }
   .p-chip.danger .pcount { color: #ff8a80; }
   @keyframes dangerpulse { from { box-shadow: 0 0 4px rgba(255,23,68,.3); } to { box-shadow: 0 0 26px rgba(255,23,68,.8); } }
-  .p-chip.dead { opacity: .45; filter: grayscale(.85); }
+  .p-chip.dead { filter: grayscale(.85); }
   .feed { max-width: 900px; margin: 20px auto 0; font-size: 19px; font-weight: 700; }
   .feed li { list-style: none; padding: 7px 14px; margin-bottom: 6px; background: rgba(255,255,255,.05); border-radius: 10px; text-align: center; }
   .score-table { margin: 10px auto; border-collapse: collapse; font-size: 21px; }
@@ -169,6 +177,7 @@
   </section>
 </main>
 
+<script src="/js/reel.js"></script>
 <script src="/js/host.js"></script>
 </body>
 </html>

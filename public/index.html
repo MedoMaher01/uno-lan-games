@@ -60,8 +60,17 @@
           <select id="deckSelect">
             <option value="single">عادي — 168 كارت، خروج عند 25</option>
             <option value="double">🃏🃏 ضعف الورق — 336 كارت، خروج عند 35</option>
+            <option value="custom">🎛️ مخصص — حدد بنفسك</option>
           </select>
         </label>
+        <span id="customDeckBox" class="hidden">
+          <label>نسخ الكومة:
+            <input id="deckCopiesInput" type="number" min="1" max="1000" step="1" value="3" inputmode="numeric">
+          </label>
+          <label>الخسارة عند:
+            <input id="mercyLimitInput" type="number" min="8" max="100000" step="1" value="50" inputmode="numeric"> كارت
+          </label>
+        </span>
         <button id="addBotBtn" class="btn small">+ Add Bot 🤖</button>
       </div>
       <div id="mafiaOptions" class="opt-box hidden">
@@ -77,8 +86,8 @@
       <button id="startBtn" class="big-btn go-btn">▶ Start Game</button>
     </div>
     <p id="waitHost" class="hint hidden">Waiting for the host to start…</p>
-    <p style="text-align:center"><a class="btn small" href="/host" target="_blank" style="display:inline-block;text-decoration:none">📺 افتح شاشة الهوست على اللابتوب</a> <a class="btn small" href="/guide.html" target="_blank" style="display:inline-block;text-decoration:none">📖 شرح الكروت</a></p>
-    <button id="leaveBtn" class="btn danger small">Leave room</button>
+    <p style="text-align:center"><a class="btn small" href="/host" target="_blank" style="display:inline-block;text-decoration:none">📺 افتح شاشة الهوست على اللابتوب</a></p>
+    <button id="leaveBtn" class="btn danger small">🚪 Leave Room — اخرج من الغرفة</button>
   </section>
 
   <!-- UNO -->
@@ -96,7 +105,7 @@
       <button id="catchBtn" class="catch-btn hidden">😱 CATCH!</button>
       <button id="drawBtn" class="btn hidden">Draw until playable</button>
       <button id="drawStackBtn" class="btn danger hidden">Draw the stack</button>
-      <a class="btn small" href="/guide.html" target="_blank" style="text-decoration:none">📖 شرح الكروت</a>
+      <button id="leaveUnoBtn" class="btn danger small">🚪 Leave</button>
     </div>
     <div id="unoHand"></div>
     <div id="unoOverlay" class="overlay hidden"></div>
@@ -109,6 +118,7 @@
     <div id="mafiaPlayers"></div>
     <h3 class="mafia-log-title">📜 أحداث المدينة</h3>
     <ul id="mafiaLog" class="mafia-log"></ul>
+    <button id="leaveMafiaBtn" class="btn danger small">🚪 Leave Room — اخرج من الغرفة</button>
   </section>
 
   <!-- MODAL -->
@@ -117,6 +127,7 @@
 </div>
 <script src="/js/sound.js"></script>
 <script src="/js/vendor/qrcode-generator.js"></script>
+<script src="/js/reel.js"></script>
 <script src="/js/app.js"></script>
 <script src="/js/uno.js"></script>
 <script src="/js/mafia.js"></script>

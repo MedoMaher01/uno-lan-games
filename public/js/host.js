@@ -170,6 +170,8 @@ const Host = {
       if (this.game === 'mafia' || (this.state && this.state.game === 'mafia')) this.narrate(e);
       switch (e.type) {
         case 'knockout': this.pushFeed(`💀 ${this.nameOf(e.playerId)} خرج بقاعدة الرحمة!`); break;
+        case 'playerRemoved': this.pushFeed(`🚪 ${this.nameOf(e.playerId)} خرج من اللعبة`); break;
+        case 'playerBecameBot': this.pushFeed(`🤖 ${this.nameOf(e.playerId)} فصل — بوت كمّل مكانه`); break;
         case 'roulette': this.pushFeed(`🎯 روليت الألوان على ${this.nameOf(e.targetId)} — سحب ${e.revealed ? e.revealed.length : 0} كارت`); break;
         case 'swap7': this.pushFeed(`7️⃣ ${this.nameOf(e.playerId)} بدّل إيده مع ${this.nameOf(e.targetId)}!`); break;
         case 'rotate0': this.pushFeed('0️⃣ كل الأيادي اتبدلت مع الدوران!'); break;
@@ -241,19 +243,20 @@ const Host = {
     // most recently played cards (excluding the current top card)
     const recent = (st.recentCards || []).slice(0, -1).slice(-4);
     $('recentRow').innerHTML = recent.map((c, i) => `<div class="rc">${cardSVG(c, 58)}<small>${i === recent.length - 1 ? 'الأحدث' : ''}</small></div>`).join('');
-    // players — spotlight wheel: all visible, light glides with the turn;
-    // next/previous follow the current direction and swap on Reverse.
+    // players — the reel (البكرة): turn player always centered, the reel
+    // slides around them; next/previous swap sides on Reverse; knocked-out
+    // players disappear until the round ends; removed players never return.
     const mercyLimit = st.mercyLimit || 25;
-    const seat = st.players;
-    let nextId = null, prevId = null;
-    if (st.phase === 'playing' && st.turnId && seat.filter(p => !p.eliminated).length > 1) {
-      const from = seat.findIndex(p => p.id === st.turnId);
-      const step = dir => { let i = from; do { i = (i + dir + seat.length) % seat.length; } while (seat[i].eliminated); return seat[i].id; };
-      nextId = step(st.direction); prevId = step(-st.direction);
-    }
+    const inRound = st.phase === 'playing';
+    const visible = st.players.filter(p => !p.removed && (!inRound || !p.eliminated));
+    const centerId = inRound ? st.turnId : (st.winnerId || (visible[0] && visible[0].id));
+    const reel = Reel.reelSlots(visible.map(p => p.id), centerId, st.direction);
+    const slots = reel.slots;
+    const nextId = inRound ? reel.nextId : null;
+    const prevId = inRound ? reel.prevId : null;
     const box = $('unoPlayers');
     const seen = new Set();
-    seat.forEach((p, seatIdx) => {
+    visible.forEach(p => {
       seen.add(p.id);
       let chip = box.querySelector(`[data-pid="${p.id}"]`);
       if (!chip) {
@@ -262,8 +265,12 @@ const Host = {
         chip.innerHTML = '<div class="pname"></div><div class="pcount"></div><div class="pbadge"></div><div class="pscore"></div>';
         box.appendChild(chip);
       }
-      chip.style.order = seatIdx;
-      const isTurn = st.phase === 'playing' && st.turnId === p.id;
+      const { rel, dist } = slots.get(p.id);
+      chip.style.setProperty('--rel', rel);
+      chip.style.setProperty('--sc', dist === 0 ? 1.16 : dist === 1 ? 1.02 : dist === 2 ? 0.92 : 0.85);
+      chip.style.opacity = dist === 0 ? 1 : dist === 1 ? 0.96 : dist === 2 ? 0.68 : dist === 3 ? 0.48 : 0.32;
+      chip.style.zIndex = 10 - dist;
+      const isTurn = inRound && st.turnId === p.id;
       const isNext = p.id === nextId && !isTurn, isPrev = p.id === prevId && !isTurn;
       const danger = !p.eliminated && p.count >= mercyLimit - 5 && p.count < mercyLimit;
       chip.className = 'p-chip' + (isTurn ? ' spot' : isNext || isPrev ? ' near' : ' far')

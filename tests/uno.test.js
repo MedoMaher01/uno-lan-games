@@ -343,3 +343,110 @@ test('double deck: full 6-bot game terminates, cards conserved at 336', () => {
     + g.drawPile.length + g.discardPile.length;
   assert.equal(total, 336);
 });
+
+// ---------- Custom deck mode (مود مخصص) ----------
+test('custom mode: host-chosen copies + knockout limit, no practical cap', () => {
+  assert.equal(buildDeck(5).length, 840);
+  assert.equal(buildDeck(100).length, 16800);
+  const players = [0, 1, 2].map(i => ({ id: 'p' + i, name: 'P' + i }));
+  const g = new UnoGame(players, { rng: mulberry32(5), deckCopies: 4, mercyLimit: 60 });
+  assert.equal(g.deckCopies, 4);
+  assert.equal(g.mercyLimit, 60);
+  assert.equal(g.stateFor('p0').deckCopies, 4);
+  assert.equal(g.publicState().mercyLimit, 60);
+  const total = g.players.reduce((s, p) => s + p.hand.length, 0) + g.drawPile.length + g.discardPile.length;
+  assert.equal(total, 672, '4 copies x 168 conserved');
+  // knockout exactly at the custom limit
+  const victim = g.players[0];
+  victim.hand = nums('red', 59);
+  assert.equal(g.checkMercy(victim, []), false, '59 survives a 60 limit');
+  victim.hand = nums('red', 60);
+  assert.equal(g.checkMercy(victim, []), true, '60 knocks out');
+});
+
+test('custom mode: huge numbers stay sane (copies clamped at technical ceiling)', () => {
+  const g = new UnoGame([{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }],
+    { rng: mulberry32(1), deckCopies: 999999, mercyLimit: 999999 });
+  assert.equal(g.deckCopies, 1000, 'clamped to 1000 copies = 168,000 cards');
+  assert.equal(g.mercyLimit, 999999);
+  const total = g.players.reduce((s, p) => s + p.hand.length, 0) + g.drawPile.length + g.discardPile.length;
+  assert.equal(total, 168000);
+});
+
+test('custom mode: full bot game with 3 copies / limit 40 terminates, cards conserved', () => {
+  const players = Array.from({ length: 5 }, (_, i) => ({ id: 'b' + i, name: 'Bot' + i, isBot: true }));
+  const g = new UnoGame(players, { rng: mulberry32(31), deckCopies: 3, mercyLimit: 40 });
+  let turns = 0;
+  while (g.phase === 'playing' && turns++ < 8000) {
+    const actor = g.awaiting ? g.awaiting.playerId : g.currentPlayer().id;
+    assert.ok(g.botTakeTurn(actor).ok);
+  }
+  assert.notEqual(g.phase, 'playing');
+  const total = g.players.reduce((s, p) => s + p.hand.length + p.setAside.length, 0)
+    + g.drawPile.length + g.discardPile.length;
+  assert.equal(total, 504);
+});
+
+// ---------- removePlayer: kick / leave / disconnect ----------
+test('removePlayer: current player removed mid-turn — turn passes, hand set aside, no mercy bonus', () => {
+  const g = game(4);
+  setup(g, { hands: [nums('red', 3), nums('blue', 5), nums('green', 3), nums('yellow', 3)], top: C('red', 'num', 4), color: 'red', turn: 1 });
+  const r = g.removePlayer('p1', 'kick');
+  assert.ok(r.ok);
+  assert.equal(g.players[1].removed, true);
+  assert.equal(g.players[1].eliminated, true);
+  assert.equal(g.players[1].hand.length, 0);
+  assert.equal(g.players[1].setAside.length, 5);
+  assert.equal(g.currentPlayer().id, 'p2', 'turn passed to next active player');
+  assert.equal(g.eliminatedThisRound, 0, 'removal pays no +250 mercy bonus');
+  assert.equal(g.phase, 'playing');
+  assert.equal(g.removePlayer('p1').ok, false, 'double removal rejected');
+});
+
+test('removePlayer: stack target removed — stack passes to the next player', () => {
+  const g = game(4);
+  setup(g, { hands: [nums('red', 3), nums('blue', 3), nums('green', 3), nums('yellow', 3)], top: C('red', 'draw2'), color: 'red', turn: 1 });
+  g.pendingStack = { total: 8, minValue: 2, fromId: 'p0' };
+  assert.ok(g.removePlayer('p1', 'leave').ok);
+  assert.equal(g.currentPlayer().id, 'p2');
+  assert.equal(g.pendingStack.total, 8, 'stack survives and now aims at p2');
+});
+
+test('removePlayer: awaiting-choice player removed — drawn card leaves with them', () => {
+  const g = game(3);
+  setup(g, { hands: [nums('red', 3), nums('blue', 3), nums('green', 3)], top: C('red', 'num', 4), color: 'red', turn: 0 });
+  const drawn = C(null, 'roulette');
+  g.awaiting = { playerId: 'p0', card: drawn, needsColor: true, needsTarget: false, calledUno: false };
+  assert.ok(g.removePlayer('p0', 'disconnect').ok);
+  assert.equal(g.awaiting, null);
+  assert.ok(g.players[0].setAside.includes(drawn));
+  assert.equal(g.currentPlayer().id, 'p1');
+});
+
+test('removePlayer: down to one active player ends the round; removed stay out next round', () => {
+  const g = game(3);
+  setup(g, { hands: [nums('red', 3), nums('blue', 3), nums('green', 3)], top: C('red', 'num', 4), color: 'red', turn: 0 });
+  g.removePlayer('p1', 'kick');
+  const r = g.removePlayer('p2', 'leave');
+  assert.ok(r.ok);
+  assert.equal(g.phase, 'roundOver');
+  assert.equal(g.winnerId, 'p0');
+  g.startRound();
+  assert.equal(g.players[1].hand.length, 0, 'removed player is not dealt back in');
+  assert.equal(g.players[1].eliminated, true);
+  assert.equal(g.players[0].hand.length, 7);
+  assert.equal(g.currentPlayer().id, 'p0', 'turn starts on a seated player');
+  const st = g.stateFor('p0');
+  assert.equal(st.players[1].removed, true, 'state flags removed players');
+});
+
+test('convertToBot: disconnected seat becomes a bot and can play its turn', () => {
+  const g = game(3);
+  setup(g, { hands: [nums('red', 3), [C('red', 'num', 9), ...nums('blue', 2)], nums('green', 3)], top: C('red', 'num', 4), color: 'red', turn: 1 });
+  const r = g.convertToBot('p1');
+  assert.ok(r.ok);
+  assert.equal(g.players[1].isBot, true);
+  assert.ok(g.players[1].name.includes('🤖'));
+  assert.equal(g.convertToBot('p1').ok, false, 'already a bot');
+  assert.ok(g.botTakeTurn('p1').ok, 'bot plays the seat turn');
+});

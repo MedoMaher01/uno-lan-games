@@ -43,14 +43,15 @@ Players can lock their phones or switch tabs safely: the game automatically
 reconnects and restores each player's exact seat and hand
 (a persistent `playerToken` is kept in `sessionStorage`).
 
-**Tests (dev only):** `node --test tests/*.test.js` (27 unit/simulation tests) · **Smoke test:** `node scripts/smoke.js`
+**Tests (dev only):** `node --test tests/*.test.js` (47 unit/simulation tests) · **Smoke test:** `node scripts/smoke.js`
 
 ---
 
 ## 🃏 Game 1 — UNO Show 'Em No Mercy (exact official rules)
 
-- **Optional Double Deck mode (ضعف الورق)** — host picks it in the lobby: two full decks (**336 cards**) and the Mercy knockout limit rises to **35 cards**. Normal mode is unchanged.
-- **Spotlight wheel UI** — every player stays visible in seat order; the spotlight (glow + scale) glides smoothly to whoever's turn it is, the next/previous players in the current direction stay softly lit with التالي/السابق badges that swap instantly on Reverse, and everyone else dims. Same wheel on the host screen.
+- **Deck modes (host picks in the lobby)** — Normal (168 cards, knockout at 25), **Double Deck ضعف الورق** (336 cards, knockout at 35), and **Custom مخصص**: the host freely sets how many deck copies and the knockout limit (technical ceilings only: 1000 copies = 168,000 cards, limit up to 100,000).
+- **The reel UI (البكرة)** — player chips ride a horizontal reel and whoever's turn it is is **always centered** in the spotlight; the reel slides smoothly around them as the turn moves, next/previous (التالي/السابق) sit softly lit on the sides and swap on Reverse, and knocked-out players disappear from the reel until the round ends. Same reel on the host screen and on phones.
+- **Room management** — the host can **kick** anyone (lobby or mid-game; a kicked token can never rejoin), rename bots, and reorder seats in the lobby (seat order = play order). Everyone has a **Leave Room** button; if the host leaves, host duty passes to the next human. A disconnected player gets a short grace period to rejoin with their token (15s lobby / 30s in game); after that, lobby players are removed (and never start the game), a mid-UNO seat is taken over by a bot, and a mid-Mafia player is removed as dead.
 - **Exact 168-card deck** — per color: two of every number 0–9 (yes, **two 0s**),
   Skip ×3, Reverse ×3, Draw Two ×3, colored Draw Four ×2, Skip Everyone ×2,
   Discard All ×3; plus Wild Reverse Draw 4 ×8, Wild Color Roulette ×8,

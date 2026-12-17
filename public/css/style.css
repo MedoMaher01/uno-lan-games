@@ -50,58 +50,73 @@ h1 { font-size: 30px; line-height: 1.15; margin: 8px 0 18px; }
 .player-list .dot.off { background: #666; }
 .player-list .kick { margin-inline-start: auto; }
 .opt-box { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
-.opt-box select { padding: 9px; border-radius: 10px; background: #1a2340; color: #fff; border: 2px solid #33436e; font-size: 15px; }
+.opt-box select, .opt-box input[type=number] { padding: 9px; border-radius: 10px; background: #1a2340; color: #fff; border: 2px solid #33436e; font-size: 15px; }
+.opt-box input[type=number] { width: 84px; text-align: center; font-weight: 800; }
+#customDeckBox { display: inline-flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.player-list .seat-num { background: #24304f; border-radius: 8px; padding: 2px 8px; font-weight: 800; font-size: 13px; }
+.player-list .p-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lobby-tools { display: inline-flex; gap: 5px; margin-inline-start: auto; }
+.lobby-tools .btn { padding: 7px 10px; font-size: 13px; }
+.lobby-tools .btn:disabled { opacity: .3; }
 
 /* ---------- UNO ---------- */
-#screen-uno { display: flex; flex-direction: column; max-width: 720px; }
-/* Spotlight wheel: all players visible; the light glides with the turn.
-   .spot = whose turn it is · .near = next/previous in current direction ·
-   .far = everyone else. Transitions make the spotlight move, not jump. */
+#screen-uno { display: flex; flex-direction: column; max-width: 720px; overflow: hidden; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+/* The reel (البكرة): chips ride a horizontal reel; the turn player is
+   always centered in the spotlight and the reel slides around them.
+   --rel = signed slot distance from center (set from JS), --slot = slot
+   width, --sc = chip scale by distance. Fixed height + overflow hidden
+   means the reel can never grow into the cards on small phones. */
 #unoOpponents {
-  display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center;
-  min-height: 84px; padding: 10px 4px 6px;
+  --slot: 104px;
+  position: relative; height: 108px; flex: 0 0 auto; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
 }
 .wheel-dial {
-  order: 0; flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%;
+  position: absolute; top: 4px; inset-inline-start: 4px; z-index: 20;
+  width: 32px; height: 32px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  font-size: 21px; font-weight: 900; color: #ffd54f;
+  font-size: 20px; font-weight: 900; color: #ffd54f;
   background: rgba(255,213,79,.10); border: 2px solid rgba(255,213,79,.45);
   transition: transform .55s cubic-bezier(.34,1.4,.4,1), color .3s, border-color .3s;
 }
 .wheel-dial.flipped { transform: rotate(-180deg) scaleX(-1); color: #8fd0ff; border-color: rgba(143,208,255,.55); background: rgba(143,208,255,.10); }
 .opp {
+  position: absolute; left: 50%; top: 50%; width: 92px;
+  transform: translate(-50%, -50%) translateX(calc(var(--rel, 0) * var(--slot))) scale(var(--sc, 1));
   background: rgba(255,255,255,.07); border: 2px solid transparent; border-radius: 12px;
-  padding: 7px 10px; text-align: center; min-width: 74px; font-size: 13px; position: relative;
-  transition: transform .5s cubic-bezier(.34,1.35,.4,1), opacity .45s ease,
+  padding: 7px 8px; text-align: center; font-size: 13px;
+  transition: transform .65s cubic-bezier(.34,1.25,.4,1), opacity .5s ease,
               filter .45s ease, box-shadow .45s ease, background .45s ease, border-color .45s ease;
   will-change: transform, opacity;
 }
-.opp .opp-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
-.opp .opp-badge { min-height: 15px; font-size: 10.5px; font-weight: 800; color: #ffd54f; }
+.opp .opp-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.opp .opp-badge { min-height: 15px; font-size: 10.5px; font-weight: 800; color: #ffd54f; white-space: nowrap; }
 .opp .opp-score { font-size: 11.5px; color: #b9c6e2; }
 .opp.me .opp-name { color: #8fd0ff; }
 .opp.spot {
-  transform: translateY(-6px) scale(1.16); opacity: 1; filter: brightness(1.18); z-index: 2;
+  filter: brightness(1.18);
   border-color: #ffd54f; background: rgba(255,213,79,.16);
   box-shadow: 0 0 0 2px rgba(255,213,79,.35), 0 0 26px rgba(255,213,79,.75), 0 10px 22px rgba(0,0,0,.45);
 }
 .opp.near {
-  transform: translateY(-2px) scale(1.05); opacity: .94; filter: brightness(1.05); z-index: 1;
+  filter: brightness(1.05);
   border-color: rgba(255,213,79,.45); background: rgba(255,255,255,.10);
   box-shadow: 0 0 14px rgba(255,213,79,.30);
 }
 .opp.near .opp-badge { color: #ffe082; }
-.opp.far { transform: scale(.93); opacity: .52; filter: brightness(.78) saturate(.75); }
-.opp.dead { opacity: .38 !important; filter: grayscale(.85); transform: scale(.9); }
+.opp.far { filter: brightness(.8) saturate(.75); }
+.opp.dead { filter: grayscale(.85); }
 .opp .cnt { font-size: 20px; font-weight: 900; }
 .opp.danger { border-color: #ff1744; animation: pulse-red 0.8s infinite alternate; }
 .opp.danger .opp-badge { color: #ff8a80; }
-@keyframes pulse-red { from { box-shadow: 0 0 4px rgba(255,23,68,.4); } to { box-shadow: 0 0 18px rgba(255,23,68,.95); } }
-@media (max-width: 480px) {
-  .opp { min-width: 62px; padding: 6px 7px; font-size: 12px; }
-  .opp .cnt { font-size: 17px; }
-  .opp.spot { transform: translateY(-5px) scale(1.12); }
+.chip-kick {
+  position: absolute; top: -8px; inset-inline-end: -8px; z-index: 5;
+  width: 24px; height: 24px; border-radius: 50%; border: 0; cursor: pointer;
+  background: #b71c1c; color: #fff; font-size: 12px; font-weight: 900; line-height: 1;
+  box-shadow: 0 2px 8px rgba(0,0,0,.5);
 }
+@keyframes pulse-red { from { box-shadow: 0 0 4px rgba(255,23,68,.4); } to { box-shadow: 0 0 18px rgba(255,23,68,.95); } }
 @media (prefers-reduced-motion: reduce) {
   .opp, .wheel-dial { transition-duration: .01s; }
 }
@@ -130,8 +145,9 @@ h1 { font-size: 30px; line-height: 1.15; margin: 8px 0 18px; }
 @keyframes wobble { from { transform: rotate(-2deg) scale(1); } to { transform: rotate(2deg) scale(1.07); } }
 .catch-btn { background: #6a1b9a; color: #fff; border: 0; border-radius: 999px; font-size: 17px; font-weight: 900; padding: 11px 22px; cursor: pointer; animation: pulse-red .5s infinite alternate; }
 #unoHand {
-  margin-top: auto; display: flex; gap: 0; overflow-x: auto; padding: 14px 8px 20px; align-items: flex-end;
-  min-height: 150px; scrollbar-width: thin;
+  margin-top: auto; display: flex; gap: 0; overflow-x: auto; overflow-y: hidden;
+  padding: 18px 8px 10px; align-items: flex-end; flex: 0 0 auto;
+  min-height: 138px; scrollbar-width: thin;
 }
 .u-card { flex: 0 0 auto; margin-inline-start: -26px; transition: transform .15s; cursor: pointer; filter: drop-shadow(0 4px 6px rgba(0,0,0,.45)); }
 .u-card:first-child { margin-inline-start: 0; }
@@ -190,3 +206,37 @@ h1 { font-size: 30px; line-height: 1.15; margin: 8px 0 18px; }
 .mafia-log-title { margin: 10px 0 8px; }
 .timer-big { font-size: 26px; font-weight: 900; text-align: center; margin: 8px 0; }
 .dawn-banner { background: rgba(255,213,79,.14); border: 1.5px solid #ffd54f; border-radius: 14px; padding: 13px; text-align: center; font-size: 16.5px; margin-bottom: 12px; line-height: 1.7; }
+
+/* ---------- small phones (iPhone 8 / X): compact, zero overlap ---------- */
+@media (max-width: 480px) {
+  .screen { padding: 12px; }
+  #screen-uno { padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
+  #unoOpponents { --slot: 84px; height: 96px; }
+  .opp { width: 76px; padding: 5px 6px; font-size: 11.5px; }
+  .opp .cnt { font-size: 16px; }
+  .opp .opp-badge { font-size: 9.5px; min-height: 13px; }
+  .opp .opp-score { font-size: 10.5px; }
+  .wheel-dial { width: 27px; height: 27px; font-size: 17px; }
+  #unoTable { padding: 10px 0 4px; min-height: 118px; gap: 18px; }
+  .pile { width: 74px; height: 106px; }
+  #discardPile svg { width: 74px; height: auto; }
+  .status-line { font-size: 14px; min-height: 21px; }
+  #unoActions { min-height: 46px; padding: 4px; gap: 8px; }
+  #unoHand { min-height: 118px; padding: 16px 6px 8px; }
+  .u-card { margin-inline-start: -22px; }
+  .u-card svg { width: 62px; height: auto; }
+  .u-card.legal { transform: translateY(-11px); }
+  .uno-call-btn { font-size: 18px; padding: 10px 24px; }
+  .catch-btn { font-size: 15px; padding: 9px 18px; }
+  #topbar { padding: 7px 10px; }
+  #brand { font-size: 16px; }
+}
+@media (max-height: 700px) and (max-width: 480px) {
+  /* iPhone 8 height budget: reel + table + hand must all fit at once */
+  #unoOpponents { height: 88px; }
+  #unoTable { min-height: 104px; padding: 6px 0 2px; }
+  .pile { width: 66px; height: 94px; }
+  #discardPile svg { width: 66px; }
+  #unoHand { min-height: 106px; }
+  .u-card svg { width: 56px; }
+}

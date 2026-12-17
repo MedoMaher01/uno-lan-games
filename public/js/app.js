@@ -18,9 +18,23 @@ const App = {
     $('joinBtn').onclick = () => this.join();
     $('startBtn').onclick = () => this.send({ type: 'start' });
     $('addBotBtn').onclick = () => this.send({ type: 'addBot' });
-    $('leaveBtn').onclick = () => { sessionStorage.removeItem('lanGamesSession'); location.href = '/'; };
+    const leave = () => {
+      if (!confirm('تخرج من الغرفة؟ / Leave this room?')) return;
+      this.send({ type: 'leave' });
+      this.exitToHome('خرجت من الغرفة 🚪');
+    };
+    $('leaveBtn').onclick = leave;
+    $('leaveUnoBtn').onclick = leave;
+    $('leaveMafiaBtn').onclick = leave;
     $('modeSelect').onchange = e => this.send({ type: 'setOptions', options: { mode: e.target.value } });
-    $('deckSelect').onchange = e => this.send({ type: 'setOptions', options: { doubleDeck: e.target.value === 'double' } });
+    const sendDeck = () => this.send({ type: 'setOptions', options: {
+      deckMode: $('deckSelect').value,
+      deckCopies: +$('deckCopiesInput').value || 1,
+      mercyLimit: +$('mercyLimitInput').value || 25,
+    } });
+    $('deckSelect').onchange = sendDeck;
+    $('deckCopiesInput').onchange = sendDeck;
+    $('mercyLimitInput').onchange = sendDeck;
     $('discussSelect').onchange = e => this.send({ type: 'setOptions', options: { discussionSeconds: +e.target.value } });
     $('muteBtn').onclick = () => { $('muteBtn').textContent = SoundFX.toggleMute() ? '🔇' : '🔊'; };
     this.connect();
@@ -55,8 +69,20 @@ const App = {
     this.send({ type: 'join', code, name });
   },
 
+  exitToHome(note) {
+    sessionStorage.removeItem('lanGamesSession');
+    this.code = null; this.token = null; this.playerId = null; this.lobby = null; this.isHost = false;
+    hideModal();
+    this.showScreen('home');
+    if (note) this.toast(note, 3400);
+  },
+
   onMessage(msg) {
-    if (msg.type === 'created' || msg.type === 'joined') {
+    if (msg.type === 'kicked') {
+      this.exitToHome('الهوست شالك من الغرفة 🚫');
+    } else if (msg.type === 'left' || msg.type === 'roomClosed') {
+      if (this.code) this.exitToHome(msg.type === 'roomClosed' ? 'الغرفة اتقفلت' : null);
+    } else if (msg.type === 'created' || msg.type === 'joined') {
       this.code = msg.code; this.playerId = msg.playerId; this.token = msg.token;
       sessionStorage.setItem('lanGamesSession', JSON.stringify({ code: this.code, token: this.token, playerId: this.playerId }));
     } else if (msg.type === 'lobby') {
@@ -99,22 +125,53 @@ const App = {
     $('hostControls').classList.toggle('hidden', !this.isHost);
     $('waitHost').classList.toggle('hidden', this.isHost);
     if (L.game === 'uno') {
-      $('modeSelect').value = L.options.mode || 'single';
-      $('deckSelect').value = L.options.doubleDeck ? 'double' : 'single';
-      $('lobbyDeckInfo').textContent = L.options.doubleDeck
-        ? '🃏🃏 مود ضعف الورق: 336 كارت — الخروج عند 35 كارت'
+      const o = L.options;
+      $('modeSelect').value = o.mode || 'single';
+      $('deckSelect').value = o.deckMode || (o.doubleDeck ? 'double' : 'single');
+      $('customDeckBox').classList.toggle('hidden', $('deckSelect').value !== 'custom');
+      if (document.activeElement !== $('deckCopiesInput')) $('deckCopiesInput').value = o.deckCopies || 1;
+      if (document.activeElement !== $('mercyLimitInput')) $('mercyLimitInput').value = o.mercyLimit || 25;
+      const cards = (o.deckCopies || 1) * 168;
+      $('lobbyDeckInfo').textContent =
+        o.deckMode === 'custom' ? `🎛️ مود مخصص: ${o.deckCopies} نسخة كومة = ${cards} كارت — الخسارة عند ${o.mercyLimit} كارت`
+        : o.deckMode === 'double' ? '🃏🃏 مود ضعف الورق: 336 كارت — الخروج عند 35 كارت'
         : '🃏 المود العادي: 168 كارت — الخروج عند 25 كارت';
     } else $('lobbyDeckInfo').textContent = '';
     if (L.game === 'mafia') $('discussSelect').value = String(L.options.discussionSeconds || 60);
-    $('playerList').innerHTML = L.players.map(p => `
+    // Seat order = play order. Host can reorder (▲▼), rename bots (✏️),
+    // and kick anyone (✕) — bots and humans alike.
+    $('playerList').innerHTML = L.players.map((p, i) => `
       <li><span class="dot ${p.connected || p.isBot ? '' : 'off'}"></span>
-      <span>${escapeHtml(p.name)}${p.id === L.hostId ? ' 👑' : ''}${p.id === this.playerId ? ' (you)' : ''}</span>
-      ${this.isHost && p.isBot ? `<button class="btn small danger kick" onclick="App.send({type:'removeBot',playerId:'${p.id}'})">✕</button>` : ''}
+      <span class="seat-num">${i + 1}</span>
+      <span class="p-name">${escapeHtml(p.name)}${p.id === L.hostId ? ' 👑' : ''}${p.id === this.playerId ? ' (you)' : ''}${!p.isBot && !p.connected ? ' 📴' : ''}</span>
+      ${this.isHost ? `<span class="lobby-tools">
+        <button class="btn small" title="قدّم" ${i === 0 ? 'disabled' : ''} onclick="App.moveSeat(${i},-1)">▲</button>
+        <button class="btn small" title="أخّر" ${i === L.players.length - 1 ? 'disabled' : ''} onclick="App.moveSeat(${i},1)">▼</button>
+        ${p.isBot ? `<button class="btn small" title="غيّر اسم البوت" onclick="App.renameBot('${p.id}')">✏️</button>` : ''}
+        ${p.id !== L.hostId ? `<button class="btn small danger" title="شيله من الغرفة" onclick="App.kickPlayer('${p.id}')">✕</button>` : ''}
+      </span>` : ''}
       </li>`).join('');
     const n = L.players.length;
     const need = L.game === 'uno' ? (n < 2 ? ` — need ${2 - n} more` : '')
       : (n < 5 ? ` — need ${5 - n} more (٥-١٥ لاعباً)` : '');
     $('startBtn').textContent = `▶ Start Game (${n} players)${need}`;
+  },
+
+  moveSeat(i, dir) {
+    const order = this.lobby.players.map(p => p.id);
+    const j = i + dir;
+    if (j < 0 || j >= order.length) return;
+    [order[i], order[j]] = [order[j], order[i]];
+    this.send({ type: 'reorder', order });
+  },
+  renameBot(playerId) {
+    const bot = this.lobby.players.find(p => p.id === playerId);
+    const name = prompt('اسم البوت الجديد:', bot ? bot.name : '');
+    if (name && name.trim()) this.send({ type: 'renameBot', playerId, name: name.trim() });
+  },
+  kickPlayer(playerId) {
+    const p = this.lobby.players.find(x => x.id === playerId);
+    if (confirm(`تشيل ${p ? p.name : 'اللاعب'} من الغرفة؟`)) this.send({ type: 'kick', playerId });
   },
 
   toast(text, ms = 2600) {

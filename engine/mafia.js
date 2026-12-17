@@ -236,6 +236,32 @@ class MafiaGame {
     return events;
   }
 
+  /** Remove a player for good (kick / leave / long disconnect). They count
+   *  as dead; if the game was waiting on them, the phase advances. */
+  removePlayer(playerId, reason = 'left') {
+    const events = [];
+    const p = this.playerById(playerId);
+    if (!p || p.removed) return { ok: false, error: 'اللاعب غير موجود' };
+    p.removed = true;
+    const wasAlive = p.alive;
+    p.alive = false;
+    this.log.push(`🚪 خرج ${p.name} من اللعبة.`);
+    events.push({ type: 'playerRemoved', playerId, reason });
+    if (wasAlive && this.phase !== 'gameOver') {
+      if (this.checkWin(events)) return { ok: true, events };
+      if (this.phase === 'nightMafia' && this.pendingActors().length === 0) {
+        this.phase = 'nightDoctor'; events.push({ type: 'phase', phase: this.phase }); this.skipDeadNightSteps(events);
+      } else if (this.phase === 'nightDoctor' && this.pendingActors().length === 0) {
+        this.phase = 'nightDetective'; events.push({ type: 'phase', phase: this.phase }); this.skipDeadNightSteps(events);
+      } else if (this.phase === 'nightDetective' && this.pendingActors().length === 0) {
+        this.resolveDawn(events);
+      } else if (this.phase === 'voting' && this.alivePlayers().every(x => x.id in this.votes)) {
+        this.resolveVote(events);
+      }
+    }
+    return { ok: true, events };
+  }
+
   checkWin(events) {
     const mafiaAlive = this.aliveMafia().length;
     const townAlive = this.alivePlayers().length - mafiaAlive;

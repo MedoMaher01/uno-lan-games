@@ -140,3 +140,37 @@ test('15 players (new max): role distribution sums to 15 and the game starts', (
 test('16 players rejected (over the new max)', () => {
   assert.throws(() => new MafiaGame(mk(16)), /5-15/);
 });
+
+test('removePlayer: kicked player counts as dead and the night advances past them', () => {
+  const { MafiaGame } = require('../engine/mafia.js');
+  const players = Array.from({ length: 6 }, (_, i) => ({ id: 'm' + i, name: 'M' + i }));
+  const g = new MafiaGame(players, {});
+  g.begin();
+  assert.equal(g.phase, 'nightMafia');
+  // remove every mafia member -> town wins immediately
+  const mafia = g.aliveMafia().map(p => p.id);
+  let r;
+  for (const id of mafia) r = g.removePlayer(id, 'kick');
+  assert.ok(r.ok);
+  assert.equal(g.phase, 'gameOver');
+  assert.equal(g.winner, 'town');
+  assert.equal(g.removePlayer(mafia[0]).ok, false, 'double removal rejected');
+});
+
+test('removePlayer: removing the doctor at night skips to the detective step', () => {
+  const { MafiaGame } = require('../engine/mafia.js');
+  const players = Array.from({ length: 7 }, (_, i) => ({ id: 'm' + i, name: 'M' + i }));
+  const g = new MafiaGame(players, {});
+  g.begin();
+  // mafia vote for a townie who is not the doctor/detective
+  const doc = g.players.find(p => p.role === 'doctor');
+  const det = g.players.find(p => p.role === 'detective');
+  const victim = g.players.find(p => p.alive && p.id !== doc.id && p.id !== det.id
+    && !g.aliveMafia().some(m => m.id === p.id));
+  for (const m of g.aliveMafia()) g.nightAction(m.id, victim.id);
+  assert.equal(g.phase, 'nightDoctor');
+  const r = g.removePlayer(doc.id, 'disconnect');
+  assert.ok(r.ok);
+  assert.equal(doc.alive, false);
+  assert.equal(g.phase, 'nightDetective', 'night moved on without the doctor');
+});

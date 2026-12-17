@@ -66,6 +66,8 @@ const UnoUI = {
         case 'unoCatch': SoundFX.buzzer(); App.toast(`🎣 ${this.nameOf(e.catcherId)} caught ${this.nameOf(e.targetId)}! +2 penalty cards`, 3200); break;
         case 'roundEnd': SoundFX.win(); break;
         case 'reshuffle': App.toast('🔀 Draw pile reshuffled', 1800); break;
+        case 'playerRemoved': App.toast(`🚪 ${this.nameOf(e.playerId)} خرج من اللعبة`, 3000); break;
+        case 'playerBecameBot': App.toast(`🤖 ${this.nameOf(e.playerId)} فصل — بوت كمّل مكانه`, 3400); break;
         case 'rebound': App.toast('🪃 Wild Reverse +4 rebounded onto its own player!', 3200); break;
       }
     }
@@ -84,7 +86,7 @@ const UnoUI = {
     const sb = $('stackBadge');
     if (st.pendingStack) { sb.classList.remove('hidden'); $('stackTotal').textContent = '+' + st.pendingStack.total; }
     else sb.classList.add('hidden');
-    $('colorIndicator').innerHTML = `Color: <b style="color:${COLOR_HEX[st.currentColor]}">● ${COLOR_NAME[st.currentColor]}</b> ${st.direction === 1 ? '➡' : '⬅'} · Round ${st.round}${st.doubleDeck ? ' · 🃏🃏 ضعف الورق (خروج عند 35)' : ''}`;
+    $('colorIndicator').innerHTML = `Color: <b style="color:${COLOR_HEX[st.currentColor]}">● ${COLOR_NAME[st.currentColor]}</b> ${st.direction === 1 ? '➡' : '⬅'} · Round ${st.round}${st.deckCopies > 1 || st.mercyLimit !== 25 ? ` · 🎛️ ${st.deckCopies * 168} كارت (خسارة عند ${st.mercyLimit})` : ''}`;
     // status
     const myTurn = st.turnId === App.playerId && st.phase === 'playing';
     let status = '';
@@ -127,31 +129,25 @@ const UnoUI = {
   },
 
   /**
-   * Spotlight wheel: every player stays visible in seat order. The player
-   * whose turn it is gets the spotlight (glow + scale up); the next and
-   * previous players in the CURRENT direction get a softer light; everyone
-   * else dims. Chips are persistent DOM nodes, so when the turn moves (or a
-   * Reverse flips the direction) the light glides via CSS transitions
-   * instead of jumping, and NEXT/PREV badges swap sides immediately.
+   * The reel (البكرة): player chips ride a horizontal reel and the player
+   * whose turn it is is ALWAYS in the center, lit by the spotlight. When
+   * the turn moves, every chip slides one slot (smooth CSS transition), so
+   * the reel visibly rotates around the center; the slide direction follows
+   * the play direction and flips on Reverse (next/previous swap sides).
+   * Knocked-out players disappear from the reel until the round ends.
+   * Removed players (kicked/left) never appear again.
    */
   renderWheel(st) {
     const box = $('unoOpponents');
     const mercyLimit = st.mercyLimit || 25;
-    // neighbours of the turn player among ACTIVE players, in current direction
-    const active = st.players.filter(p => !p.eliminated);
-    let nextId = null, prevId = null;
-    if (st.phase === 'playing' && st.turnId && active.length > 1) {
-      const seat = st.players;
-      const from = seat.findIndex(p => p.id === st.turnId);
-      const step = dir => {
-        let i = from;
-        do { i = (i + dir + seat.length) % seat.length; } while (seat[i].eliminated);
-        return seat[i].id;
-      };
-      nextId = step(st.direction);   // who plays after the spotlight
-      prevId = step(-st.direction);  // who played before it
-    }
-    // direction dial: rotates with play direction, flips on Reverse
+    const inRound = st.phase === 'playing';
+    const visible = st.players.filter(p => !p.removed && (!inRound || !p.eliminated));
+    const centerId = inRound ? st.turnId : (st.winnerId || (visible[0] && visible[0].id));
+    const reel = Reel.reelSlots(visible.map(p => p.id), centerId, st.direction);
+    const slots = reel.slots;
+    const nextId = inRound ? reel.nextId : null;
+    const prevId = inRound ? reel.prevId : null;
+    // direction dial: flips with Reverse
     let dial = box.querySelector('.wheel-dial');
     if (!dial) {
       dial = document.createElement('div');
@@ -163,23 +159,31 @@ const UnoUI = {
     dial.classList.toggle('flipped', st.direction !== 1);
 
     const seen = new Set();
-    st.players.forEach((p, seatIdx) => {
+    visible.forEach(p => {
       seen.add(p.id);
       let chip = box.querySelector(`[data-pid="${p.id}"]`);
       if (!chip) {
         chip = document.createElement('div');
         chip.dataset.pid = p.id;
-        chip.innerHTML = '<div class="opp-name"></div><div class="cnt"></div><div class="opp-badge"></div><div class="opp-score"></div>';
+        chip.innerHTML = '<button class="chip-kick" title="شيله من الغرفة">✕</button>'
+          + '<div class="opp-name"></div><div class="cnt"></div><div class="opp-badge"></div><div class="opp-score"></div>';
+        chip.querySelector('.chip-kick').onclick = ev => {
+          ev.stopPropagation();
+          if (confirm(`تشيل ${p.name} من الغرفة؟`)) App.send({ type: 'kick', playerId: p.id });
+        };
         box.appendChild(chip);
       }
-      chip.style.order = seatIdx + 1; // seat order never changes; only the light moves
-      const isTurn = st.phase === 'playing' && st.turnId === p.id;
+      const { rel, dist } = slots.get(p.id);
+      chip.style.setProperty('--rel', rel);
+      chip.style.setProperty('--sc', dist === 0 ? 1.16 : dist === 1 ? 1.02 : dist === 2 ? 0.92 : 0.85);
+      chip.style.opacity = dist === 0 ? 1 : dist === 1 ? 0.96 : dist === 2 ? 0.68 : dist === 3 ? 0.48 : 0.32;
+      chip.style.zIndex = 10 - dist;
+      const isTurn = inRound && st.turnId === p.id;
       const isNext = p.id === nextId && !isTurn;
       const isPrev = p.id === prevId && !isTurn;
       const danger = !p.eliminated && p.count >= mercyLimit - 5 && p.count < mercyLimit;
       chip.className = 'opp'
         + (isTurn ? ' spot' : isNext || isPrev ? ' near' : ' far')
-        + (isNext ? ' is-next' : '') + (isPrev ? ' is-prev' : '')
         + (p.id === App.playerId ? ' me' : '')
         + (p.eliminated ? ' dead' : '') + (danger ? ' danger' : '');
       chip.querySelector('.opp-name').textContent = p.name + (p.id === App.playerId ? ' (you)' : '');
@@ -187,8 +191,10 @@ const UnoUI = {
       chip.querySelector('.opp-badge').textContent =
         isTurn ? '🎯 الدور' : isNext && isPrev ? 'التالي · السابق' : isNext ? 'التالي ⏭' : isPrev ? 'السابق ⏮' : danger ? '⚠ MERCY DANGER' : '';
       chip.querySelector('.opp-score').textContent = p.totalScore + ' pts';
+      chip.querySelector('.chip-kick').style.display =
+        (App.isHost && p.id !== App.playerId) ? '' : 'none';
     });
-    // remove chips of players who left the room
+    // knocked-out (during the round) and removed players leave the reel
     box.querySelectorAll('[data-pid]').forEach(el => { if (!seen.has(el.dataset.pid)) el.remove(); });
   },
 
