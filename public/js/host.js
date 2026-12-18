@@ -92,7 +92,7 @@ if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => Narrato
 
 // ---------- connection ----------
 const Host = {
-  ws: null, code: null, game: null, names: {}, state: null, feed: [],
+  ws: null, code: null, game: null, names: {}, state: null, feed: [], joinUrl: null, qrFor: null,
 
   init() {
     const fromUrl = new URLSearchParams(location.search).get('room');
@@ -138,6 +138,7 @@ const Host = {
       $('connStatus').textContent = `👀 بتعرض غرفة ${msg.code} — ${msg.game === 'uno' ? 'UNO' : 'المافيا'}`;
     } else if (msg.type === 'lobby') {
       for (const p of msg.players) this.names[p.id] = p.name;
+      if (msg.joinUrl) { this.joinUrl = msg.joinUrl; this.renderQr(); }
       if (!msg.inGame) this.renderLobby(msg);
     } else if (msg.type === 'events') {
       this.onEvents(msg.events);
@@ -155,6 +156,26 @@ const Host = {
   show(view) {
     for (const v of ['waitingView', 'hostLobby', 'hostUno', 'hostMafia'])
       $(v).classList.toggle('hidden', v !== view);
+    // QR corner badge: visible while a game is on the shared screen
+    // (the lobby already shows the big QR in the middle).
+    $('qrCorner').classList.toggle('hidden', !(this.joinUrl && (view === 'hostUno' || view === 'hostMafia')));
+  },
+
+  /** Join QR on the shared screen — generated locally (vendored lib),
+   *  big in the lobby + small corner badge during play. */
+  renderQr() {
+    if (!this.joinUrl || this.qrFor === this.joinUrl) return;
+    try {
+      const qr = qrcode(0, 'M');
+      qr.addData(this.joinUrl);
+      qr.make();
+      const svg = qr.createSvgTag({ cellSize: 6, margin: 12, scalable: true });
+      $('lobbyQr').innerHTML = svg;
+      $('cornerQr').innerHTML = svg;
+      $('lobbyJoinUrl').textContent = this.joinUrl;
+      $('cornerCode').textContent = '📷 ' + (this.code || '');
+      this.qrFor = this.joinUrl;
+    } catch { /* QR lib missing — room code text still shows */ }
   },
 
   renderLobby(L) {
@@ -229,9 +250,11 @@ const Host = {
     this.show('hostUno');
     const turnName = st.turnId ? this.nameOf(st.turnId) : null;
     let banner;
-    if (st.phase === 'matchOver') banner = `👑 ${this.nameOf(st.matchWinnerId)} كسب الماتش!`;
-    else if (st.phase === 'roundOver') banner = `🏆 ${this.nameOf(st.winnerId)} كسب الجولة ${st.round}!`;
-    else banner = `🎯 دور: ${turnName || '—'} &nbsp;·&nbsp; اللون: <span style="color:${COLOR_HEX[st.currentColor]}">● ${COLOR_NAME[st.currentColor]}</span> &nbsp;·&nbsp; جولة ${st.round}`;
+    if (st.phase === 'matchOver') banner = st.mode === 'rounds'
+      ? `👑 ${this.nameOf(st.matchWinnerId)} كسب الجيم بعد ${st.totalRounds} راوندات!`
+      : `👑 ${this.nameOf(st.matchWinnerId)} كسب الماتش!`;
+    else if (st.phase === 'roundOver') banner = `🏆 ${this.nameOf(st.winnerId)} كسب الجولة ${st.round}${st.totalRounds ? '/' + st.totalRounds : ''}!`;
+    else banner = `🎯 دور: ${turnName || '—'} &nbsp;·&nbsp; اللون: <span style="color:${COLOR_HEX[st.currentColor]}">● ${COLOR_NAME[st.currentColor]}</span> &nbsp;·&nbsp; جولة ${st.round}${st.totalRounds ? '/' + st.totalRounds : ''}`;
     $('unoBanner').innerHTML = banner;
     $('unoBanner').className = 'big-banner' + (st.phase === 'matchOver' || st.phase === 'roundOver' ? ' win-town' : '');
     $('drawCount').textContent = st.drawPileCount;

@@ -23,10 +23,15 @@ const App = {
       this.send({ type: 'leave' });
       this.exitToHome('خرجت من الغرفة 🚪');
     };
-    $('leaveBtn').onclick = leave;
-    $('leaveUnoBtn').onclick = leave;
-    $('leaveMafiaBtn').onclick = leave;
-    $('modeSelect').onchange = e => this.send({ type: 'setOptions', options: { mode: e.target.value } });
+    // Leave lives in the topbar, right next to the sound button — never
+    // near the draw buttons at the bottom center (خط أحمر).
+    $('topbarLeaveBtn').onclick = leave;
+    const sendMode = () => this.send({ type: 'setOptions', options: {
+      mode: $('modeSelect').value,
+      totalRounds: +$('roundsInput').value || 3,
+    } });
+    $('modeSelect').onchange = sendMode;
+    $('roundsInput').onchange = sendMode;
     const sendDeck = () => this.send({ type: 'setOptions', options: {
       deckMode: $('deckSelect').value,
       deckCopies: +$('deckCopiesInput').value || 1,
@@ -104,6 +109,7 @@ const App = {
   showScreen(name) {
     for (const s of ['home', 'lobby', 'uno', 'mafia']) $('screen-' + s).classList.toggle('hidden', s !== name);
     $('roomBadge').classList.toggle('hidden', !this.code || name === 'home');
+    $('topbarLeaveBtn').classList.toggle('hidden', !this.code || name === 'home');
     if (this.code) $('roomCodeBadge').textContent = this.code;
   },
 
@@ -127,6 +133,8 @@ const App = {
     if (L.game === 'uno') {
       const o = L.options;
       $('modeSelect').value = o.mode || 'single';
+      $('roundsBox').classList.toggle('hidden', $('modeSelect').value !== 'rounds');
+      if (document.activeElement !== $('roundsInput')) $('roundsInput').value = o.totalRounds || 3;
       $('deckSelect').value = o.deckMode || (o.doubleDeck ? 'double' : 'single');
       $('customDeckBox').classList.toggle('hidden', $('deckSelect').value !== 'custom');
       if (document.activeElement !== $('deckCopiesInput')) $('deckCopiesInput').value = o.deckCopies || 1;
@@ -136,6 +144,8 @@ const App = {
         o.deckMode === 'custom' ? `🎛️ مود مخصص: ${o.deckCopies} نسخة كومة = ${cards} كارت — الخسارة عند ${o.mercyLimit} كارت`
         : o.deckMode === 'double' ? '🃏🃏 مود ضعف الورق: 336 كارت — الخروج عند 35 كارت'
         : '🃏 المود العادي: 168 كارت — الخروج عند 25 كارت';
+      if (o.mode === 'rounds') $('lobbyDeckInfo').textContent += ` · 🔁 الجيم ${o.totalRounds || 3} راوندات — النقط بتتراكم واللي يخسر يطلع من الراوند بس ويرجع اللي بعده`;
+      else if (o.mode === 'match') $('lobbyDeckInfo').textContent += ' · 🏆 ماتش: أول واحد يوصل 1000 نقطة';
     } else $('lobbyDeckInfo').textContent = '';
     if (L.game === 'mafia') $('discussSelect').value = String(L.options.discussionSeconds || 60);
     // Seat order = play order. Host can reorder (▲▼), rename bots (✏️),

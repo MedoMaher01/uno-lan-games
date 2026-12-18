@@ -12,6 +12,7 @@
     <div id="brand">🎮 LAN Games</div>
     <div id="roomBadge" class="hidden">Room <b id="roomCodeBadge"></b></div>
     <button id="muteBtn" title="Sound on/off">🔊</button>
+    <button id="topbarLeaveBtn" class="hidden" title="Leave Room — اخرج من الغرفة">🚪 Leave</button>
   </header>
 
   <!-- HOME -->
@@ -54,8 +55,14 @@
           <select id="modeSelect">
             <option value="single">Single Round</option>
             <option value="match">Match — first to 1000 pts</option>
+            <option value="rounds">🔁 Rounds — عدد راوندات محدد</option>
           </select>
         </label>
+        <span id="roundsBox" class="hidden">
+          <label>عدد الراوندات:
+            <input id="roundsInput" type="number" min="1" max="100" step="1" value="3" inputmode="numeric">
+          </label>
+        </span>
         <label>الورق:
           <select id="deckSelect">
             <option value="single">عادي — 168 كارت، خروج عند 25</option>
@@ -87,7 +94,6 @@
     </div>
     <p id="waitHost" class="hint hidden">Waiting for the host to start…</p>
     <p style="text-align:center"><a class="btn small" href="/host" target="_blank" style="display:inline-block;text-decoration:none">📺 افتح شاشة الهوست على اللابتوب</a></p>
-    <button id="leaveBtn" class="btn danger small">🚪 Leave Room — اخرج من الغرفة</button>
   </section>
 
   <!-- UNO -->
@@ -105,7 +111,6 @@
       <button id="catchBtn" class="catch-btn hidden">😱 CATCH!</button>
       <button id="drawBtn" class="btn hidden">Draw until playable</button>
       <button id="drawStackBtn" class="btn danger hidden">Draw the stack</button>
-      <button id="leaveUnoBtn" class="btn danger small">🚪 Leave</button>
     </div>
     <div id="unoHand"></div>
     <div id="unoOverlay" class="overlay hidden"></div>
@@ -118,7 +123,6 @@
     <div id="mafiaPlayers"></div>
     <h3 class="mafia-log-title">📜 أحداث المدينة</h3>
     <ul id="mafiaLog" class="mafia-log"></ul>
-    <button id="leaveMafiaBtn" class="btn danger small">🚪 Leave Room — اخرج من الغرفة</button>
   </section>
 
   <!-- MODAL -->

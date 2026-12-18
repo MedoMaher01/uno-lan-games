@@ -105,6 +105,13 @@ class Client {
   check(pub.me === undefined, 'host screen is not a player (no "me")');
   check(pub.players.every(p => p.hand === undefined && typeof p.count === 'number'), 'host sees card counts only — no hands');
   check(!!pub.topCard && !!pub.turnId, 'host sees top card + whose turn it is');
+  check(hostHtml.includes('lobbyQr') && hostHtml.includes('qrCorner') && hostHtml.includes('qrcode-generator'),
+    'host screen has join QR (big in lobby + corner badge during play)');
+  const indexHtml = await (await fetch(`http://127.0.0.1:${PORT}/`)).text();
+  check(indexHtml.includes('topbarLeaveBtn') && indexHtml.indexOf('topbarLeaveBtn') > indexHtml.indexOf('muteBtn'),
+    'Leave button sits in the topbar next to the sound button');
+  check(!indexHtml.includes('leaveUnoBtn') && !indexHtml.includes('leaveMafiaBtn'),
+    'no Leave button near the draw buttons (red line) or elsewhere');
 
   // ---------- 15-player cap ----------
   console.log('Player caps:');
@@ -199,12 +206,14 @@ class Client {
   const customTotal = ch.lastState.players.reduce((s2, p) => s2 + p.count, 0)
     + ch.lastState.drawPileCount + ch.lastState.discardPileCount + (ch.lastState.awaiting ? 1 : 0);
   check(customTotal === 504, `custom card conservation: ${customTotal} (504 expected)`);
-  // kick C4 mid-game
+  // kick C4 mid-game: REFUSED — host can only kick in the lobby
+  ch.clear();
   ch.send({ type: 'kick', playerId: cps[2].playerId });
-  await cps[2].waitFor(m => m.type === 'kicked', 3000, 'C4 kicked mid-game');
+  const kickErr = await ch.waitFor(m => m.type === 'error', 3000, 'mid-game kick refused').catch(() => null);
   await sleep(350);
-  check(ch.lastState.players.find(p => p.id === cps[2].playerId).removed === true, 'kicked mid-game seat marked removed');
-  check(ch.lastState.turnId !== cps[2].playerId, 'turn is not stuck on the kicked player');
+  check(!!kickErr, 'mid-game kick refused by the server');
+  check(!cps[2].inbox.some(m => m.type === 'kicked'), 'C4 was NOT kicked mid-game');
+  check(ch.lastState.players.find(p => p.id === cps[2].playerId).removed === false, 'C4 seat still in the game after refused kick');
   // C3 leaves mid-game
   cps[1].send({ type: 'leave' });
   await sleep(400);
@@ -214,7 +223,7 @@ class Client {
   await sleep(1800); // > GRACE_GAME_MS
   const c2Seat = ch.lastLobby.players.find(p => p.id === cps[0].playerId);
   check(!!c2Seat && c2Seat.isBot === true, 'disconnected mid-game seat converted to bot');
-  check(ch.lastState.phase === 'playing', 'game continues after kick + leave + disconnect');
+  check(ch.lastState.phase === 'playing', 'game continues after refused kick + leave + disconnect');
   // host leaves: host duty transfers to a remaining human (add one first via back-to-lobby is
   // not possible mid-game, so verify transfer in a fresh lobby instead)
   const th = new Client('TH'); await th.connect();
@@ -241,6 +250,26 @@ class Client {
   await dh.waitFor(m => m.type === 'state' && m.state.game === 'uno', 3000, 'game starts without disconnected player');
   check(!dh.lastState.players.some(p => p.id === dp.playerId), 'disconnected player was not dealt into the game');
   check(dh.lastState.players.length === 2, 'game started with host + bot only');
+
+  // ---------- Rounds mode (نظام الراوندات) ----------
+  console.log('Rounds mode:');
+  const rh = new Client('RH'); await rh.connect();
+  rh.send({ type: 'create', game: 'uno', name: 'RH' });
+  await rh.waitFor(m => m.type === 'created', 3000, 'rounds room created');
+  rh.send({ type: 'addBot' }); rh.send({ type: 'addBot' });
+  rh.send({ type: 'setOptions', options: { mode: 'rounds', totalRounds: 2 } });
+  await sleep(350);
+  check(rh.lastLobby.options.mode === 'rounds' && rh.lastLobby.options.totalRounds === 2,
+    'rounds options stored (2 rounds)');
+  rh.send({ type: 'start' });
+  await rh.waitFor(m => m.type === 'state' && m.state.game === 'uno', 3000, 'rounds game state');
+  check(rh.lastState.mode === 'rounds' && rh.lastState.totalRounds === 2 && rh.lastState.round === 1,
+    'engine running rounds mode, round 1/2');
+  // host screen watcher receives the join URL for the QR
+  const rwatch = new Client('RoundsHostScreen'); await rwatch.connect();
+  rwatch.send({ type: 'watch', code: rh.code });
+  const rLobby = await rwatch.waitFor(m => m.type === 'lobby' && m.joinUrl, 3000, 'watcher lobby with joinUrl');
+  check(rLobby.joinUrl.includes('room=' + rh.code), 'host screen gets join URL to render the QR: ' + rLobby.joinUrl);
 
   // ---------- Mafia flow ----------
   console.log('Mafia flow:');

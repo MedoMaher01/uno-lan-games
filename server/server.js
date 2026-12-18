@@ -128,13 +128,14 @@ const newId = () => crypto.randomBytes(8).toString('hex');
 const newToken = () => crypto.randomBytes(16).toString('hex');
 
 function defaultUnoOptions() {
-  return { mode: 'single', deckMode: 'single', deckCopies: 1, mercyLimit: 25, doubleDeck: false };
+  return { mode: 'single', totalRounds: 3, deckMode: 'single', deckCopies: 1, mercyLimit: 25, doubleDeck: false };
 }
 /** Validate/clamp host-chosen UNO options. deckMode: single (168/25),
  *  double (336/35), custom (host-chosen copies + knockout limit). */
 function normalizeUnoOptions(prev, patch) {
   const o = { ...prev, ...(patch || {}) };
-  if (!['single', 'match'].includes(o.mode)) o.mode = 'single';
+  if (!['single', 'match', 'rounds'].includes(o.mode)) o.mode = 'single';
+  o.totalRounds = Math.max(1, Math.min(Math.floor(+o.totalRounds) || 3, 100));
   if (!['single', 'double', 'custom'].includes(o.deckMode)) {
     o.deckMode = o.doubleDeck ? 'double' : 'single'; // legacy clients
   }
@@ -145,7 +146,7 @@ function normalizeUnoOptions(prev, patch) {
     o.mercyLimit = Math.max(8, Math.min(Math.floor(+o.mercyLimit) || 25, MAX_MERCY_LIMIT));
   }
   o.doubleDeck = o.deckMode === 'double';
-  return { mode: o.mode, deckMode: o.deckMode, deckCopies: o.deckCopies, mercyLimit: o.mercyLimit, doubleDeck: o.doubleDeck };
+  return { mode: o.mode, totalRounds: o.totalRounds, deckMode: o.deckMode, deckCopies: o.deckCopies, mercyLimit: o.mercyLimit, doubleDeck: o.doubleDeck };
 }
 
 function makeRoom(game, hostName) {
@@ -344,7 +345,7 @@ function startGame(room) {
     room.options = o;
     room.engine = new UnoGame(
       humansAndBots.map(p => ({ id: p.id, name: p.name, isBot: p.isBot })),
-      { mode: o.mode, doubleDeck: o.doubleDeck, deckCopies: o.deckCopies, mercyLimit: o.mercyLimit });
+      { mode: o.mode, totalRounds: o.totalRounds, doubleDeck: o.doubleDeck, deckCopies: o.deckCopies, mercyLimit: o.mercyLimit });
   } else {
     room.engine = new MafiaGame(humansAndBots.map(p => ({ id: p.id, name: p.name })), { discussionSeconds: room.options.discussionSeconds });
   }
@@ -463,8 +464,10 @@ wss.on('connection', ws => {
           break;
         }
         case 'kick': {
-          // Host can remove anyone who joined — lobby or mid-game.
+          // Host can remove anyone who joined — LOBBY ONLY, before the game
+          // starts. Mid-game kicks are refused (ممنوع الطرد أثناء اللعب).
           if (!room || player.id !== room.hostId) return;
+          if (room.engine) return send(ws, { type: 'error', message: 'الطرد في اللوبي بس — ممنوع أثناء اللعب' });
           const target = room.players.get(msg.playerId);
           if (!target || target.id === room.hostId) return;
           detachPlayer(room, target, 'kick');

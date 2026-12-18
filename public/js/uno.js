@@ -86,11 +86,12 @@ const UnoUI = {
     const sb = $('stackBadge');
     if (st.pendingStack) { sb.classList.remove('hidden'); $('stackTotal').textContent = '+' + st.pendingStack.total; }
     else sb.classList.add('hidden');
-    $('colorIndicator').innerHTML = `Color: <b style="color:${COLOR_HEX[st.currentColor]}">● ${COLOR_NAME[st.currentColor]}</b> ${st.direction === 1 ? '➡' : '⬅'} · Round ${st.round}${st.deckCopies > 1 || st.mercyLimit !== 25 ? ` · 🎛️ ${st.deckCopies * 168} كارت (خسارة عند ${st.mercyLimit})` : ''}`;
+    $('colorIndicator').innerHTML = `Color: <b style="color:${COLOR_HEX[st.currentColor]}">● ${COLOR_NAME[st.currentColor]}</b> ${st.direction === 1 ? '➡' : '⬅'} · Round ${st.round}${st.totalRounds ? '/' + st.totalRounds : ''}${st.deckCopies > 1 || st.mercyLimit !== 25 ? ` · 🎛️ ${st.deckCopies * 168} كارت (خسارة عند ${st.mercyLimit})` : ''}`;
     // status
     const myTurn = st.turnId === App.playerId && st.phase === 'playing';
     let status = '';
-    if (st.phase === 'roundOver' || st.phase === 'matchOver') status = `🏆 ${this.nameOf(st.winnerId)} won the round!`;
+    if (st.phase === 'matchOver') status = `👑 ${this.nameOf(st.matchWinnerId)} wins the game!`;
+    else if (st.phase === 'roundOver') status = `🏆 ${this.nameOf(st.winnerId)} won round ${st.round}${st.totalRounds ? '/' + st.totalRounds : ''}!`;
     else if (st.awaiting) status = st.awaiting.playerId === App.playerId ? '⚡ Your drawn card must be played — choose!' : `⏳ ${this.nameOf(st.awaiting.playerId)} is choosing…`;
     else if (myTurn) status = st.pendingStack ? `🔥 STACK +${st.pendingStack.total} — stack a draw card ≥ +${st.pendingStack.minValue} or draw it all!` : '👉 Your turn!';
     else status = `⏳ ${this.nameOf(st.turnId)}'s turn…`;
@@ -165,12 +166,9 @@ const UnoUI = {
       if (!chip) {
         chip = document.createElement('div');
         chip.dataset.pid = p.id;
-        chip.innerHTML = '<button class="chip-kick" title="شيله من الغرفة">✕</button>'
-          + '<div class="opp-name"></div><div class="cnt"></div><div class="opp-badge"></div><div class="opp-score"></div>';
-        chip.querySelector('.chip-kick').onclick = ev => {
-          ev.stopPropagation();
-          if (confirm(`تشيل ${p.name} من الغرفة؟`)) App.send({ type: 'kick', playerId: p.id });
-        };
+        // No kick button here: the host can only remove players in the
+        // lobby, before the game starts (ممنوع الطرد أثناء اللعب).
+        chip.innerHTML = '<div class="opp-name"></div><div class="cnt"></div><div class="opp-badge"></div><div class="opp-score"></div>';
         box.appendChild(chip);
       }
       const { rel, dist } = slots.get(p.id);
@@ -191,8 +189,6 @@ const UnoUI = {
       chip.querySelector('.opp-badge').textContent =
         isTurn ? '🎯 الدور' : isNext && isPrev ? 'التالي · السابق' : isNext ? 'التالي ⏭' : isPrev ? 'السابق ⏮' : danger ? '⚠ MERCY DANGER' : '';
       chip.querySelector('.opp-score').textContent = p.totalScore + ' pts';
-      chip.querySelector('.chip-kick').style.display =
-        (App.isHost && p.id !== App.playerId) ? '' : 'none';
     });
     // knocked-out (during the round) and removed players leave the reel
     box.querySelectorAll('[data-pid]').forEach(el => { if (!seen.has(el.dataset.pid)) el.remove(); });
@@ -251,15 +247,15 @@ const UnoUI = {
     if (st.phase !== 'roundOver' && st.phase !== 'matchOver') { ov.classList.add('hidden'); return; }
     const s = st.lastRoundScores || { gained: 0, breakdown: {}, mercyBonus: 0 };
     const rows = st.players.map(p => `<tr><td>${escapeHtml(p.name)}</td><td>${s.breakdown[p.id] ?? 0} pts left</td><td><b>${p.totalScore}</b> total</td></tr>`).join('');
-    const matchDone = st.mode === 'match' && st.phase === 'matchOver';
+    const matchDone = st.phase === 'matchOver';
     ov.innerHTML = `<div class="panel">
       <div class="big-emoji">${matchDone ? '👑' : '🏆'}</div>
-      <h2>${escapeHtml(this.nameOf(matchDone ? st.matchWinnerId : st.winnerId))} ${matchDone ? 'wins the MATCH!' : 'wins the round!'}</h2>
+      <h2>${escapeHtml(this.nameOf(matchDone ? st.matchWinnerId : st.winnerId))} ${matchDone ? (st.mode === 'rounds' ? `wins the game after ${st.totalRounds} rounds! 👑` : 'wins the MATCH!') : `wins round ${st.round}${st.totalRounds ? '/' + st.totalRounds : ''}!`}</h2>
       <p>+${s.gained} points${s.mercyBonus ? ` (incl. ${s.mercyBonus} Mercy knockout bonus)` : ''}</p>
       <table class="score-table">${rows}</table>
       ${App.isHost ? (matchDone
         ? `<button class="btn" onclick="App.send({type:'backToLobby'});setTimeout(()=>App.send({type:'start'}),150)">🔄 Start a new match</button>`
-        : `<button class="btn" onclick="App.action('nextRound')">▶ Next Round</button>`) +
+        : `<button class="btn" onclick="App.action('nextRound')">▶ Next Round${st.totalRounds ? ` (${st.round + 1}/${st.totalRounds})` : ''}</button>`) +
       `<button class="btn danger" onclick="App.send({type:'backToLobby'})">Back to Lobby</button>`
       : '<p class="hint">Waiting for the host…</p>'}
     </div>`;

@@ -117,6 +117,18 @@
   .log-list li { list-style: none; padding: 6px 12px; margin-bottom: 5px; background: rgba(255,255,255,.045); border-radius: 9px; }
   .waiting { text-align: center; font-size: 26px; font-weight: 800; color: #b0bec5; padding: 34px 10px; line-height: 1.7; }
   .waiting .code { font-size: 54px; color: #fff; letter-spacing: 6px; }
+  /* Join QR on the shared host screen: big in the lobby, small corner
+     badge during play so anyone can scan it without crowding the table. */
+  .qr-big { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 16px; }
+  .qr-big .qr-img svg { width: min(340px, 62vw); height: auto; background: #fff; border-radius: 16px; padding: 10px; }
+  .qr-big .qr-url { font-family: monospace; font-size: 20px; color: #8fd0ff; direction: ltr; }
+  #qrCorner {
+    position: fixed; bottom: 14px; inset-inline-end: 14px; z-index: 40;
+    background: rgba(16,21,26,.88); border: 2px solid rgba(255,255,255,.22);
+    border-radius: 14px; padding: 8px 8px 4px; text-align: center;
+  }
+  #qrCorner .qr-img svg { width: 104px; height: 104px; background: #fff; border-radius: 8px; display: block; }
+  #qrCorner .qr-cap { font-size: 13px; font-weight: 900; color: #eceff1; letter-spacing: 2px; margin-top: 3px; }
 </style>
 </head>
 <body>
@@ -143,6 +155,11 @@
       <div>غرفة <span class="code" id="lobbyCode"></span></div>
       <div id="lobbyGameName"></div>
       <div id="lobbyPlayers" style="font-size:22px"></div>
+      <div class="qr-big">
+        <div class="qr-img" id="lobbyQr"></div>
+        <div>📷 اسكان الـ QR وادخل على طول</div>
+        <div class="qr-url" id="lobbyJoinUrl"></div>
+      </div>
       <div style="font-size:20px">⏳ في انتظار أن يبدأ المضيف اللعبة…</div>
     </div>
   </section>
@@ -177,6 +194,12 @@
   </section>
 </main>
 
+<div id="qrCorner" class="hidden">
+  <div class="qr-img" id="cornerQr"></div>
+  <div class="qr-cap" id="cornerCode"></div>
+</div>
+
+<script src="/js/vendor/qrcode-generator.js"></script>
 <script src="/js/reel.js"></script>
 <script src="/js/host.js"></script>
 </body>

@@ -16,6 +16,9 @@ body {
 #brand { font-weight: 800; font-size: 18px; }
 #roomBadge { background: #24304f; padding: 4px 10px; border-radius: 999px; font-size: 13px; }
 #muteBtn { margin-inline-start: auto; background: #24304f; color: #fff; border: 0; border-radius: 10px; font-size: 17px; padding: 6px 10px; cursor: pointer; }
+/* Leave sits in the topbar right beside the sound button. The draw-button
+   area at the bottom center is a red line: nothing else goes there. */
+#topbarLeaveBtn { background: #7a2230; color: #fff; border: 0; border-radius: 10px; font-size: 14px; font-weight: 800; padding: 7px 11px; cursor: pointer; }
 .screen { flex: 1; overflow-y: auto; padding: 16px; max-width: 560px; width: 100%; margin: 0 auto; }
 h1 { font-size: 30px; line-height: 1.15; margin: 8px 0 18px; }
 .fld { display: block; font-size: 14px; color: #c6d2ea; margin-bottom: 14px; }
@@ -110,12 +113,6 @@ h1 { font-size: 30px; line-height: 1.15; margin: 8px 0 18px; }
 .opp .cnt { font-size: 20px; font-weight: 900; }
 .opp.danger { border-color: #ff1744; animation: pulse-red 0.8s infinite alternate; }
 .opp.danger .opp-badge { color: #ff8a80; }
-.chip-kick {
-  position: absolute; top: -8px; inset-inline-end: -8px; z-index: 5;
-  width: 24px; height: 24px; border-radius: 50%; border: 0; cursor: pointer;
-  background: #b71c1c; color: #fff; font-size: 12px; font-weight: 900; line-height: 1;
-  box-shadow: 0 2px 8px rgba(0,0,0,.5);
-}
 @keyframes pulse-red { from { box-shadow: 0 0 4px rgba(255,23,68,.4); } to { box-shadow: 0 0 18px rgba(255,23,68,.95); } }
 @media (prefers-reduced-motion: reduce) {
   .opp, .wheel-dial { transition-duration: .01s; }

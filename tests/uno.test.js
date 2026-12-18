@@ -450,3 +450,50 @@ test('convertToBot: disconnected seat becomes a bot and can play its turn', () =
   assert.equal(g.convertToBot('p1').ok, false, 'already a bot');
   assert.ok(g.botTakeTurn('p1').ok, 'bot plays the seat turn');
 });
+
+// ---------- Rounds mode (نظام الراوندات) ----------
+test('rounds mode: mercy knockout leaves the ROUND only, player returns next round', () => {
+  const players = Array.from({ length: 3 }, (_, i) => ({ id: 'r' + i, name: 'R' + i, isBot: true }));
+  const g = new UnoGame(players, { rng: mulberry32(11), mode: 'rounds', totalRounds: 3 });
+  assert.equal(g.totalRounds, 3);
+  // knock r1 out by mercy (hand reaches the limit)
+  const events = [];
+  g.players[1].hand = nums('red', 25);
+  assert.equal(g.checkMercy(g.players[1], events), true);
+  assert.equal(g.players[1].eliminated, true);
+  // finish the round with bots, then start the next one
+  let steps = 0;
+  while (g.phase === 'playing' && steps++ < 20000) g.botTakeTurn(g.awaiting ? g.awaiting.playerId : g.currentPlayer().id);
+  assert.equal(g.phase, 'roundOver', 'not the final round yet');
+  g.startRound();
+  assert.equal(g.round, 2);
+  assert.equal(g.players[1].eliminated, false, 'knocked-out player is back next round');
+  assert.equal(g.players[1].hand.length, 7, 'and dealt a fresh hand');
+});
+
+test('rounds mode: game ends after exactly N rounds, highest total score wins', () => {
+  const players = Array.from({ length: 4 }, (_, i) => ({ id: 'r' + i, name: 'R' + i, isBot: true }));
+  const g = new UnoGame(players, { rng: mulberry32(5), mode: 'rounds', totalRounds: 2 });
+  let roundsPlayed = 0;
+  while (g.phase !== 'matchOver' && roundsPlayed < 10) {
+    let steps = 0;
+    while (g.phase === 'playing' && steps++ < 20000) g.botTakeTurn(g.awaiting ? g.awaiting.playerId : g.currentPlayer().id);
+    roundsPlayed++;
+    if (g.phase === 'roundOver') g.startRound();
+  }
+  assert.equal(roundsPlayed, 2, 'exactly 2 rounds played');
+  assert.equal(g.phase, 'matchOver');
+  assert.ok(g.matchWinnerId, 'overall winner declared');
+  const top = Math.max(...g.players.map(p => p.totalScore));
+  assert.equal(g.playerById(g.matchWinnerId).totalScore, top, 'winner holds the highest accumulated score');
+  assert.equal(g.stateFor('r0').totalRounds, 2);
+  assert.equal(g.publicState().totalRounds, 2);
+});
+
+test('rounds mode: totalRounds clamped, single/match modes unaffected', () => {
+  const players = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }];
+  assert.equal(new UnoGame(players, { mode: 'rounds', totalRounds: 0 }).totalRounds, 1);
+  assert.equal(new UnoGame(players, { mode: 'rounds', totalRounds: 9999 }).totalRounds, 100);
+  assert.equal(new UnoGame(players, { mode: 'single' }).totalRounds, null);
+  assert.equal(new UnoGame(players, { mode: 'match' }).totalRounds, null);
+});

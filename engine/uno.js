@@ -5,7 +5,9 @@
  * stacking, draw-until-you-can-play, 7/0 hand swaps, Skip Everyone, Discard All,
  * Wild Reverse Draw 4 (incl. 2-player self-rebound), Wild Color Roulette,
  * UNO call + Catch penalty, scoring (+250 per Mercy elimination),
- * Single Round and 1000-point Match modes.
+ * Single Round, 1000-point Match, and fixed-Rounds modes. A Mercy
+ * knockout eliminates a player from the ROUND only — they are dealt
+ * back in next round; only removed players (leave/disconnect) stay out.
  * Optional Double Deck mode: two full decks (336 cards), Mercy limit 35.
  * Optional Custom mode: any number of deck copies + any Mercy limit.
  * Players can be removed mid-round (kick / leave / disconnect): their hand
@@ -78,13 +80,19 @@ function shuffle(arr, rng) {
 class UnoGame {
   /**
    * @param {Array<{id:string,name:string,isBot?:boolean}>} players 2-15
-   * @param {object} [options] { mode:'single'|'match', doubleDeck?:boolean,
+   * @param {object} [options] { mode:'single'|'match'|'rounds',
+   *   totalRounds?:number, doubleDeck?:boolean,
    *   deckCopies?:number, mercyLimit?:number, rng, deck (test override) }
    */
   constructor(players, options = {}) {
     if (players.length < 2 || players.length > 15) throw new Error('UNO needs 2-15 players');
     this.rng = options.rng || Math.random;
     this.mode = options.mode || 'single';
+    // Rounds mode (نظام الراوندات): host-chosen number of rounds; scores
+    // accumulate across rounds and the highest total wins at the end.
+    this.totalRounds = this.mode === 'rounds'
+      ? Math.max(1, Math.min(Math.floor(options.totalRounds) || 1, 100))
+      : null;
     this.doubleDeck = !!options.doubleDeck;
     // Custom mode: host-chosen deck copies + knockout limit. Legacy
     // doubleDeck still means exactly 2 copies / limit 35.
@@ -296,6 +304,14 @@ class UnoGame {
         this.matchWinnerId = champ.id;
         events.push({ type: 'matchEnd', winnerId: champ.id });
       }
+    } else if (this.mode === 'rounds' && this.round >= this.totalRounds) {
+      // Final round done: highest accumulated score wins the whole game
+      // (ties go to the final round's winner when they are among the top).
+      const top = Math.max(...this.players.map(p => p.totalScore));
+      const champ = winner.totalScore === top ? winner : this.players.find(p => p.totalScore === top);
+      this.phase = 'matchOver';
+      this.matchWinnerId = champ.id;
+      events.push({ type: 'matchEnd', winnerId: champ.id, rounds: this.totalRounds });
     } else {
       // single-round mode: matchWinnerId marks the (only) round's winner,
       // phase stays 'roundOver' so the host can start another round.
@@ -645,6 +661,7 @@ class UnoGame {
       game: 'uno',
       phase: this.phase,
       mode: this.mode,
+      totalRounds: this.totalRounds,
       doubleDeck: this.doubleDeck,
       deckCopies: this.deckCopies,
       mercyLimit: this.mercyLimit,
@@ -684,6 +701,7 @@ class UnoGame {
       game: 'uno',
       phase: this.phase,
       mode: this.mode,
+      totalRounds: this.totalRounds,
       doubleDeck: this.doubleDeck,
       deckCopies: this.deckCopies,
       mercyLimit: this.mercyLimit,

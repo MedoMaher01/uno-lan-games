@@ -51,7 +51,7 @@ reconnects and restores each player's exact seat and hand
 
 - **Deck modes (host picks in the lobby)** — Normal (168 cards, knockout at 25), **Double Deck ضعف الورق** (336 cards, knockout at 35), and **Custom مخصص**: the host freely sets how many deck copies and the knockout limit (technical ceilings only: 1000 copies = 168,000 cards, limit up to 100,000).
 - **The reel UI (البكرة)** — player chips ride a horizontal reel and whoever's turn it is is **always centered** in the spotlight; the reel slides smoothly around them as the turn moves, next/previous (التالي/السابق) sit softly lit on the sides and swap on Reverse, and knocked-out players disappear from the reel until the round ends. Same reel on the host screen and on phones.
-- **Room management** — the host can **kick** anyone (lobby or mid-game; a kicked token can never rejoin), rename bots, and reorder seats in the lobby (seat order = play order). Everyone has a **Leave Room** button; if the host leaves, host duty passes to the next human. A disconnected player gets a short grace period to rejoin with their token (15s lobby / 30s in game); after that, lobby players are removed (and never start the game), a mid-UNO seat is taken over by a bot, and a mid-Mafia player is removed as dead.
+- **Room management** — the host can **kick** anyone **in the lobby only, before the game starts** (mid-game kicks are refused by the server; a kicked token can never rejoin), rename bots, and reorder seats in the lobby (seat order = play order). Everyone has a **Leave Room** button in the topbar, right next to the sound button (never near the draw buttons); if the host leaves, host duty passes to the next human. A disconnected player gets a short grace period to rejoin with their token (15s lobby / 30s in game); after that, lobby players are removed (and never start the game), a mid-UNO seat is taken over by a bot, and a mid-Mafia player is removed as dead.
 - **Exact 168-card deck** — per color: two of every number 0–9 (yes, **two 0s**),
   Skip ×3, Reverse ×3, Draw Two ×3, colored Draw Four ×2, Skip Everyone ×2,
   Discard All ×3; plus Wild Reverse Draw 4 ×8, Wild Color Roulette ×8,
@@ -77,7 +77,7 @@ reconnects and restores each player's exact seat and hand
   hit **CATCH!** before the next turn begins — you draw 2 penalty cards.
 - **Scoring:** numbers = face value, Skip/Reverse/+2 = 20, colored +4 /
   Skip Everyone / Discard All = 30, all Wilds = 50, plus **+250 per Mercy
-  knockout**. Modes: **Single Round** or **Match to 1000 points**.
+  knockout**. Modes: **Single Round**, **Match to 1000 points**, or **Rounds** (host picks how many rounds; scores accumulate, a knocked-out player sits out that round only and returns next round, highest total wins).
 - 2–15 players, optional 🤖 AI bots to fill seats. All logic is validated on the
   server; each phone only ever receives its own cards.
 - Mobile UI: live `STACK: +N` warning badge, pulsing red **Mercy danger meter**
@@ -134,6 +134,8 @@ exactly what the room already knows).
 
 **What it shows:**
 
+- **Join QR code** — big in the middle of the lobby view, then a small
+  corner badge during play, so anyone can scan the shared screen and join.
 - **UNO:** the top discard card, big; the most recently played cards; whose
   turn it is; every player's name + remaining card count; the pulsing
   `STACK +N` badge; Mercy-danger highlighting at 20–24 cards; knockout events
