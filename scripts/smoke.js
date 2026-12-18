@@ -271,6 +271,92 @@ class Client {
   const rLobby = await rwatch.waitFor(m => m.type === 'lobby' && m.joinUrl, 3000, 'watcher lobby with joinUrl');
   check(rLobby.joinUrl.includes('room=' + rh.code), 'host screen gets join URL to render the QR: ' + rLobby.joinUrl);
 
+  // ---------- Domino flow ----------
+  console.log('Domino flow:');
+  check(indexHtml.includes('createDominoBtn') && indexHtml.includes('screen-domino')
+    && indexHtml.includes('dominoDrawRow'), 'home screen has Domino create button + domino screen + draw row');
+  const dhost = new Client('DHost'); await dhost.connect();
+  dhost.send({ type: 'create', game: 'domino', name: 'مارو' });
+  await dhost.waitFor(m => m.type === 'created', 3000, 'domino created');
+  const dcode = dhost.code;
+  const d2 = new Client('D2'); await d2.connect();
+  d2.send({ type: 'join', code: dcode, name: 'يوسف' });
+  await d2.waitFor(m => m.type === 'joined', 3000, 'domino joined');
+  dhost.send({ type: 'setOptions', options: { mode: 'rounds', totalRounds: 2 } });
+  await sleep(300);
+  check(dhost.lastLobby.game === 'domino' && dhost.lastLobby.options.mode === 'rounds'
+    && dhost.lastLobby.options.totalRounds === 2, 'domino lobby + rounds options stored');
+  // host screen watches the domino room from the lobby (QR join URL included)
+  const dwatch = new Client('DominoHostScreen'); await dwatch.connect();
+  dwatch.send({ type: 'watch', code: dcode });
+  const dLobby = await dwatch.waitFor(m => m.type === 'lobby' && m.joinUrl, 3000, 'domino watcher lobby');
+  check(dLobby.game === 'domino' && dLobby.joinUrl.includes('room=' + dcode),
+    'domino host screen gets join URL for the QR');
+  dhost.send({ type: 'start' });
+  await dhost.waitFor(m => m.type === 'state' && m.state.game === 'domino', 3000, 'domino state');
+  check(dhost.lastState.me.hand.length === 7 && d2.lastState.me.hand.length === 7,
+    '2-player domino deals 7 tiles each');
+  check(dhost.lastState.boneyardCount === 14, 'boneyard holds the other 14 tiles');
+  check(JSON.stringify(dhost.lastState.me.hand) !== JSON.stringify(d2.lastState.me.hand),
+    'domino hands are private/different per player');
+  await dwatch.waitFor(m => m.type === 'state' && m.state.game === 'domino', 3000, 'domino host public state');
+  check(dwatch.lastState.me === undefined
+    && dwatch.lastState.players.every(p => p.hand === undefined && typeof p.count === 'number'),
+    'domino host screen sees counts only — no hands');
+  // play a FULL round: whoever's turn it is plays a legal tile, draws, or passes
+  const dclients = [dhost, d2];
+  let dmoves = 0;
+  while (dhost.lastState.phase === 'playing' && dmoves++ < 200) {
+    const actor = dclients.find(c => c.playerId === dhost.lastState.turnId);
+    const s = actor.lastState;
+    if (s.legalPlays.length) actor.action('playTile', { tileId: s.legalPlays[0].tileId, end: s.legalPlays[0].ends[0] });
+    else if (s.canDraw) actor.action('drawTile');
+    else if (s.canPass) actor.action('pass');
+    else break;
+    await sleep(90);
+  }
+  check(['roundOver', 'matchOver'].includes(dhost.lastState.phase),
+    `full domino round played to the end in ${dmoves} moves -> ${dhost.lastState.phase}`);
+  const chain = dhost.lastState.chain;
+  check(chain.every((t, i) => i === 0 || chain[i - 1].b === t.a),
+    'chain is one line: adjacent faces match, two open ends only');
+  const accounted = dhost.lastState.players.reduce((sum, p) => sum + p.count, 0)
+    + chain.length + dhost.lastState.boneyardCount;
+  check(accounted === 28, `domino tile conservation: ${accounted} (28 expected)`);
+  check(dwatch.lastState.chain.length === chain.length, 'host screen mirrors the full chain');
+  if (dhost.lastState.phase === 'roundOver') {
+    const winnerId = dhost.lastState.winnerId;
+    dhost.action('nextRound');
+    await sleep(350);
+    check(dhost.lastState.round === 2 && dhost.lastState.phase === 'playing', 'round 2 started by host');
+    if (winnerId) check(dhost.lastState.turnId === winnerId, 'round winner starts the next round');
+    check(dhost.lastState.me.hand.length === 7 && dhost.lastState.chain.length === 0,
+      'round 2 redealt fresh');
+  }
+  // 4-player cap: a 5th player is rejected
+  const dcap = new Client('DCap'); await dcap.connect();
+  dcap.send({ type: 'create', game: 'domino', name: 'DCap' });
+  await dcap.waitFor(m => m.type === 'created', 3000, 'domino cap room created');
+  for (let i = 0; i < 3; i++) {
+    const c = new Client('DC' + i); await c.connect();
+    c.send({ type: 'join', code: dcap.code, name: 'DC' + i });
+    await c.waitFor(m => m.type === 'joined', 3000, 'domino cap joiner ' + i);
+  }
+  await sleep(200);
+  check(dcap.lastLobby.players.length === 4, 'domino room accepts 4 players');
+  const dExtra = new Client('DExtra'); await dExtra.connect();
+  dExtra.send({ type: 'join', code: dcap.code, name: 'DExtra' });
+  const dFullErr = await dExtra.waitFor(m => m.type === 'error', 3000, 'domino room full').catch(() => null);
+  check(!!dFullErr, '5th domino player is rejected (max 4)');
+  dcap.send({ type: 'setOptions', options: { mode: 'points', targetPoints: 50 } });
+  await sleep(250);
+  check(dcap.lastLobby.options.mode === 'points' && dcap.lastLobby.options.targetPoints === 50,
+    'domino points-mode options stored');
+  dcap.send({ type: 'start' });
+  await dcap.waitFor(m => m.type === 'state' && m.state.game === 'domino', 3000, '4-player domino state');
+  check(dcap.lastState.me.hand.length === 7 && dcap.lastState.boneyardCount === 0,
+    '4-player domino deals 7 each, no boneyard');
+
   // ---------- Mafia flow ----------
   console.log('Mafia flow:');
   const mhost = new Client('MHost'); await mhost.connect();

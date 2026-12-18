@@ -1,5 +1,5 @@
 'use strict';
-/* App shell: connection, session restore, lobby. Game screens live in uno.js / mafia.js. */
+/* App shell: connection, session restore, lobby. Game screens live in uno.js / mafia.js / domino.js. */
 const $ = id => document.getElementById(id);
 const App = {
   ws: null, code: null, playerId: null, token: null, game: null, isHost: false,
@@ -15,6 +15,7 @@ const App = {
 
     $('createUnoBtn').onclick = () => this.create('uno');
     $('createMafiaBtn').onclick = () => this.create('mafia');
+    $('createDominoBtn').onclick = () => this.create('domino');
     $('joinBtn').onclick = () => this.join();
     $('startBtn').onclick = () => this.send({ type: 'start' });
     $('addBotBtn').onclick = () => this.send({ type: 'addBot' });
@@ -41,6 +42,14 @@ const App = {
     $('deckCopiesInput').onchange = sendDeck;
     $('mercyLimitInput').onchange = sendDeck;
     $('discussSelect').onchange = e => this.send({ type: 'setOptions', options: { discussionSeconds: +e.target.value } });
+    const sendDomino = () => this.send({ type: 'setOptions', options: {
+      mode: $('dominoModeSelect').value,
+      totalRounds: +$('dominoRoundsInput').value || 3,
+      targetPoints: +$('dominoPointsInput').value || 100,
+    } });
+    $('dominoModeSelect').onchange = sendDomino;
+    $('dominoRoundsInput').onchange = sendDomino;
+    $('dominoPointsInput').onchange = sendDomino;
     $('muteBtn').onclick = () => { $('muteBtn').textContent = SoundFX.toggleMute() ? '🔇' : '🔊'; };
     this.connect();
   },
@@ -97,9 +106,11 @@ const App = {
       else this.showScreen(msg.game);
     } else if (msg.type === 'state') {
       if (msg.state.game === 'uno') { this.showScreen('uno'); UnoUI.onState(msg.state); }
+      else if (msg.state.game === 'domino') { this.showScreen('domino'); DominoUI.onState(msg.state); }
       else { this.showScreen('mafia'); MafiaUI.onState(msg.state); }
     } else if (msg.type === 'events') {
       if (this.game === 'uno') UnoUI.onEvents(msg.events);
+      else if (this.game === 'domino') DominoUI.onEvents(msg.events);
       else MafiaUI.onEvents(msg.events);
     } else if (msg.type === 'error') {
       this.toast(msg.message);
@@ -107,7 +118,7 @@ const App = {
   },
 
   showScreen(name) {
-    for (const s of ['home', 'lobby', 'uno', 'mafia']) $('screen-' + s).classList.toggle('hidden', s !== name);
+    for (const s of ['home', 'lobby', 'uno', 'mafia', 'domino']) $('screen-' + s).classList.toggle('hidden', s !== name);
     $('roomBadge').classList.toggle('hidden', !this.code || name === 'home');
     $('topbarLeaveBtn').classList.toggle('hidden', !this.code || name === 'home');
     if (this.code) $('roomCodeBadge').textContent = this.code;
@@ -115,7 +126,7 @@ const App = {
 
   renderLobby() {
     const L = this.lobby;
-    $('lobbyTitle').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : '🌙 لعبة المافيا';
+    $('lobbyTitle').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : L.game === 'domino' ? '🁢 الدومينو المصري' : '🌙 لعبة المافيا';
     $('joinUrl').textContent = L.joinUrl;
     // QR is generated locally in the browser (vendored qrcode-generator,
     // MIT, by Kazuhiko Arase) — no server endpoint, works fully offline.
@@ -128,6 +139,7 @@ const App = {
     $('roomCodeBig').textContent = L.code;
     $('unoOptions').classList.toggle('hidden', L.game !== 'uno');
     $('mafiaOptions').classList.toggle('hidden', L.game !== 'mafia');
+    $('dominoOptions').classList.toggle('hidden', L.game !== 'domino');
     $('hostControls').classList.toggle('hidden', !this.isHost);
     $('waitHost').classList.toggle('hidden', this.isHost);
     if (L.game === 'uno') {
@@ -146,6 +158,18 @@ const App = {
         : '🃏 المود العادي: 168 كارت — الخروج عند 25 كارت';
       if (o.mode === 'rounds') $('lobbyDeckInfo').textContent += ` · 🔁 الجيم ${o.totalRounds || 3} راوندات — النقط بتتراكم واللي يخسر يطلع من الراوند بس ويرجع اللي بعده`;
       else if (o.mode === 'match') $('lobbyDeckInfo').textContent += ' · 🏆 ماتش: أول واحد يوصل 1000 نقطة';
+    } else if (L.game === 'domino') {
+      const o = L.options;
+      $('dominoModeSelect').value = o.mode || 'rounds';
+      $('dominoRoundsBox').classList.toggle('hidden', $('dominoModeSelect').value !== 'rounds');
+      $('dominoPointsBox').classList.toggle('hidden', $('dominoModeSelect').value !== 'points');
+      if (document.activeElement !== $('dominoRoundsInput')) $('dominoRoundsInput').value = o.totalRounds || 3;
+      if (document.activeElement !== $('dominoPointsInput')) $('dominoPointsInput').value = o.targetPoints || 100;
+      const deal = { 2: 'كل واحد 7 ورقات والباقي على جنب للسحب', 3: 'كل واحد 9 ورقات والبلانكة (0/0) بتتشال', 4: 'كل واحد 7 ورقات' }[L.players.length]
+        || '2 لاعبين: 7 + سحب · 3 لاعبين: 9 من غير بلانكة · 4 لاعبين: 7';
+      $('lobbyDeckInfo').textContent = `🁢 ${deal} · ` + (o.mode === 'points'
+        ? `🏆 مود النقط: أول واحد يوصل ${o.targetPoints || 100} نقطة — فائز الراوند ياخد نقط ورق الخاسرين`
+        : `🔁 مود الراوندات: الجيم ${o.totalRounds || 3} راوندات — النقط بتتراكم وأعلى مجموع يكسب`);
     } else $('lobbyDeckInfo').textContent = '';
     if (L.game === 'mafia') $('discussSelect').value = String(L.options.discussionSeconds || 60);
     // Seat order = play order. Host can reorder (▲▼), rename bots (✏️),
@@ -163,6 +187,7 @@ const App = {
       </li>`).join('');
     const n = L.players.length;
     const need = L.game === 'uno' ? (n < 2 ? ` — need ${2 - n} more` : '')
+      : L.game === 'domino' ? (n < 2 ? ' — محتاج لاعب كمان (2-4)' : n > 4 ? ' — أقصى عدد 4' : '')
       : (n < 5 ? ` — need ${5 - n} more (٥-١٥ لاعباً)` : '');
     $('startBtn').textContent = `▶ Start Game (${n} players)${need}`;
   },

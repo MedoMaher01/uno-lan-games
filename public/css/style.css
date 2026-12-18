@@ -237,3 +237,67 @@ h1 { font-size: 30px; line-height: 1.15; margin: 8px 0 18px; }
   #unoHand { min-height: 106px; }
   .u-card svg { width: 56px; }
 }
+
+/* ---------- DOMINO (دومينو مصري) ---------- */
+.domino-btn { background: linear-gradient(135deg, #004d40, #00897b); }
+#screen-domino { direction: rtl; max-width: 720px; }
+.dom-players { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.dom-player { background: rgba(255,255,255,.07); border: 2px solid transparent; border-radius: 12px; padding: 8px 10px; text-align: center; }
+.dom-player.turn { border-color: #ffd54f; background: rgba(255,213,79,.14); box-shadow: 0 0 16px rgba(255,213,79,.45); }
+.dom-player.removed { opacity: .45; }
+.dom-pname { font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dom-pmeta { font-size: 12.5px; color: #b9c6e2; margin-top: 2px; }
+.domino-ends { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 14px; }
+.dom-end { background: rgba(0,0,0,.4); padding: 5px 12px; border-radius: 999px; font-weight: 700; }
+.dom-end b { color: #ffd54f; font-size: 17px; }
+.dom-mode { color: #93a5c9; font-size: 13px; text-align: center; flex: 1; }
+/* The chain: one single line that wraps — right end and left end only. */
+#dominoChainWrap {
+  background: radial-gradient(600px 300px at 50% 0%, rgba(0,105,92,.5), rgba(0,0,0,.35));
+  border: 2px solid rgba(255,255,255,.12); border-radius: 16px; padding: 14px 10px;
+  min-height: 96px; overflow-x: auto; overflow-y: hidden;
+}
+#dominoChain { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: center; direction: ltr; }
+.dom-empty { color: #93a5c9; text-align: center; padding: 18px 6px; font-size: 15px; }
+/* A domino tile: ivory, two pip faces split by a line. Doubles stand upright. */
+.dom-tile {
+  display: inline-flex; align-items: stretch; background: linear-gradient(180deg, #fffdf4, #efe6cf);
+  border: 1.5px solid #8d7b52; border-radius: 7px; padding: 3px; gap: 0;
+  box-shadow: 0 3px 7px rgba(0,0,0,.45); vertical-align: middle;
+}
+.dom-tile.dbl { flex-direction: column; }
+.dom-face {
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+  width: 30px; height: 30px; padding: 2px;
+}
+.dom-tile .pip { border-radius: 50%; margin: 1.5px; }
+.dom-tile .pip.on { background: #212121; box-shadow: inset 0 1px 2px rgba(255,255,255,.35); }
+.dom-sep { background: #8d7b52; width: 2px; margin: 2px 1px; border-radius: 2px; }
+.dom-tile.dbl .dom-sep { width: auto; height: 2px; margin: 1px 2px; }
+.chain-tile .dom-face { width: 26px; height: 26px; }
+/* My hand */
+#dominoHand {
+  display: flex; flex-wrap: wrap; gap: 7px; justify-content: center;
+  padding: 16px 4px 8px; min-height: 74px; direction: ltr;
+}
+.dom-hand-tile { display: inline-block; transition: transform .15s; }
+.dom-hand-tile .dom-face { width: 34px; height: 34px; }
+.dom-hand-tile.legal { transform: translateY(-9px); cursor: pointer; }
+.dom-hand-tile.legal .dom-tile { border-color: #ffd54f; box-shadow: 0 0 14px rgba(255,213,79,.75), 0 6px 12px rgba(0,0,0,.5); }
+.dom-hand-tile.legal:active { transform: translateY(-14px) scale(1.06); }
+.dom-hand-tile.illegal { opacity: .5; }
+.dom-hand-tile.picked { transform: translateY(-14px) scale(1.08); }
+.dom-hand-tile.picked .dom-tile { border-color: #66bb6a; box-shadow: 0 0 16px rgba(102,187,106,.9); }
+/* End picker / result panel — above the hand, far from the draw button */
+#dominoActions { min-height: 6px; }
+.dom-picker { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; font-weight: 700; padding: 8px 0; }
+.dom-result { background: rgba(255,255,255,.06); border-radius: 14px; padding: 12px 14px; margin: 8px 0; }
+/* Draw/pass: ALONE at the bottom center. Red line — nothing beside it, ever. */
+#dominoDrawRow { display: flex; justify-content: center; padding: 10px 0 14px; min-height: 66px; }
+.dom-draw-btn { font-size: 17px; padding: 14px 34px; border-radius: 999px; }
+@media (max-width: 480px) {
+  .chain-tile .dom-face { width: 21px; height: 21px; }
+  .dom-hand-tile .dom-face { width: 29px; height: 29px; }
+  #dominoChainWrap { min-height: 80px; padding: 10px 6px; }
+  .dom-pname { font-size: 13.5px; }
+}

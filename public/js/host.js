@@ -135,7 +135,7 @@ const Host = {
   onMessage(msg) {
     if (msg.type === 'watching') {
       this.game = msg.game;
-      $('connStatus').textContent = `👀 بتعرض غرفة ${msg.code} — ${msg.game === 'uno' ? 'UNO' : 'المافيا'}`;
+      $('connStatus').textContent = `👀 بتعرض غرفة ${msg.code} — ${msg.game === 'uno' ? 'UNO' : msg.game === 'domino' ? 'الدومينو' : 'المافيا'}`;
     } else if (msg.type === 'lobby') {
       for (const p of msg.players) this.names[p.id] = p.name;
       if (msg.joinUrl) { this.joinUrl = msg.joinUrl; this.renderQr(); }
@@ -146,6 +146,7 @@ const Host = {
       this.state = msg.state;
       for (const p of msg.state.players || []) this.names[p.id] = p.name;
       if (msg.state.game === 'uno') this.renderUno(msg.state);
+      else if (msg.state.game === 'domino') this.renderDomino(msg.state);
       else this.renderMafia(msg.state);
     } else if (msg.type === 'error') {
       $('connStatus').textContent = '⚠️ ' + msg.message;
@@ -154,11 +155,11 @@ const Host = {
   nameOf(id) { return this.names[id] || 'لاعب'; },
 
   show(view) {
-    for (const v of ['waitingView', 'hostLobby', 'hostUno', 'hostMafia'])
+    for (const v of ['waitingView', 'hostLobby', 'hostUno', 'hostMafia', 'hostDomino'])
       $(v).classList.toggle('hidden', v !== view);
     // QR corner badge: visible while a game is on the shared screen
     // (the lobby already shows the big QR in the middle).
-    $('qrCorner').classList.toggle('hidden', !(this.joinUrl && (view === 'hostUno' || view === 'hostMafia')));
+    $('qrCorner').classList.toggle('hidden', !(this.joinUrl && (view === 'hostUno' || view === 'hostMafia' || view === 'hostDomino')));
   },
 
   /** Join QR on the shared screen — generated locally (vendored lib),
@@ -181,7 +182,7 @@ const Host = {
   renderLobby(L) {
     this.show('hostLobby');
     $('lobbyCode').textContent = L.code;
-    $('lobbyGameName').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : '🌙 لعبة المافيا';
+    $('lobbyGameName').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : L.game === 'domino' ? '🁢 الدومينو المصري (2-4 لاعبين)' : '🌙 لعبة المافيا';
     $('lobbyPlayers').innerHTML = L.players.map(p => esc(p.name)).join(' • ') || 'لا يوجد لاعبون بعد';
   },
 
@@ -203,6 +204,9 @@ const Host = {
         case 'reshuffle': this.pushFeed('🔀 كومة السحب اتخلطت من جديد'); break;
         case 'roundEnd': this.pushFeed(`🏆 ${this.nameOf(e.winnerId)} كسب الجولة (+${e.gained} نقطة)`); break;
         case 'matchEnd': this.pushFeed(`👑 ${this.nameOf(e.winnerId)} كسب الماتش كله!`); break;
+        case 'tilePlayed': this.pushFeed(`🁢 ${this.nameOf(e.playerId)} لعب [${e.tile.a}|${e.tile.b}]${e.end === 'left' ? ' على الشمال' : e.end === 'right' ? ' على اليمين' : ''}`); break;
+        case 'drew': this.pushFeed(`🂠 ${this.nameOf(e.playerId)} سحب ورقة (باقي ${e.boneyardCount} على جنب)`); break;
+        case 'passed': this.pushFeed(`⏭️ ${this.nameOf(e.playerId)} عدّى الدور`); break;
       }
     }
   },
@@ -357,6 +361,53 @@ const Host = {
     $('mafiaAlive').innerHTML = st.players.filter(p => p.alive).map(li).join('') || '<li>—</li>';
     $('mafiaDead').innerHTML = st.players.filter(p => !p.alive).map(li).join('') || '<li>لا يوجد موتى بعد</li>';
     $('mafiaLogHost').innerHTML = (st.log || []).map(l => `<li>${esc(l)}</li>`).join('');
+  },
+
+  // ---------- Domino rendering ----------
+  PIPS: { 0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] },
+  domFace(n) {
+    const on = new Set(this.PIPS[n]);
+    let cells = '';
+    for (let i = 0; i < 9; i++) cells += `<span class="pip${on.has(i) ? ' on' : ''}"></span>`;
+    return `<span class="dom-face">${cells}</span>`;
+  },
+  domTile(t) {
+    return `<span class="dom-tile${t.a === t.b ? ' dbl' : ''}" title="[${t.a}|${t.b}]">${this.domFace(t.a)}<span class="dom-sep"></span>${this.domFace(t.b)}</span>`;
+  },
+  renderDomino(st) {
+    this.show('hostDomino');
+    const modeLabel = st.mode === 'points' ? `🏆 مود النقط — الهدف ${st.targetPoints}` : `🔁 راوند ${st.round}/${st.totalRounds}`;
+    let banner;
+    if (st.phase === 'matchOver') banner = `👑 ${esc(this.nameOf(st.matchWinnerId))} كسب الجيم كله!`;
+    else if (st.phase === 'roundOver') {
+      const lr = st.lastRound || {};
+      banner = lr.drawn ? '🤝 اللعبة قفلت — تعادل، الراوند من غير فائز'
+        : `${lr.blocked ? '🔒 اللعبة قفلت! ' : ''}🏆 ${esc(this.nameOf(st.winnerId))} كسب الراوند +${lr.gained} نقطة`;
+    } else banner = `🎯 دور: ${esc(this.nameOf(st.turnId))} &nbsp;·&nbsp; ${modeLabel}`;
+    $('dominoBanner').innerHTML = banner;
+    $('dominoBanner').className = 'big-banner' + (st.phase !== 'playing' ? ' win-town' : '');
+    $('dominoEndsHost').innerHTML = st.chain.length
+      ? `<span class="end">⬅ الشمال: <b>${st.leftEnd}</b></span>
+         <span class="mid">${modeLabel} · على جنب: ${st.boneyardCount} ورقة</span>
+         <span class="end">اليمين: <b>${st.rightEnd}</b> ➡</span>`
+      : `<span class="mid" style="margin:0 auto">${modeLabel} · على جنب: ${st.boneyardCount} · ${esc(this.nameOf(st.starterId))} ينزل بأول ورقة</span>`;
+    // ONE chain, two open ends — no branches, ever.
+    $('dominoChainHost').innerHTML = st.chain.length
+      ? st.chain.map(t => this.domTile(t)).join('')
+      : '<div style="color:#90a4ae;font-size:24px;font-weight:800;padding:34px">🁢 الطاولة فاضية لسه</div>';
+    $('dominoPlayersHost').innerHTML = st.players.map(p => `
+      <div class="dom-pchip ${st.turnId === p.id ? 'turn' : ''} ${p.removed ? 'removed' : ''}">
+        <div class="pbadge">${st.turnId === p.id ? '🎯 الدور' : ''}</div>
+        <div class="pname">${esc(p.name)}${p.removed ? ' 🚪' : ''}</div>
+        <div class="pmeta">🁢 ${p.count} ورقة · ${p.totalScore} نقطة${p.roundsWon ? ` · 🏆×${p.roundsWon}` : ''}</div>
+      </div>`).join('');
+    const res = $('dominoResultHost');
+    if ((st.phase === 'roundOver' || st.phase === 'matchOver') && st.lastRound) {
+      const lr = st.lastRound;
+      const rows = st.players.map(p => `<tr><td>${esc(p.name)}</td><td>${lr.breakdown[p.id] ?? 0} نقطة في إيده</td><td><b>${p.totalScore}</b> مجموع</td></tr>`).join('');
+      res.innerHTML = `<table class="score-table">${rows}</table>`;
+    } else res.innerHTML = '';
+    $('dominoLogHost').innerHTML = (st.log || []).map(l => `<li>${esc(l)}</li>`).join('');
   },
 };
 

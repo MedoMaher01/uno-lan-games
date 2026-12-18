@@ -1,6 +1,6 @@
 'use strict';
 /**
- * LAN Games Server — UNO Show 'Em No Mercy + Mafia.
+ * LAN Games Server — UNO Show 'Em No Mercy + Mafia + Domino (دومينو مصري).
  * One Node process serves the static frontend AND the authoritative
  * WebSocket game server on a single port. 100% offline: every asset is local.
  */
@@ -12,10 +12,12 @@ const http = require('http');
 const { WebSocketServer } = require('./ws-mini.js');
 const { UnoGame } = require('../engine/uno.js');
 const { MafiaGame } = require('../engine/mafia.js');
+const { DominoGame } = require('../engine/domino.js');
 
 const PORT = process.env.PORT || 3000;
 const UNO_MIN = 2, UNO_MAX = 15;
 const MAFIA_MIN = 5, MAFIA_MAX = 15;
+const DOMINO_MIN = 2, DOMINO_MAX = 4;
 // Disconnect grace: a phone that locks its screen or drops Wi-Fi for a few
 // seconds can rejoin with its token. After the grace expires the seat is
 // gone: in the lobby the player is removed (and never starts the game);
@@ -149,13 +151,26 @@ function normalizeUnoOptions(prev, patch) {
   return { mode: o.mode, totalRounds: o.totalRounds, deckMode: o.deckMode, deckCopies: o.deckCopies, mercyLimit: o.mercyLimit, doubleDeck: o.doubleDeck };
 }
 
+function defaultDominoOptions() {
+  return { mode: 'rounds', totalRounds: 3, targetPoints: 100 };
+}
+/** Validate/clamp host-chosen Domino options: rounds mode (host picks how
+ *  many rounds) or points mode (first to the points target). */
+function normalizeDominoOptions(prev, patch) {
+  const o = { ...prev, ...(patch || {}) };
+  if (!['rounds', 'points'].includes(o.mode)) o.mode = 'rounds';
+  o.totalRounds = Math.max(1, Math.min(Math.floor(+o.totalRounds) || 3, 100));
+  o.targetPoints = Math.max(10, Math.min(Math.floor(+o.targetPoints) || 100, 10000));
+  return { mode: o.mode, totalRounds: o.totalRounds, targetPoints: o.targetPoints };
+}
+
 function makeRoom(game, hostName) {
   const room = {
     code: newCode(), game, hostId: null,
     players: new Map(), // id -> {id,name,token,isBot,ws,disconnectTimer} — Map order = seat order
     bannedTokens: new Set(), // kicked players can never rejoin with the same token
     watchers: new Set(), // host display screens (شاشة الهوست) — never players, public state only
-    engine: null, options: game === 'uno' ? defaultUnoOptions() : { discussionSeconds: 60 },
+    engine: null, options: game === 'uno' ? defaultUnoOptions() : game === 'domino' ? defaultDominoOptions() : { discussionSeconds: 60 },
     timer: null, botTimer: null,
   };
   const host = addPlayer(room, hostName, false);
@@ -346,6 +361,12 @@ function startGame(room) {
     room.engine = new UnoGame(
       humansAndBots.map(p => ({ id: p.id, name: p.name, isBot: p.isBot })),
       { mode: o.mode, totalRounds: o.totalRounds, doubleDeck: o.doubleDeck, deckCopies: o.deckCopies, mercyLimit: o.mercyLimit });
+  } else if (room.game === 'domino') {
+    const o = normalizeDominoOptions(defaultDominoOptions(), room.options);
+    room.options = o;
+    room.engine = new DominoGame(
+      humansAndBots.map(p => ({ id: p.id, name: p.name })),
+      { mode: o.mode, totalRounds: o.totalRounds, targetPoints: o.targetPoints });
   } else {
     room.engine = new MafiaGame(humansAndBots.map(p => ({ id: p.id, name: p.name })), { discussionSeconds: room.options.discussionSeconds });
   }
@@ -356,7 +377,7 @@ function startGame(room) {
 function backToLobby(room) {
   // Players removed mid-game (kicked / left / disconnected) do not return
   // to the lobby list either.
-  if (room.engine && room.game === 'uno') {
+  if (room.engine && (room.game === 'uno' || room.game === 'domino')) {
     for (const ep of room.engine.players) if (ep.removed) room.players.delete(ep.id);
   }
   room.engine = null;
@@ -386,6 +407,19 @@ function handleGameAction(room, player, msg) {
         } else { g.startRound(); r = { ok: true, events: g.lastEvents }; }
         break;
     }
+  } else if (room.game === 'domino') {
+    switch (msg.action) {
+      case 'playTile': r = g.playTile(player.id, msg.tileId, msg.end); break;
+      case 'drawTile': r = g.drawTile(player.id); break;
+      case 'pass': r = g.pass(player.id); break;
+      case 'nextRound':
+        if (player.id !== room.hostId || g.phase !== 'roundOver') r = { ok: false, error: 'فقط المضيف يبدأ الجولة التالية' };
+        else if (g.activePlayers().length < DOMINO_MIN) {
+          backToLobby(room);
+          return send(player.ws, { type: 'error', message: 'مش باقي لاعبين كفاية لجولة جديدة — رجعنا للوبي' });
+        } else { g.startRound(); r = { ok: true, events: g.lastEvents }; }
+        break;
+    }
   } else {
     switch (msg.action) {
       case 'begin': if (player.id === room.hostId) r = g.begin(); break;
@@ -409,7 +443,7 @@ wss.on('connection', ws => {
     try {
       switch (msg.type) {
         case 'create': {
-          const game = msg.game === 'mafia' ? 'mafia' : 'uno';
+          const game = ['mafia', 'domino'].includes(msg.game) ? msg.game : 'uno';
           const made = makeRoom(game, msg.name);
           room = made.room; player = made.host; player.ws = ws;
           send(ws, { type: 'created', code: room.code, playerId: player.id, token: player.token });
@@ -420,7 +454,7 @@ wss.on('connection', ws => {
           const r = rooms.get(String(msg.code || '').toUpperCase());
           if (!r) return send(ws, { type: 'error', message: 'Room not found / الغرفة غير موجودة' });
           if (r.engine) return send(ws, { type: 'error', message: 'Game already started / اللعبة بدأت' });
-          const max = r.game === 'uno' ? UNO_MAX : MAFIA_MAX;
+          const max = r.game === 'uno' ? UNO_MAX : r.game === 'domino' ? DOMINO_MAX : MAFIA_MAX;
           if (r.players.size >= max) return send(ws, { type: 'error', message: 'Room is full / الغرفة ممتلئة' });
           room = r; player = addPlayer(room, msg.name, false); player.ws = ws;
           send(ws, { type: 'joined', code: room.code, playerId: player.id, token: player.token });
@@ -457,6 +491,7 @@ wss.on('connection', ws => {
         case 'setOptions': {
           if (!room || player.id !== room.hostId || room.engine) return;
           if (room.game === 'uno') room.options = normalizeUnoOptions(room.options, msg.options || {});
+          else if (room.game === 'domino') room.options = normalizeDominoOptions(room.options, msg.options || {});
           else if (msg.options && msg.options.discussionSeconds) {
             room.options.discussionSeconds = Math.max(15, Math.min(600, Math.floor(+msg.options.discussionSeconds) || 60));
           }
@@ -511,6 +546,7 @@ wss.on('connection', ws => {
           const n = room.players.size;
           if (room.game === 'uno' && (n < UNO_MIN || n > UNO_MAX)) return send(ws, { type: 'error', message: `UNO needs ${UNO_MIN}-${UNO_MAX} players` });
           if (room.game === 'mafia' && (n < MAFIA_MIN || n > MAFIA_MAX)) return send(ws, { type: 'error', message: `المافيا تحتاج ${MAFIA_MIN}-${MAFIA_MAX} لاعباً` });
+          if (room.game === 'domino' && (n < DOMINO_MIN || n > DOMINO_MAX)) return send(ws, { type: 'error', message: `الدومينو يحتاج ${DOMINO_MIN}-${DOMINO_MAX} لاعبين` });
           startGame(room);
           break;
         }
@@ -560,7 +596,7 @@ server.listen(PORT, '0.0.0.0', () => {
   const ip = lanIp();
   console.log('==================================================');
   console.log('  🎮  LAN Games Server is running!');
-  console.log('  UNO Show \'Em No Mercy  +  Mafia (محمد عدنان ستايل)');
+  console.log('  UNO Show \'Em No Mercy  +  Mafia (محمد عدنان ستايل)  +  Domino (دومينو مصري)');
   console.log('--------------------------------------------------');
   console.log(`  📱  Players join at:  http://${ip}:${PORT}`);
   for (const c of lanCandidates()) if (c.ip !== ip) console.log(`      (also: http://${c.ip}:${PORT} via ${c.name})`);

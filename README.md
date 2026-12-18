@@ -1,10 +1,10 @@
-# 🎮 LAN Games — UNO Show 'Em No Mercy + Mafia
+# 🎮 LAN Games — UNO Show 'Em No Mercy + Mafia + Domino
 
-Two multiplayer party games on **one local server**, playable on Android (Chrome)
+Three multiplayer party games on **one local server**, playable on Android (Chrome)
 and iPhone (Safari) with **zero internet** — everyone connects to the same
 Wi-Fi or mobile hotspot as the host laptop.
 
-لعبتان جماعيتان على سيرفر محلي واحد — بدون إنترنت نهائياً. كل اللاعبين يتصلون
+ثلاث ألعاب جماعية على سيرفر محلي واحد — بدون إنترنت نهائياً. كل اللاعبين يتصلون
 بنفس شبكة الواي فاي أو الهوت سبوت من هواتفهم (أندرويد وآيفون).
 
 ---
@@ -36,14 +36,14 @@ The terminal prints the join address, e.g.:
    (the host laptop can be the hotspot, or one phone can host the hotspot).
 2. Each player opens the printed URL in their phone browser — or scans the
    **QR code** shown on the lobby screen.
-3. The host creates a room (UNO or Mafia), everyone joins with the
+3. The host creates a room (UNO, Mafia or Domino), everyone joins with the
    4-letter room code, and the host presses **Start Game**.
 
 Players can lock their phones or switch tabs safely: the game automatically
 reconnects and restores each player's exact seat and hand
 (a persistent `playerToken` is kept in `sessionStorage`).
 
-**Tests (dev only):** `node --test tests/*.test.js` (47 unit/simulation tests) · **Smoke test:** `node scripts/smoke.js`
+**Tests (dev only):** `node --test tests/*.test.js` (72 unit/simulation tests) · **Smoke test:** `node scripts/smoke.js`
 
 ---
 
@@ -116,6 +116,34 @@ Arabic Mafia role set as documented on sahra.games/mafia and the «مافيا - 
 
 ---
 
+## 🁢 Game 3 — Domino, Egyptian style (دومينو مصري)
+
+Classic double-six dominoes (28 tiles) for **2–4 players**, each on their own
+phone with the chain mirrored on the host screen. Maro's house rules:
+
+- **Deal:** 2 players = **7 tiles each** + the rest is the boneyard to draw
+  from; 3 players = **9 each** and the blank **[0|0] is removed** from the
+  set; 4 players = **7 each**.
+- **One chain, two ends:** the first player lays a tile (holder of the
+  highest double, e.g. [6|6], starts round 1); after that play continues
+  from the **right end and the left end only** — a single line with two
+  open ends and **no side branches / spinners, ever**. A tile must match
+  the number on the end it is played on.
+- **No playable tile?** Draw from the boneyard one tile at a time while it
+  has tiles; with nothing to draw (or still nothing to play) the turn
+  **passes**. Turn order is one fixed direction (seat order).
+- **Round end:** emptying your hand wins the round; if the game **blocks**
+  (nobody can play on either end) the **lowest pip total** left in hand
+  wins, and an exact tie is a drawn round with no points. The **round
+  winner starts the next round** and collects the **pips left in the
+  losers' hands** as points.
+- **Modes (host picks in the lobby):** **Rounds** (host sets how many
+  rounds; scores accumulate, highest total wins) or **Points** (first to
+  the host-set points target, default 100). Full Arabic UI; the draw/pass
+  button sits alone at the bottom center, Leave stays in the topbar.
+
+---
+
 ## 📺 شاشة الهوست — Host Screen (with Mafia voice narration)
 
 The laptop that runs the server can also act as the room's **big display** —
@@ -142,6 +170,9 @@ exactly what the room already knows).
   as they happen; and the round/match result with the score table.
 - **Mafia:** the current phase (night / dawn / discussion / voting), who is
   alive and who is dead, the dawn announcement, voting results, and the winner.
+- **Domino:** the whole chain big in the middle with both open ends labelled,
+  whose turn it is, every player's tile count + score, the boneyard count,
+  and the round/match result table (hands themselves are never shown).
 
 **🎙️ Mafia voice narration (الراوي الصوتي):** press **«🔊 تفعيل الصوت»** once
 (Chrome requires a click before any sound). From then on the host screen
@@ -170,9 +201,10 @@ server/server.js   Zero-dependency HTTP + WebSocket server (Node built-ins), LAN
 server/ws-mini.js  Minimal RFC 6455 WebSocket implementation on http/net/crypto (replaces the `ws` package)
 engine/uno.js      Pure No Mercy rules engine (168 cards, all edge cases) + publicState() for the host screen
 engine/mafia.js    Pure Mafia engine (roles, night/day flow, win detection) + publicState() for the host screen
+engine/domino.js   Pure Egyptian Domino engine (double-six, two open ends, rounds/points modes) + publicState()
 public/            Mobile-first frontend (vanilla HTML/CSS/JS, SVG cards, Web Audio SFX)
 public/host.html   📺 Host display screen (شاشة الهوست) — big spectator view + Arabic voice narrator (js/host.js)
-tests/             node:test suites — No Mercy + Mafia edge cases and full-game simulations
+tests/             node:test suites — No Mercy + Mafia + Domino edge cases and full-game simulations
 scripts/smoke.js   End-to-end WebSocket smoke test against a real server
 ```
 

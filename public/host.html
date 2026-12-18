@@ -115,6 +115,36 @@
   }
   .log-list { max-width: 900px; margin: 18px auto 0; font-size: 18px; }
   .log-list li { list-style: none; padding: 6px 12px; margin-bottom: 5px; background: rgba(255,255,255,.045); border-radius: 9px; }
+  /* ---------- Domino ---------- */
+  .dom-chain-wrap {
+    background: radial-gradient(900px 420px at 50% 0%, rgba(0,105,92,.55), rgba(0,0,0,.4));
+    border: 2px solid rgba(255,255,255,.14); border-radius: 20px; padding: 26px 18px; min-height: 170px;
+  }
+  .dom-chain { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; direction: ltr; }
+  .dom-ends-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 24px; font-weight: 900; }
+  .dom-ends-row .end { background: rgba(0,0,0,.45); padding: 8px 20px; border-radius: 999px; }
+  .dom-ends-row .end b { color: #ffd54f; font-size: 34px; }
+  .dom-ends-row .mid { color: #b0bec5; font-size: 20px; }
+  .dom-tile {
+    display: inline-flex; align-items: stretch; background: linear-gradient(180deg, #fffdf4, #efe6cf);
+    border: 2px solid #8d7b52; border-radius: 10px; padding: 4px; box-shadow: 0 5px 12px rgba(0,0,0,.5);
+  }
+  .dom-tile.dbl { flex-direction: column; }
+  .dom-face { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); width: 46px; height: 46px; padding: 3px; }
+  .dom-tile .pip { border-radius: 50%; margin: 2.5px; }
+  .dom-tile .pip.on { background: #212121; }
+  .dom-sep { background: #8d7b52; width: 3px; margin: 3px 2px; border-radius: 2px; }
+  .dom-tile.dbl .dom-sep { width: auto; height: 3px; margin: 2px 3px; }
+  .dom-players-host { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+  .dom-pchip {
+    text-align: center; padding: 12px 20px; border-radius: 16px; min-width: 170px;
+    background: rgba(255,255,255,.06); border: 3px solid rgba(255,255,255,.15);
+  }
+  .dom-pchip.turn { border-color: #ffd54f; background: rgba(255,213,79,.14); box-shadow: 0 0 30px rgba(255,213,79,.6); }
+  .dom-pchip.removed { opacity: .45; }
+  .dom-pchip .pname { font-size: 24px; font-weight: 900; }
+  .dom-pchip .pmeta { font-size: 19px; color: #b0bec5; font-weight: 700; margin-top: 3px; }
+  .dom-pchip .pbadge { min-height: 24px; font-size: 17px; font-weight: 900; color: #ffd54f; }
   .waiting { text-align: center; font-size: 26px; font-weight: 800; color: #b0bec5; padding: 34px 10px; line-height: 1.7; }
   .waiting .code { font-size: 54px; color: #fff; letter-spacing: 6px; }
   /* Join QR on the shared host screen: big in the lobby, small corner
@@ -191,6 +221,15 @@
       <div class="mafia-col"><h3>⚰️ الموتى</h3><ul id="mafiaDead"></ul></div>
     </div>
     <ul class="log-list" id="mafiaLogHost"></ul>
+  </section>
+  <!-- Domino host view -->
+  <section id="hostDomino" class="hidden" dir="rtl" lang="ar">
+    <div class="big-banner" id="dominoBanner">🁢 الدومينو المصري</div>
+    <div class="dom-ends-row" id="dominoEndsHost"></div>
+    <div class="dom-chain-wrap"><div class="dom-chain" id="dominoChainHost"></div></div>
+    <div class="dom-players-host" id="dominoPlayersHost"></div>
+    <div id="dominoResultHost"></div>
+    <ul class="log-list" id="dominoLogHost"></ul>
   </section>
 </main>
 
