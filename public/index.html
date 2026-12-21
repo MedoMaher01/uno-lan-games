@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>LAN Games — UNO + Mafia + Domino + Guessing + Hot Seat + Drop a Card</title>
+<title>LAN Games — UNO + Mafia + Domino + Guessing + Hot Seat + Drop a Card + لا تنكشف</title>
 <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -28,9 +28,10 @@
       <button class="big-btn guess-btn" id="createGuessBtn">🖼️ إنشاء لعبة تخمين<br><small>خمّن الصورة — فردي أو تيم، مع حكم ومشاهدين</small></button>
       <button class="big-btn hotseat-btn" id="createHotseatBtn">🔥 إنشاء لعبة الكرسي السخن<br><small>Who Said It / You're Out — استجواب أيوه/لأ، آخر واحد مخفي يكسب</small></button>
       <button class="big-btn dropcard-btn" id="createDropcardBtn">🃏 إنشاء لعبة نزّل كارت لو عليك<br><small>دسوت جانج — موقف شخصي، اللي عليه ينزّل كارت ويحكي قصته</small></button>
+      <button class="big-btn hidden-btn" id="createHiddenBtn">🕵️ إنشاء لعبة لا تنكشف<br><small>الكل يجيه نفس السؤال ما عدا واحد — اكشفوه من إجابته (3-10 لاعبين)</small></button>
     </div>
     <div class="opt-box" dir="rtl" lang="ar">
-      <label>في التخمين والكرسي السخن ونزّل كارت إنت:
+      <label>في التخمين والكرسي السخن ونزّل كارت ولا تنكشف إنت:
         <select id="roleSelect">
           <option value="player">🎤 لاعب</option>
           <option value="referee">⚖️ حكم</option>
@@ -54,7 +55,7 @@
     </div>
     <p class="hint">📶 Everyone must be connected to the <b>same Wi-Fi or hotspot</b> as the host device.</p>
     <p style="text-align:center"><a class="btn" href="/host" style="display:inline-block;text-decoration:none">📺 شاشة الهوست — Host Screen (شاشة عرض فقط)</a></p>
-    <p style="text-align:center"><a class="btn" href="/guide.html" style="display:inline-block;text-decoration:none">📖 شرح الألعاب — Guide (UNO + مافيا + دومينو + تخمين + كرسي سخن + نزّل كارت)</a></p>
+    <p style="text-align:center"><a class="btn" href="/guide.html" style="display:inline-block;text-decoration:none">📖 شرح الألعاب — Guide (UNO + مافيا + دومينو + تخمين + كرسي سخن + نزّل كارت + لا تنكشف)</a></p>
   </section>
 
   <!-- LOBBY -->
@@ -155,6 +156,20 @@
           <select id="hotCategorySelect"></select>
         </label>
       </div>
+      <div id="hiddenOptions" class="opt-box hidden" dir="rtl" lang="ar">
+        <label>عدد الجولات:
+          <input id="hiddenRoundsInput" type="number" min="1" max="100" step="1" value="5" inputmode="numeric">
+        </label>
+        <label>تصنيف الأسئلة:
+          <select id="hiddenCategorySelect"></select>
+        </label>
+        <label>تايمر المناقشة (ثواني، 0 = من غير):
+          <input id="hiddenDiscussSecondsInput" type="number" min="0" max="1800" step="15" value="60" inputmode="numeric">
+        </label>
+        <label>تايمر التصويت (ثواني، 0 = من غير):
+          <input id="hiddenVoteSecondsInput" type="number" min="0" max="1800" step="15" value="0" inputmode="numeric">
+        </label>
+      </div>
       <div id="dropcardOptions" class="opt-box hidden" dir="rtl" lang="ar">
         <label>كروت البداية لكل لاعب:
           <input id="dropCardsInput" type="number" min="1" max="50" step="1" value="5" inputmode="numeric">
@@ -253,6 +268,19 @@
     <ul id="dropLog" class="mafia-log"></ul>
   </section>
 
+  <!-- لا تنكشف -->
+  <section id="screen-hidden" class="screen hidden" dir="rtl" lang="ar">
+    <div id="hiddenBoard"></div>
+    <p id="hiddenMeta" class="hint" style="text-align:center"></p>
+    <div id="hiddenQuestion"></div>
+    <div id="hiddenTimer" class="guess-timer hidden"></div>
+    <div id="hiddenStatus" class="status-line"></div>
+    <div id="hiddenActions"></div>
+    <h3 class="mafia-log-title">📋 الإجابات والتقرير</h3>
+    <ul id="hiddenReport" class="mafia-log"></ul>
+    <ul id="hiddenLog" class="mafia-log"></ul>
+  </section>
+
   <!-- MODAL -->
   <div id="modal" class="overlay hidden"><div class="modal-box" id="modalBox"></div></div>
   <div id="toast" class="hidden"></div>
@@ -267,5 +295,6 @@
 <script src="/js/guess.js"></script>
 <script src="/js/hotseat.js"></script>
 <script src="/js/dropcard.js"></script>
+<script src="/js/hidden.js"></script>
 </body>
 </html>

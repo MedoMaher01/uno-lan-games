@@ -229,6 +229,34 @@ cards wins** (tie at the top = draw).
 
 ---
 
+## 🕵️ Game 7 — لا تنكشف (Don't Get Exposed)
+
+Party game for **3–10 players**. Every round everyone gets the **same
+question** except ONE player (المكشوف) who secretly gets a different,
+closely-related one (e.g. majority: «مخلل على البيتزا؟», odd one:
+«أناناس على البيتزا؟»). Everyone answers in short text; answers are
+revealed **together** only after everybody answered. Then discussion and
+a vote: who got the different question?
+
+- **Scoring:** if the most-voted player (unique top) IS the odd one, they
+  are exposed (انكشف 🚨) and every correct voter scores **+50**. If the
+  vote lands on someone else, or ties, the odd one blended in and
+  survives for **+100** — correct voters still get +50. The odd one votes
+  too (never for themselves). Highest total after the host-chosen rounds
+  wins.
+- **Question bank:** 200 Arabic question pairs in 10 categories (food,
+  daily habits, college/work, entertainment, travel, tech, sports,
+  childhood memories, money, friends); the host picks a category or
+  random. The odd one rotates every round.
+- **Roles/timers:** player / spectator. Optional discussion and vote
+  timers (host-chosen, 0 = off); the host can pause/resume and
+  force-advance a stuck phase.
+- **Screens:** the odd question and its owner are server-secret — never on
+  the host display or other phones until the reveal, when both questions
+  are shown. Spectators see no question until the reveal.
+
+---
+
 ## 📺 شاشة الهوست — Host Screen (with Mafia voice narration)
 
 The laptop that runs the server can also act as the room's **big display** —

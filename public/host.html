@@ -184,6 +184,7 @@
       <button class="hbtn" data-create-game="domino" style="font-size:24px;padding:16px 26px">🁢 دومينو</button>
       <button class="hbtn" data-create-game="mafia" style="font-size:24px;padding:16px 26px">🌙 مافيا</button>
       <button class="hbtn" data-create-game="dropcard" style="font-size:24px;padding:16px 26px">🃏 نزّل كارت لو عليك</button>
+      <button class="hbtn" data-create-game="hidden" style="font-size:24px;padding:16px 26px">🕵️ لا تنكشف</button>
     </div>
     <div style="font-size:19px">أو اكتب كود غرفة اتعملت من موبايل واضغط «اتصال بالغرفة» فوق لعرضها هنا.</div>
   </div>
@@ -269,6 +270,15 @@
     <div id="dropStatusHost" style="text-align:center;font-size:28px;font-weight:800;margin:14px 0;line-height:1.5"></div>
     <ul class="log-list" id="dropReportHost"></ul>
     <ul class="log-list" id="dropLogHost"></ul>
+  </section>
+  <!-- لا تنكشف host view: report ONLY, never the odd question/owner until reveal -->
+  <section id="hostHidden" class="hidden" dir="rtl" lang="ar">
+    <div class="big-banner" id="hiddenBanner">🕵️ لا تنكشف</div>
+    <div id="hiddenTimerHost" style="text-align:center;font-size:64px;font-weight:900;color:#ff5252"></div>
+    <div id="hiddenBoardHost"></div>
+    <div id="hiddenStatusHost" style="text-align:center;font-size:28px;font-weight:800;margin:14px 0;line-height:1.5"></div>
+    <ul class="log-list" id="hiddenReportHost"></ul>
+    <ul class="log-list" id="hiddenLogHost"></ul>
   </section>
   <section id="hostDomino" class="hidden" dir="rtl" lang="ar">
     <div class="big-banner" id="dominoBanner">🁢 الدومينو المصري</div>

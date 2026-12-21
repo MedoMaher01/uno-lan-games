@@ -19,6 +19,7 @@ const App = {
     $('createGuessBtn').onclick = () => this.create('guess');
     $('createHotseatBtn').onclick = () => this.create('hotseat');
     $('createDropcardBtn').onclick = () => this.create('dropcard');
+    $('createHiddenBtn').onclick = () => this.create('hidden');
     $('joinBtn').onclick = () => this.join();
     $('startBtn').onclick = () => this.send({ type: 'start' });
     $('addBotBtn').onclick = () => this.send({ type: 'addBot' });
@@ -73,6 +74,16 @@ const App = {
       storySeconds: +$('dropStorySecondsInput').value || 0,
       voteSeconds: +$('dropVoteSecondsInput').value || 0,
     } });
+    const sendHidden = () => this.send({ type: 'setOptions', options: {
+      totalRounds: +$('hiddenRoundsInput').value || 5,
+      category: $('hiddenCategorySelect').value,
+      discussSeconds: +$('hiddenDiscussSecondsInput').value || 0,
+      voteSeconds: +$('hiddenVoteSecondsInput').value || 0,
+    } });
+    $('hiddenRoundsInput').onchange = sendHidden;
+    $('hiddenCategorySelect').onchange = sendHidden;
+    $('hiddenDiscussSecondsInput').onchange = sendHidden;
+    $('hiddenVoteSecondsInput').onchange = sendHidden;
     $('dropCardsInput').onchange = sendDrop;
     $('dropStorySecondsInput').onchange = sendDrop;
     $('dropVoteSecondsInput').onchange = sendDrop;
@@ -139,6 +150,7 @@ const App = {
       else if (msg.state.game === 'guess') { this.showScreen('guess'); GuessUI.onState(msg.state); }
       else if (msg.state.game === 'hotseat') { this.showScreen('hotseat'); HotSeatUI.onState(msg.state); }
       else if (msg.state.game === 'dropcard') { this.showScreen('dropcard'); DropCardUI.onState(msg.state); }
+      else if (msg.state.game === 'hidden') { this.showScreen('hidden'); HiddenUI.onState(msg.state); }
       else { this.showScreen('mafia'); MafiaUI.onState(msg.state); }
     } else if (msg.type === 'events') {
       if (this.game === 'uno') UnoUI.onEvents(msg.events);
@@ -146,6 +158,7 @@ const App = {
       else if (this.game === 'guess') GuessUI.onEvents(msg.events);
       else if (this.game === 'hotseat') HotSeatUI.onEvents(msg.events);
       else if (this.game === 'dropcard') DropCardUI.onEvents(msg.events);
+      else if (this.game === 'hidden') HiddenUI.onEvents(msg.events);
       else MafiaUI.onEvents(msg.events);
     } else if (msg.type === 'error') {
       this.toast(msg.message);
@@ -153,7 +166,7 @@ const App = {
   },
 
   showScreen(name) {
-    for (const s of ['home', 'lobby', 'uno', 'mafia', 'domino', 'guess', 'hotseat', 'dropcard']) $('screen-' + s).classList.toggle('hidden', s !== name);
+    for (const s of ['home', 'lobby', 'uno', 'mafia', 'domino', 'guess', 'hotseat', 'dropcard', 'hidden']) $('screen-' + s).classList.toggle('hidden', s !== name);
     $('roomBadge').classList.toggle('hidden', !this.code || name === 'home');
     $('topbarLeaveBtn').classList.toggle('hidden', !this.code || name === 'home');
     if (this.code) $('roomCodeBadge').textContent = this.code;
@@ -161,7 +174,7 @@ const App = {
 
   renderLobby() {
     const L = this.lobby;
-    $('lobbyTitle').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : L.game === 'domino' ? '🁢 الدومينو المصري' : L.game === 'guess' ? '🖼️ لعبة التخمين' : L.game === 'hotseat' ? '🔥 الكرسي السخن — Who Said It' : L.game === 'dropcard' ? '🃏 نزّل كارت لو عليك — دسوت جانج' : '🌙 لعبة المافيا';
+    $('lobbyTitle').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : L.game === 'domino' ? '🁢 الدومينو المصري' : L.game === 'guess' ? '🖼️ لعبة التخمين' : L.game === 'hotseat' ? '🔥 الكرسي السخن — Who Said It' : L.game === 'dropcard' ? '🃏 نزّل كارت لو عليك — دسوت جانج' : L.game === 'hidden' ? '🕵️ لا تنكشف' : '🌙 لعبة المافيا';
     $('joinUrl').textContent = L.joinUrl;
     // QR is generated locally in the browser (vendored qrcode-generator,
     // MIT, by Kazuhiko Arase) — no server endpoint, works fully offline.
@@ -178,6 +191,7 @@ const App = {
     $('guessOptions').classList.toggle('hidden', L.game !== 'guess');
     $('hotseatOptions').classList.toggle('hidden', L.game !== 'hotseat');
     $('dropcardOptions').classList.toggle('hidden', L.game !== 'dropcard');
+    $('hiddenOptions').classList.toggle('hidden', L.game !== 'hidden');
     $('hostControls').classList.toggle('hidden', !this.isHost);
     $('waitHost').classList.toggle('hidden', this.isHost);
     if (L.game === 'uno') {
@@ -243,13 +257,26 @@ const App = {
       const pls = L.players.filter(p => p.role === 'player').length;
       $('lobbyDeckInfo').textContent = `🃏 كل لاعب يبدأ بـ${o.startCards || 5} كروت — صاحب الدور يقول «نزّل كارت لو انت…» واللي عليه ينزّل كارت ويحكي قصته، والتصويت يقرر الكارت يرجع ولا يفضل مرمي · لاعبين: ${pls} (محتاج 3 على الأقل) · اختار دورك من الأزرار جنب اسمك`;
     }
+    if (L.game === 'hidden') {
+      const o = L.options;
+      if (document.activeElement !== $('hiddenRoundsInput')) $('hiddenRoundsInput').value = o.totalRounds || 5;
+      if (document.activeElement !== $('hiddenDiscussSecondsInput')) $('hiddenDiscussSecondsInput').value = o.discussSeconds ?? 60;
+      if (document.activeElement !== $('hiddenVoteSecondsInput')) $('hiddenVoteSecondsInput').value = o.voteSeconds || 0;
+      const sel = $('hiddenCategorySelect');
+      const cats = L.hiddenCategories || [];
+      if (sel.options.length !== cats.length)
+        sel.innerHTML = cats.map(c => `<option value="${c.id}">${escapeHtml(c.label)} (${c.count})</option>`).join('');
+      sel.value = o.category || 'random';
+      const pls = L.players.filter(p => p.role === 'player').length;
+      $('lobbyDeckInfo').textContent = `🕵️ الكل يجيه نفس السؤال ما عدا واحد يجيه سؤال مختلف قريب منه — جاوبوا، ناقشوا، وصوتوا على المكشوف · ${o.totalRounds || 5} جولات · لاعبين: ${pls} (محتاج 3-10) · اختار دورك من الأزرار جنب اسمك`;
+    }
     if (L.game === 'mafia') $('discussSelect').value = String(L.options.discussionSeconds || 60);
     // Seat order = play order. Host can reorder (▲▼), rename bots (✏️),
     // and kick anyone (✕) — bots and humans alike.
     $('playerList').innerHTML = L.players.map((p, i) => `
       <li><span class="dot ${p.connected || p.isBot ? '' : 'off'}"></span>
       <span class="seat-num">${i + 1}</span>
-      <span class="p-name">${escapeHtml(p.name)}${p.id === L.hostId ? ' 👑' : ''}${p.id === this.playerId ? ' (you)' : ''}${!p.isBot && !p.connected ? ' 📴' : ''}${L.game === 'guess' ? ' ' + (p.role === 'referee' ? '⚖️ حكم' : p.role === 'spectator' ? '👀 مشاهد' : (p.team === 'B' ? '🅱️' : '🅰️') + ' لاعب') : L.game === 'hotseat' ? ' ' + (p.role === 'referee' ? '⚖️ حكم' : p.role === 'spectator' ? '👀 مشاهد' : '🎤 لاعب') : L.game === 'dropcard' ? ' ' + (p.role === 'spectator' ? '👀 مشاهد' : '🎤 لاعب') : ''}</span>
+      <span class="p-name">${escapeHtml(p.name)}${p.id === L.hostId ? ' 👑' : ''}${p.id === this.playerId ? ' (you)' : ''}${!p.isBot && !p.connected ? ' 📴' : ''}${L.game === 'guess' ? ' ' + (p.role === 'referee' ? '⚖️ حكم' : p.role === 'spectator' ? '👀 مشاهد' : (p.team === 'B' ? '🅱️' : '🅰️') + ' لاعب') : L.game === 'hotseat' ? ' ' + (p.role === 'referee' ? '⚖️ حكم' : p.role === 'spectator' ? '👀 مشاهد' : '🎤 لاعب') : L.game === 'dropcard' || L.game === 'hidden' ? ' ' + (p.role === 'spectator' ? '👀 مشاهد' : '🎤 لاعب') : ''}</span>
       ${L.game === 'guess' && p.id === this.playerId ? `<span class="lobby-tools">
         <button class="btn small" onclick="App.setRole('player','A')">🅰️ لاعب</button>
         <button class="btn small" onclick="App.setRole('player','B')">🅱️ لاعب</button>
@@ -265,6 +292,10 @@ const App = {
         <button class="btn small" onclick="App.setRole('player')">🎤 لاعب</button>
         <button class="btn small" onclick="App.setRole('spectator')">👀 مشاهد</button>
       </span>` : ''}
+      ${L.game === 'hidden' && p.id === this.playerId ? `<span class="lobby-tools">
+        <button class="btn small" onclick="App.setRole('player')">🎤 لاعب</button>
+        <button class="btn small" onclick="App.setRole('spectator')">👀 مشاهد</button>
+      </span>` : ''}
       ${this.isHost ? `<span class="lobby-tools">
         <button class="btn small" title="قدّم" ${i === 0 ? 'disabled' : ''} onclick="App.moveSeat(${i},-1)">▲</button>
         <button class="btn small" title="أخّر" ${i === L.players.length - 1 ? 'disabled' : ''} onclick="App.moveSeat(${i},1)">▼</button>
@@ -273,7 +304,7 @@ const App = {
       </span>` : ''}
       </li>`).join('');
     const n = L.players.length;
-    const need = (L.game === 'guess' || L.game === 'hotseat' || L.game === 'dropcard') ? ''
+    const need = (L.game === 'guess' || L.game === 'hotseat' || L.game === 'dropcard' || L.game === 'hidden') ? ''
       : L.game === 'uno' ? (n < 2 ? ` — need ${2 - n} more` : '')
       : L.game === 'domino' ? (n < 2 ? ' — محتاج لاعب كمان (2-4)' : n > 4 ? ' — أقصى عدد 4' : '')
       : (n < 5 ? ` — need ${5 - n} more (٥-١٥ لاعباً)` : '');

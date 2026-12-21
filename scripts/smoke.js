@@ -672,6 +672,72 @@ class Client {
   check(dcDisp.lastLobby && dcDisp.lastLobby.inGame === false, 'display returned dropcard room to lobby');
 
 
+  // ---------- «لا تنكشف» flow ----------
+  console.log('Hidden (لا تنكشف) flow:');
+  check(indexHtml.includes('createHiddenBtn') && indexHtml.includes('screen-hidden'),
+    'home has لا تنكشف create button + screen');
+  check(hostHtml.includes('data-create-game="hidden"') && hostHtml.includes('hostHidden'),
+    'host display can create a لا تنكشف room + has its report view');
+  const hdDisp = new Client('HDDisplay'); await hdDisp.connect();
+  hdDisp.send({ type: 'displayCreate', game: 'hidden' });
+  await hdDisp.waitFor(m => m.type === 'displayCreated', 3000, 'hidden displayCreated');
+  const hdPlayers = [];
+  for (const nm of ['مارو', 'يوسف', 'عمر', 'كريم']) {
+    const c = new Client(nm); await c.connect();
+    c.send({ type: 'join', code: hdDisp.code, name: nm, role: 'player' });
+    await c.waitFor(m => m.type === 'joined', 3000, 'hidden join ' + nm);
+    hdPlayers.push(c);
+  }
+  const hdSpec = new Client('HDSpec'); await hdSpec.connect();
+  hdSpec.send({ type: 'join', code: hdDisp.code, name: 'مشاهد', role: 'spectator' });
+  await hdSpec.waitFor(m => m.type === 'joined', 3000, 'hidden spectator joined');
+  check((hdDisp.lastLobby.hiddenCategories || []).length === 11, 'lobby offers random + 10 question categories');
+  hdDisp.send({ type: 'displaySetOptions', options: { totalRounds: 1, category: 'food', discussSeconds: 0, voteSeconds: 0 } });
+  await sleep(250);
+  check(hdDisp.lastLobby.options.category === 'food' && hdDisp.lastLobby.options.totalRounds === 1,
+    'display set hidden options (food, 1 round)');
+  hdDisp.send({ type: 'displayStart' });
+  await hdPlayers[0].waitFor(m => m.type === 'state' && m.state.game === 'hidden', 3000, 'hidden state');
+  await sleep(300);
+  const hdQuestions = hdPlayers.map(c => c.lastState.yourQuestion);
+  check(hdQuestions.every(q => !!q), 'every player got a question on their phone');
+  const hdCounts = {};
+  for (const q of hdQuestions) hdCounts[q] = (hdCounts[q] || 0) + 1;
+  const hdSorted = Object.values(hdCounts).sort((x, y) => y - x);
+  check(hdSorted[0] === 3 && hdSorted[1] === 1, 'exactly one player got a different question (3 vs 1)');
+  const hdOddQ = Object.keys(hdCounts).find(q => hdCounts[q] === 1);
+  const hdOdd = hdPlayers[hdQuestions.indexOf(hdOddQ)];
+  check(!JSON.stringify(hdDisp.lastState).includes(hdOddQ), 'odd question never reaches the host screen');
+  check(hdDisp.lastState.oddId === null && hdSpec.lastState.yourQuestion === null,
+    'odd owner secret; spectator sees no question');
+  hdPlayers[0].action('answer', { text: 'إجابة أولى' });
+  await sleep(250);
+  check(Object.keys(hdDisp.lastState.answers).length === 0, 'answers hidden until everyone answered');
+  for (const c of hdPlayers.slice(1)) c.action('answer', { text: 'إجابة ' + c.name });
+  await sleep(350);
+  check(hdPlayers[0].lastState.phase === 'discuss' && Object.keys(hdDisp.lastState.answers).length === 4,
+    'answers revealed together on phones + host screen');
+  hdDisp.send({ type: 'displayNextRound' }); // discuss -> vote
+  await sleep(300);
+  check(hdPlayers[0].lastState.phase === 'vote', 'display advanced discussion to vote');
+  for (const c of hdPlayers) {
+    const target = c === hdOdd ? hdPlayers.find(x => x !== hdOdd) : hdOdd;
+    c.action('vote', { targetId: target.playerId });
+  }
+  await sleep(400);
+  check(hdPlayers[0].lastState.phase === 'reveal' && hdPlayers[0].lastState.lastResult.caught === true,
+    'odd one caught by the vote');
+  check(hdDisp.lastState.oddId === hdOdd.playerId && hdDisp.lastState.oddQuestion === hdOddQ,
+    'odd question + owner revealed on host screen after the vote');
+  check(hdPlayers.filter(c => c !== hdOdd).every(c => c.lastState.players.find(p => p.id === c.playerId).score === 50),
+    'correct voters scored +50');
+  hdDisp.send({ type: 'displayNextRound' }); // reveal -> match over (1 round)
+  await sleep(350);
+  check(hdPlayers[0].lastState.phase === 'matchOver', 'match over after the only round');
+  hdDisp.send({ type: 'displayBackToLobby' });
+  await sleep(350);
+  check(hdDisp.lastLobby && hdDisp.lastLobby.inGame === false, 'display returned hidden room to lobby');
+
   server.kill();
   console.log(failures === 0 ? '\nSMOKE TEST PASSED' : `\nSMOKE TEST FAILED (${failures})`);
   process.exit(failures ? 1 : 0);

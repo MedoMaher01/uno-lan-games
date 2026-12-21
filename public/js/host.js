@@ -162,7 +162,7 @@ const Host = {
       $('displayRoomCode').textContent = '· غرفة ' + msg.code;
     } else if (msg.type === 'watching') {
       this.game = msg.game;
-      $('connStatus').textContent = `👀 بتعرض غرفة ${msg.code} — ${msg.game === 'uno' ? 'UNO' : msg.game === 'domino' ? 'الدومينو' : msg.game === 'guess' ? 'التخمين' : msg.game === 'hotseat' ? 'الكرسي السخن' : msg.game === 'dropcard' ? 'نزّل كارت لو عليك' : 'المافيا'}`;
+      $('connStatus').textContent = `👀 بتعرض غرفة ${msg.code} — ${msg.game === 'uno' ? 'UNO' : msg.game === 'domino' ? 'الدومينو' : msg.game === 'guess' ? 'التخمين' : msg.game === 'hotseat' ? 'الكرسي السخن' : msg.game === 'dropcard' ? 'نزّل كارت لو عليك' : msg.game === 'hidden' ? 'لا تنكشف' : 'المافيا'}`;
     } else if (msg.type === 'lobby') {
       this.lobby = msg;
       for (const p of msg.players) this.names[p.id] = p.name;
@@ -176,8 +176,8 @@ const Host = {
       if (this.displayOwner) {
         $('displayStartBtn').classList.toggle('hidden', !(msg.state.game === 'mafia' && msg.state.phase === 'roleReveal'));
         $('displayStartBtn').textContent = '▶️ ابدأ الليل';
-        $('displayNextBtn').classList.toggle('hidden', !(msg.state.phase === 'roundOver' || (msg.state.game === 'dropcard' && msg.state.phase !== 'matchOver' && msg.state.phase !== 'prompt')));
-        $('displayNextBtn').textContent = msg.state.game === 'dropcard' ? '⏭️ كمّل المرحلة' : '⏭️ الراوند اللي بعده';
+        $('displayNextBtn').classList.toggle('hidden', !(msg.state.phase === 'roundOver' || ((msg.state.game === 'dropcard' || msg.state.game === 'hidden') && msg.state.phase !== 'matchOver' && msg.state.phase !== 'prompt')));
+        $('displayNextBtn').textContent = msg.state.game === 'hidden' && msg.state.phase === 'reveal' ? '⏭️ الجولة اللي بعدها' : (msg.state.game === 'dropcard' || msg.state.game === 'hidden') ? '⏭️ كمّل المرحلة' : '⏭️ الراوند اللي بعده';
         $('displayLobbyBtn').classList.remove('hidden');
       }
       for (const p of msg.state.players || []) this.names[p.id] = p.name;
@@ -186,6 +186,7 @@ const Host = {
       else if (msg.state.game === 'guess') this.renderGuess(msg.state);
       else if (msg.state.game === 'hotseat') this.renderHotseat(msg.state);
       else if (msg.state.game === 'dropcard') this.renderDropcard(msg.state);
+      else if (msg.state.game === 'hidden') this.renderHidden(msg.state);
       else this.renderMafia(msg.state);
     } else if (msg.type === 'error') {
       $('connStatus').textContent = '⚠️ ' + msg.message;
@@ -194,11 +195,11 @@ const Host = {
   nameOf(id) { return this.names[id] || 'لاعب'; },
 
   show(view) {
-    for (const v of ['waitingView', 'hostLobby', 'hostUno', 'hostMafia', 'hostDomino', 'hostGuess', 'hostHotseat', 'hostDropcard'])
+    for (const v of ['waitingView', 'hostLobby', 'hostUno', 'hostMafia', 'hostDomino', 'hostGuess', 'hostHotseat', 'hostDropcard', 'hostHidden'])
       $(v).classList.toggle('hidden', v !== view);
     // QR corner badge: visible while a game is on the shared screen
     // (the lobby already shows the big QR in the middle).
-    $('qrCorner').classList.toggle('hidden', !(this.joinUrl && (view === 'hostUno' || view === 'hostMafia' || view === 'hostDomino' || view === 'hostGuess' || view === 'hostHotseat' || view === 'hostDropcard')));
+    $('qrCorner').classList.toggle('hidden', !(this.joinUrl && (view === 'hostUno' || view === 'hostMafia' || view === 'hostDomino' || view === 'hostGuess' || view === 'hostHotseat' || view === 'hostDropcard' || view === 'hostHidden')));
   },
 
   /** Join QR on the shared screen — generated locally (vendored lib),
@@ -253,6 +254,16 @@ const Host = {
       const sendOpts = () => this.send({ type: 'displaySetOptions', options: {
         startCards: +$('dDropCards').value || 5, storySeconds: +$('dDropStory').value || 0, voteSeconds: +$('dDropVote').value || 0 } });
       ['dDropCards', 'dDropStory', 'dDropVote'].forEach(id => $(id).onchange = sendOpts);
+    } else if (L.game === 'hidden') {
+      const cats = (L.hiddenCategories || []).map(c => [c.id, `${c.label} (${c.count})`]);
+      box.innerHTML = `<label>جولات ${num('dHiddenRounds', o.totalRounds || 5, 1, 100)}</label>`
+        + sel('dHiddenCat', cats, o.category || 'random')
+        + `<label>💬 مناقشة (ث، 0=من غير) ${num('dHiddenDiscuss', o.discussSeconds ?? 60, 0, 1800)}</label>`
+        + `<label>🗳️ تصويت (ث، 0=من غير) ${num('dHiddenVote', o.voteSeconds || 0, 0, 1800)}</label>`;
+      const sendOpts = () => this.send({ type: 'displaySetOptions', options: {
+        totalRounds: +$('dHiddenRounds').value || 5, category: $('dHiddenCat').value,
+        discussSeconds: +$('dHiddenDiscuss').value || 0, voteSeconds: +$('dHiddenVote').value || 0 } });
+      ['dHiddenRounds', 'dHiddenCat', 'dHiddenDiscuss', 'dHiddenVote'].forEach(id => $(id).onchange = sendOpts);
     } else if (L.game === 'uno') {
       box.innerHTML = sel('dUnoMode', [['single', 'راوند واحد'], ['rounds', '🔁 راوندات'], ['match', '🏆 ماتش 1000']], o.mode)
         + `<label>راوندات ${num('dUnoRounds', o.totalRounds || 3, 1, 100)}</label>`
@@ -277,13 +288,13 @@ const Host = {
   renderLobby(L) {
     this.show('hostLobby');
     $('lobbyCode').textContent = L.code;
-    $('lobbyGameName').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : L.game === 'domino' ? '🁢 الدومينو المصري (2-4 لاعبين)' : L.game === 'guess' ? '🖼️ لعبة التخمين' : L.game === 'hotseat' ? '🔥 الكرسي السخن — Who Said It' : L.game === 'dropcard' ? '🃏 نزّل كارت لو عليك — دسوت جانج' : '🌙 لعبة المافيا';
+    $('lobbyGameName').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : L.game === 'domino' ? '🁢 الدومينو المصري (2-4 لاعبين)' : L.game === 'guess' ? '🖼️ لعبة التخمين' : L.game === 'hotseat' ? '🔥 الكرسي السخن — Who Said It' : L.game === 'dropcard' ? '🃏 نزّل كارت لو عليك — دسوت جانج' : L.game === 'hidden' ? '🕵️ لا تنكشف (3-10 لاعبين)' : '🌙 لعبة المافيا';
     $('lobbyPlayers').innerHTML = L.players.map(p => {
       const tag = L.game === 'guess'
         ? (p.role === 'referee' ? ' ⚖️ حكم' : p.role === 'spectator' ? ' 👀 مشاهد' : ` 🎤 فريق ${p.team === 'B' ? '🅱️' : '🅰️'}`)
         : L.game === 'hotseat'
         ? (p.role === 'referee' ? ' ⚖️ حكم' : p.role === 'spectator' ? ' 👀 مشاهد' : ' 🎤 لاعب')
-        : L.game === 'dropcard'
+        : L.game === 'dropcard' || L.game === 'hidden'
         ? (p.role === 'spectator' ? ' 👀 مشاهد' : ' 🎤 لاعب')
         : '';
       const kick = this.displayOwner
@@ -638,6 +649,52 @@ const Host = {
         : '<br>😅 محدش قال أنا') + '</li>');
     $('dropReportHost').innerHTML = [...decl, ...hist].join('');
     $('dropLogHost').innerHTML = (st.log || []).slice().reverse().map(l => `<li>${esc(l)}</li>`).join('');
+  },
+  // ---------- «لا تنكشف»: report only — odd question/owner secret until reveal ----------
+  hiddenTimerInt: null,
+  renderHidden(st) {
+    this.show('hostHidden');
+    const nameOf = id => (st.players.find(p => p.id === id) || {}).name || '';
+    const revealed = st.phase === 'reveal' || st.phase === 'matchOver';
+    $('hiddenBanner').textContent = st.phase === 'matchOver'
+      ? (st.matchWinnerId ? `👑 ${nameOf(st.matchWinnerId)} كسب لا تنكشف!` : '🤝 تعادل على القمة')
+      : `🕵️ لا تنكشف — جولة ${st.round} من ${st.totalRounds}`;
+    $('hiddenBanner').className = 'big-banner' + (st.phase === 'matchOver' ? ' win-town' : ' day');
+    clearInterval(this.hiddenTimerInt);
+    const tEl = $('hiddenTimerHost');
+    if (st.timerEndsAt && (st.phase === 'discuss' || st.phase === 'vote')) {
+      const offset = (st.serverNow || Date.now()) - Date.now();
+      const tick = () => {
+        const left = Math.max(0, st.timerEndsAt - (Date.now() + offset));
+        const sec = Math.ceil(left / 1000);
+        tEl.textContent = `⏰ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+        if (left <= 0) clearInterval(this.hiddenTimerInt);
+      };
+      tick(); this.hiddenTimerInt = setInterval(tick, 200);
+    } else if (st.timerPausedMs != null) {
+      const sec = Math.ceil(st.timerPausedMs / 1000);
+      tEl.textContent = `⏸️ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    } else tEl.textContent = '';
+    $('hiddenBoardHost').innerHTML = '<div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">' +
+      st.players.map(p => `<div style="flex:1 1 22%;text-align:center;background:rgba(255,255,255,.06);border:3px solid ${revealed && p.id === st.oddId ? '#ff5252' : 'rgba(255,255,255,.14)'};border-radius:18px;padding:14px">
+        <div style="font-size:26px;font-weight:900">${revealed && p.id === st.oddId ? '🕵️' : '🧍'} ${esc(p.name)}${st.phase === 'answer' && st.answeredIds.includes(p.id) ? ' ✅' : ''}${st.phase === 'vote' && st.votedIds.includes(p.id) ? ' 🗳️' : ''}</div>
+        <div style="font-size:56px;font-weight:900;line-height:1.1">${p.score}</div>
+        <div style="font-size:16px;opacity:.85">انكشف ×${p.caught} · نجا ×${p.survived} · صوّت صح ×${p.correctVotes}</div></div>`).join('') + '</div>';
+    let status = '';
+    if (st.phase === 'answer') status = `✍️ كل واحد يجاوب على سؤاله (${st.answeredIds.length}/${st.players.length}) — واحد بس جاه سؤال مختلف!`;
+    else if (st.phase === 'discuss') status = '💬 الإجابات ظهرت — ناقشوا: مين المكشوف؟';
+    else if (st.phase === 'vote') status = `🗳️ صوّتوا على المكشوف (${st.votedIds.length}/${st.players.length})`;
+    else if (st.phase === 'reveal' && st.lastResult) status = st.lastResult.caught
+      ? `🚨 ${nameOf(st.oddId)} انكشف! سؤاله كان: «${st.oddQuestion}» (الأغلبية: «${st.majorityQuestion}»)`
+      : `😎 ${nameOf(st.oddId)} نجا واندمج! سؤاله كان: «${st.oddQuestion}» (الأغلبية: «${st.majorityQuestion}»)`;
+    $('hiddenStatusHost').textContent = status;
+    const ans = st.phase !== 'answer'
+      ? st.players.map(p => `<li>${revealed && p.id === st.oddId ? '🕵️' : '🧍'} <b>${esc(p.name)}</b>: «${esc(st.answers[p.id] ?? '—')}»${revealed && st.votes ? ` · صوّت على ${esc(nameOf(st.votes[p.id]) || '—')}` : ''}</li>`)
+      : st.players.map(p => `<li>${st.answeredIds.includes(p.id) ? '✅' : '⏳'} ${esc(p.name)}</li>`);
+    const hist = (st.history || []).slice().reverse().map(h =>
+      `<li>جولة ${h.round} · ${h.caught ? '🚨 انكشف' : '😎 نجا'} <b>${esc(h.oddName)}</b><br>❓ «${esc(h.majorityQuestion)}» · 🕵️ «${esc(h.oddQuestion)}»</li>`);
+    $('hiddenReportHost').innerHTML = [...ans, ...hist].join('');
+    $('hiddenLogHost').innerHTML = (st.log || []).slice().reverse().map(l => `<li>${esc(l)}</li>`).join('');
   },
 };
 
