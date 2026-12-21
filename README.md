@@ -173,7 +173,7 @@ questions. **Solo** (1 vs 1) or **team** (team vs team), with exactly one
   accumulate, highest total wins) and one of **20 categories** (football,
   games, movies, series, anime, manhwa, songs & singers, politics, history,
   tech, public figures, food, tools, cars, trends, memes, chess, flags,
-  historical figures, random) — **100+ per category, 2723 real pictures
+  historical figures, random) — **100+ per category, 2722 real pictures
   stored locally** in
   `public/guess-data/` — no internet needed at play time.
 

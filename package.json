@@ -1,7 +1,7 @@
 {
   "name": "uno-lan-games",
   "version": "1.0.0",
-  "description": "LAN multiplayer games: UNO + Mafia + Domino + Guessing game (20 categories, 2723 local pictures). 100% offline over Wi-Fi/Hotspot.",
+  "description": "LAN multiplayer games: UNO + Mafia + Domino + Guessing game (20 categories, 2722 local pictures). 100% offline over Wi-Fi/Hotspot.",
   "type": "commonjs",
   "main": "server/server.js",
   "scripts": {

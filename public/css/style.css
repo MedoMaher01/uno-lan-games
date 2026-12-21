@@ -316,7 +316,7 @@ h1 { font-size: 30px; line-height: 1.15; margin: 8px 0 18px; }
 .guess-secrets.single .guess-secret { max-width: 92%; }
 .guess-secret img { max-width: 100%; max-height: 300px; border-radius: 12px; display: block; margin: 6px auto; }
 .guess-secret-cap { font-size: 13px; font-weight: 700; opacity: .9; }
-.guess-secret-name { font-size: 20px; font-weight: 900; }
+.guess-secret-name { font-size: 27px; font-weight: 900; background: rgba(255,193,7,.22); border: 2px solid rgba(255,193,7,.65); border-radius: 12px; padding: 6px 10px; margin-top: 8px; line-height: 1.35; word-break: break-word; }
 .guess-timer { text-align: center; font-size: 54px; font-weight: 900; color: #ff5252; animation: stackpulse .5s infinite alternate; }
 .guess-input-row { display: flex; gap: 8px; margin: 8px 0; }
 .guess-input-row input { flex: 1; font-size: 17px; padding: 12px; border-radius: 12px; border: 2px solid rgba(255,255,255,.25); background: rgba(0,0,0,.35); color: inherit; }

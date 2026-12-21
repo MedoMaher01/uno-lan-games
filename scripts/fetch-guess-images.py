@@ -98,7 +98,14 @@ def anilist_cover(name, kind):
 def save_image(url, dest):
     from PIL import Image
     raw = get(url)
-    img = Image.open(io.BytesIO(raw)).convert("RGB")
+    img = Image.open(io.BytesIO(raw))
+    if img.mode in ("RGBA", "LA", "P"):  # transparent logos on WHITE, never black
+        img = img.convert("RGBA")
+        bg = Image.new("RGB", img.size, (255, 255, 255))
+        bg.paste(img, mask=img.split()[-1])
+        img = bg
+    else:
+        img = img.convert("RGB")
     img.thumbnail((400, 400))
     img.save(dest, "JPEG", quality=75)
     return os.path.getsize(dest)
