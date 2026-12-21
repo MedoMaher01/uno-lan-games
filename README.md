@@ -1,4 +1,4 @@
-# 🎮 LAN Games — UNO Show 'Em No Mercy + Mafia + Domino
+# 🎮 LAN Games — UNO Show 'Em No Mercy + Mafia + Domino + Guessing
 
 Three multiplayer party games on **one local server**, playable on Android (Chrome)
 and iPhone (Safari) with **zero internet** — everyone connects to the same
@@ -141,6 +141,37 @@ phone with the chain mirrored on the host screen. Maro's house rules:
   rounds; scores accumulate, highest total wins) or **Points** (first to
   the host-set points target, default 100). Full Arabic UI; the draw/pass
   button sits alone at the bottom center, Leave stays in the topbar.
+
+---
+
+## 🖼️ Game 4 — Guessing (لعبة التخمين)
+
+Each side holds a **secret picture** the other side must guess with yes/no
+questions. **Solo** (1 vs 1) or **team** (team vs team), with exactly one
+**referee** and any number of **spectators** — everyone picks their role
+(لاعب / حكم / مشاهد) before the game starts.
+
+- **Screens:** a player sees only the picture their opponent must guess
+  (so they can answer); referee + spectators see both pictures and the
+  full report on their phones; the **host display shows the report only —
+  never the pictures or secret names** while a round is live.
+- **Questions** are submitted in the app, **confirmed or rejected by the
+  referee**, and logged in the report. The same question can never be
+  asked twice (exact repeats are auto-rejected, paraphrases are the
+  referee's call). The other side answers أيوه/لأ.
+- **Guessing:** on your turn you may guess instead of asking. The referee
+  judges. Correct ends the round: **100 − 5 per question you asked this
+  round** (min 10). Wrong loses the turn.
+- **Special cards (once per side per whole match):** 💡 force the opponent
+  to give a written hint; 🔥 ask **3 questions in a row**.
+- **Pressure timer:** if you stall, the referee starts a **5-second
+  timer**; expiry loses your question and the turn passes.
+- **Rounds & categories:** host picks the number of rounds (scores
+  accumulate, highest total wins) and one of **20 categories** (football,
+  games, movies, series, anime, manhwa, songs, politics, history, tech,
+  public figures, food, tools, cars, trends, featured, chess, flags,
+  historical figures, random) with **real pictures stored locally** in
+  `public/guess-data/` — no internet needed at play time.
 
 ---
 

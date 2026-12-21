@@ -402,6 +402,75 @@ class Client {
   const rawPub = JSON.stringify(mpub);
   check(!rawPub.includes('"role":') && !rawPub.includes('detectiveLog') && !rawPub.includes('mafiaVotes'), 'mafia host payload contains no private fields at all');
 
+  // ---------- Guessing game flow ----------
+  console.log('Guess flow:');
+  check(indexHtml.includes('createGuessBtn') && indexHtml.includes('screen-guess')
+    && indexHtml.includes('roleSelect'), 'home has Guess create button + role picker + guess screen');
+  const gHost = new Client('GHost'); await gHost.connect();
+  gHost.send({ type: 'create', game: 'guess', name: 'مارو', role: 'player', team: 'A' });
+  await gHost.waitFor(m => m.type === 'created', 3000, 'guess created');
+  const gcode = gHost.code;
+  const gP2 = new Client('GP2'); await gP2.connect();
+  gP2.send({ type: 'join', code: gcode, name: 'يوسف', role: 'player', team: 'B' });
+  await gP2.waitFor(m => m.type === 'joined', 3000, 'guess p2 joined');
+  const gRef = new Client('GRef'); await gRef.connect();
+  gRef.send({ type: 'join', code: gcode, name: 'الحكم', role: 'referee' });
+  await gRef.waitFor(m => m.type === 'joined', 3000, 'guess referee joined');
+  const gSpec = new Client('GSpec'); await gSpec.connect();
+  gSpec.send({ type: 'join', code: gcode, name: 'مشاهد', role: 'spectator' });
+  await gSpec.waitFor(m => m.type === 'joined', 3000, 'guess spectator joined');
+  await sleep(250);
+  check(gHost.lastLobby.guessCategories && gHost.lastLobby.guessCategories.length >= 15,
+    'guess lobby lists categories with counts: ' + (gHost.lastLobby.guessCategories || []).length);
+  check(gHost.lastLobby.players.find(p => p.id === gRef.playerId).role === 'referee', 'referee role stored in lobby');
+  // host display watches from the lobby
+  const gWatch = new Client('GHostScreen'); await gWatch.connect();
+  gWatch.send({ type: 'watch', code: gcode });
+  await gWatch.waitFor(m => m.type === 'watching', 3000, 'guess watching');
+  gHost.send({ type: 'setOptions', options: { mode: 'solo', totalRounds: 1, category: 'featured' } });
+  await sleep(200);
+  gHost.send({ type: 'start' });
+  await gHost.waitFor(m => m.type === 'state' && m.state.game === 'guess', 3000, 'guess state');
+  await sleep(300);
+  check(!!gHost.lastState.mySecret && !!gHost.lastState.mySecret.img, 'player A sees the picture opponent must guess');
+  check(!gHost.lastState.secrets, 'player A does not receive both secrets');
+  check(!!gRef.lastState.secrets && !!gRef.lastState.secrets.A && !!gRef.lastState.secrets.B, 'referee sees both pictures');
+  check(!!gSpec.lastState.secrets, 'spectator sees both pictures + report');
+  const gPub = JSON.stringify(gWatch.lastState || {});
+  check(gWatch.lastState && gWatch.lastState.game === 'guess' && !gPub.includes('.jpg')
+    && !gPub.includes(gRef.lastState.secrets.A.name) && !gPub.includes(gRef.lastState.secrets.B.name),
+    'host screen report has NO pictures and NO secret names');
+  // picture file actually served over HTTP (offline LAN asset)
+  const imgRes = await fetch(`http://127.0.0.1:${PORT}` + gHost.lastState.mySecret.img);
+  check(imgRes.status === 200 && (await imgRes.arrayBuffer()).byteLength > 1500, 'secret picture served locally over HTTP');
+  // full round: ask -> referee confirm -> answer -> hint card -> guess -> judge
+  gHost.action('ask', { text: 'هل هو إنسان؟' });
+  await sleep(250);
+  check(gRef.lastState.pending && gRef.lastState.pending.status === 'awaitingReferee', 'question waits for referee');
+  gRef.action('refConfirm');
+  await sleep(250);
+  gP2.action('answer', { yes: false });
+  await sleep(250);
+  check(gHost.lastState.asking === 'B' && gHost.lastState.questionLog.length === 1, 'answer passes turn, question logged');
+  gP2.action('ask', { text: 'هل هو إنسان؟' }); // duplicate
+  const dupErr = await gP2.waitFor(m => m.type === 'error' && /اتسأل/.test(m.message), 3000, 'duplicate rejected').catch(() => null);
+  check(!!dupErr, 'duplicate question auto-rejected');
+  gRef.action('refTimer');
+  await sleep(250);
+  check(!!gHost.lastState.timerEndsAt, 'referee pressure timer running');
+  gP2.action('useCard', { card: 'hint' });
+  await sleep(250);
+  check(gHost.lastState.hintDemand === 'A', 'hint card forces opponent hint');
+  gHost.action('giveHint', { text: 'تلميح تجريبي' });
+  await sleep(250);
+  gP2.action('guess', { text: gRef.lastState.secrets.A.name });
+  await sleep(250);
+  gRef.action('refJudge', { correct: true });
+  await sleep(350);
+  check(gHost.lastState.phase === 'matchOver' && gHost.lastState.matchWinner === 'B'
+    && gHost.lastState.sides.B.score > 0, 'correct guess ends match, points scored: B=' + gHost.lastState.sides.B.score);
+
+
   server.kill();
   console.log(failures === 0 ? '\nSMOKE TEST PASSED' : `\nSMOKE TEST FAILED (${failures})`);
   process.exit(failures ? 1 : 0);

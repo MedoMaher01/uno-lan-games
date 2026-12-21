@@ -1,0 +1,122 @@
+[
+ {
+  "name": "مفك",
+  "img": "/guess-data/tools/0.jpg"
+ },
+ {
+  "name": "مثقاب",
+  "img": "/guess-data/tools/1.jpg"
+ },
+ {
+  "name": "شاكوش",
+  "img": "/guess-data/tools/2.jpg"
+ },
+ {
+  "name": "كماشة",
+  "img": "/guess-data/tools/3.jpg"
+ },
+ {
+  "name": "مفتاح ربط",
+  "img": "/guess-data/tools/4.jpg"
+ },
+ {
+  "name": "منشار",
+  "img": "/guess-data/tools/5.jpg"
+ },
+ {
+  "name": "شريط قياس",
+  "img": "/guess-data/tools/6.jpg"
+ },
+ {
+  "name": "ميزان مية",
+  "img": "/guess-data/tools/7.jpg"
+ },
+ {
+  "name": "مقص",
+  "img": "/guess-data/tools/8.jpg"
+ },
+ {
+  "name": "سكين",
+  "img": "/guess-data/tools/9.jpg"
+ },
+ {
+  "name": "غسالة",
+  "img": "/guess-data/tools/10.jpg"
+ },
+ {
+  "name": "ثلاجة",
+  "img": "/guess-data/tools/11.jpg"
+ },
+ {
+  "name": "ميكروويف",
+  "img": "/guess-data/tools/12.jpg"
+ },
+ {
+  "name": "فرن",
+  "img": "/guess-data/tools/13.jpg"
+ },
+ {
+  "name": "خلاط",
+  "img": "/guess-data/tools/14.jpg"
+ },
+ {
+  "name": "مكنسة كهربائية",
+  "img": "/guess-data/tools/15.jpg"
+ },
+ {
+  "name": "مكواة",
+  "img": "/guess-data/tools/16.jpg"
+ },
+ {
+  "name": "مكيف هواء",
+  "img": "/guess-data/tools/17.jpg"
+ },
+ {
+  "name": "مروحة",
+  "img": "/guess-data/tools/18.jpg"
+ },
+ {
+  "name": "سخان مياه",
+  "img": "/guess-data/tools/19.jpg"
+ },
+ {
+  "name": "تلفزيون",
+  "img": "/guess-data/tools/20.jpg"
+ },
+ {
+  "name": "لابتوب",
+  "img": "/guess-data/tools/21.jpg"
+ },
+ {
+  "name": "موبايل",
+  "img": "/guess-data/tools/22.jpg"
+ },
+ {
+  "name": "سماعات",
+  "img": "/guess-data/tools/23.jpg"
+ },
+ {
+  "name": "كاميرا",
+  "img": "/guess-data/tools/24.jpg"
+ },
+ {
+  "name": "طابعة",
+  "img": "/guess-data/tools/25.jpg"
+ },
+ {
+  "name": "مسدس شمع",
+  "img": "/guess-data/tools/26.jpg"
+ },
+ {
+  "name": "كاوية لحام",
+  "img": "/guess-data/tools/27.jpg"
+ },
+ {
+  "name": "شريط لاصق",
+  "img": "/guess-data/tools/28.jpg"
+ },
+ {
+  "name": "كشاف",
+  "img": "/guess-data/tools/29.jpg"
+ }
+]

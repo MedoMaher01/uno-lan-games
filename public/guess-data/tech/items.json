@@ -1,0 +1,122 @@
+[
+ {
+  "name": "آيفون",
+  "img": "/guess-data/tech/0.jpg"
+ },
+ {
+  "name": "أندرويد",
+  "img": "/guess-data/tech/1.jpg"
+ },
+ {
+  "name": "ويندوز",
+  "img": "/guess-data/tech/2.jpg"
+ },
+ {
+  "name": "ماك أو إس",
+  "img": "/guess-data/tech/3.jpg"
+ },
+ {
+  "name": "لينكس",
+  "img": "/guess-data/tech/4.jpg"
+ },
+ {
+  "name": "بلايستيشن 5",
+  "img": "/guess-data/tech/5.jpg"
+ },
+ {
+  "name": "نينتندو سويتش",
+  "img": "/guess-data/tech/6.jpg"
+ },
+ {
+  "name": "تشات جي بي تي",
+  "img": "/guess-data/tech/7.jpg"
+ },
+ {
+  "name": "جوجل",
+  "img": "/guess-data/tech/8.jpg"
+ },
+ {
+  "name": "يوتيوب",
+  "img": "/guess-data/tech/9.jpg"
+ },
+ {
+  "name": "فيسبوك",
+  "img": "/guess-data/tech/10.jpg"
+ },
+ {
+  "name": "إنستغرام",
+  "img": "/guess-data/tech/11.jpg"
+ },
+ {
+  "name": "تيك توك",
+  "img": "/guess-data/tech/12.jpg"
+ },
+ {
+  "name": "واتساب",
+  "img": "/guess-data/tech/13.jpg"
+ },
+ {
+  "name": "تيليجرام",
+  "img": "/guess-data/tech/14.jpg"
+ },
+ {
+  "name": "تويتر",
+  "img": "/guess-data/tech/15.jpg"
+ },
+ {
+  "name": "ويكيبيديا",
+  "img": "/guess-data/tech/16.jpg"
+ },
+ {
+  "name": "آبل",
+  "img": "/guess-data/tech/17.jpg"
+ },
+ {
+  "name": "مايكروسوفت",
+  "img": "/guess-data/tech/18.jpg"
+ },
+ {
+  "name": "سامسونغ",
+  "img": "/guess-data/tech/19.jpg"
+ },
+ {
+  "name": "تسلا",
+  "img": "/guess-data/tech/20.jpg"
+ },
+ {
+  "name": "سبيس إكس",
+  "img": "/guess-data/tech/21.jpg"
+ },
+ {
+  "name": "إنفيديا",
+  "img": "/guess-data/tech/22.jpg"
+ },
+ {
+  "name": "إنتل",
+  "img": "/guess-data/tech/23.jpg"
+ },
+ {
+  "name": "ستيف جوبز",
+  "img": "/guess-data/tech/24.jpg"
+ },
+ {
+  "name": "بيل غيتس",
+  "img": "/guess-data/tech/25.jpg"
+ },
+ {
+  "name": "إيلون ماسك",
+  "img": "/guess-data/tech/26.jpg"
+ },
+ {
+  "name": "مارك زوكربيرغ",
+  "img": "/guess-data/tech/27.jpg"
+ },
+ {
+  "name": "جيف بيزوس",
+  "img": "/guess-data/tech/28.jpg"
+ },
+ {
+  "name": "سام ألتمان",
+  "img": "/guess-data/tech/29.jpg"
+ }
+]
