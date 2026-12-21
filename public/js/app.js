@@ -17,6 +17,7 @@ const App = {
     $('createMafiaBtn').onclick = () => this.create('mafia');
     $('createDominoBtn').onclick = () => this.create('domino');
     $('createGuessBtn').onclick = () => this.create('guess');
+    $('createHotseatBtn').onclick = () => this.create('hotseat');
     $('joinBtn').onclick = () => this.join();
     $('startBtn').onclick = () => this.send({ type: 'start' });
     $('addBotBtn').onclick = () => this.send({ type: 'addBot' });
@@ -58,6 +59,14 @@ const App = {
     $('guessRoundsInput').onchange = sendGuess;
     $('guessCategorySelect').onchange = sendGuess;
     $('guessMaxGuessesInput').onchange = sendGuess;
+    const sendHot = () => this.send({ type: 'setOptions', options: {
+      totalRounds: +$('hotRoundsInput').value || 2,
+      seatSeconds: +$('hotSecondsInput').value || 90,
+      category: $('hotCategorySelect').value,
+    } });
+    $('hotRoundsInput').onchange = sendHot;
+    $('hotSecondsInput').onchange = sendHot;
+    $('hotCategorySelect').onchange = sendHot;
     $('dominoModeSelect').onchange = sendDomino;
     $('dominoRoundsInput').onchange = sendDomino;
     $('dominoPointsInput').onchange = sendDomino;
@@ -119,11 +128,13 @@ const App = {
       if (msg.state.game === 'uno') { this.showScreen('uno'); UnoUI.onState(msg.state); }
       else if (msg.state.game === 'domino') { this.showScreen('domino'); DominoUI.onState(msg.state); }
       else if (msg.state.game === 'guess') { this.showScreen('guess'); GuessUI.onState(msg.state); }
+      else if (msg.state.game === 'hotseat') { this.showScreen('hotseat'); HotSeatUI.onState(msg.state); }
       else { this.showScreen('mafia'); MafiaUI.onState(msg.state); }
     } else if (msg.type === 'events') {
       if (this.game === 'uno') UnoUI.onEvents(msg.events);
       else if (this.game === 'domino') DominoUI.onEvents(msg.events);
       else if (this.game === 'guess') GuessUI.onEvents(msg.events);
+      else if (this.game === 'hotseat') HotSeatUI.onEvents(msg.events);
       else MafiaUI.onEvents(msg.events);
     } else if (msg.type === 'error') {
       this.toast(msg.message);
@@ -131,7 +142,7 @@ const App = {
   },
 
   showScreen(name) {
-    for (const s of ['home', 'lobby', 'uno', 'mafia', 'domino', 'guess']) $('screen-' + s).classList.toggle('hidden', s !== name);
+    for (const s of ['home', 'lobby', 'uno', 'mafia', 'domino', 'guess', 'hotseat']) $('screen-' + s).classList.toggle('hidden', s !== name);
     $('roomBadge').classList.toggle('hidden', !this.code || name === 'home');
     $('topbarLeaveBtn').classList.toggle('hidden', !this.code || name === 'home');
     if (this.code) $('roomCodeBadge').textContent = this.code;
@@ -139,7 +150,7 @@ const App = {
 
   renderLobby() {
     const L = this.lobby;
-    $('lobbyTitle').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : L.game === 'domino' ? '🁢 الدومينو المصري' : L.game === 'guess' ? '🖼️ لعبة التخمين' : '🌙 لعبة المافيا';
+    $('lobbyTitle').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : L.game === 'domino' ? '🁢 الدومينو المصري' : L.game === 'guess' ? '🖼️ لعبة التخمين' : L.game === 'hotseat' ? '🔥 الكرسي السخن — Who Said It' : '🌙 لعبة المافيا';
     $('joinUrl').textContent = L.joinUrl;
     // QR is generated locally in the browser (vendored qrcode-generator,
     // MIT, by Kazuhiko Arase) — no server endpoint, works fully offline.
@@ -154,6 +165,7 @@ const App = {
     $('mafiaOptions').classList.toggle('hidden', L.game !== 'mafia');
     $('dominoOptions').classList.toggle('hidden', L.game !== 'domino');
     $('guessOptions').classList.toggle('hidden', L.game !== 'guess');
+    $('hotseatOptions').classList.toggle('hidden', L.game !== 'hotseat');
     $('hostControls').classList.toggle('hidden', !this.isHost);
     $('waitHost').classList.toggle('hidden', this.isHost);
     if (L.game === 'uno') {
@@ -199,16 +211,33 @@ const App = {
       const pls = L.players.filter(p => p.role === 'player');
       $('lobbyDeckInfo').textContent = `🖼️ ${o.mode === 'team' ? 'تيم ضد تيم' : 'فردي 2 ضد بعض'} · ${o.totalRounds || 3} راوندات · 🎯 ${o.maxGuesses || 3} تخمينات لكل طرف · الحكم: ${refs === 1 ? '✅' : '⚠️ لازم حكم واحد'} · لاعبين: 🅰️${pls.filter(p => p.team === 'A').length} 🅱️${pls.filter(p => p.team === 'B').length} · مشاهدين: ${L.players.filter(p => p.role === 'spectator').length} — اختار دورك من الأزرار جنب اسمك`;
     }
+    if (L.game === 'hotseat') {
+      const o = L.options;
+      if (document.activeElement !== $('hotRoundsInput')) $('hotRoundsInput').value = o.totalRounds || 2;
+      if (document.activeElement !== $('hotSecondsInput')) $('hotSecondsInput').value = o.seatSeconds || 90;
+      const sel = $('hotCategorySelect');
+      const cats = L.guessCategories || [];
+      if (sel.options.length !== cats.length)
+        sel.innerHTML = cats.map(c => `<option value="${c.id}">${escapeHtml(c.label)} (${c.count})</option>`).join('');
+      sel.value = o.category;
+      const pls = L.players.filter(p => p.role === 'player').length;
+      $('lobbyDeckInfo').textContent = `🔥 كل لاعب يقعد في الكرسي بكلمة سرية والباقيين يستجوبوه أيوه/لأ — الكذب ممنوع والمراوغة مسموحة · ${o.totalRounds || 2} راوندات · ⏰ ${o.seatSeconds || 90} ثانية للكرسي · لاعبين: ${pls} (محتاج 3 على الأقل) · حكم اختياري · اختار دورك من الأزرار جنب اسمك`;
+    }
     if (L.game === 'mafia') $('discussSelect').value = String(L.options.discussionSeconds || 60);
     // Seat order = play order. Host can reorder (▲▼), rename bots (✏️),
     // and kick anyone (✕) — bots and humans alike.
     $('playerList').innerHTML = L.players.map((p, i) => `
       <li><span class="dot ${p.connected || p.isBot ? '' : 'off'}"></span>
       <span class="seat-num">${i + 1}</span>
-      <span class="p-name">${escapeHtml(p.name)}${p.id === L.hostId ? ' 👑' : ''}${p.id === this.playerId ? ' (you)' : ''}${!p.isBot && !p.connected ? ' 📴' : ''}${L.game === 'guess' ? ' ' + (p.role === 'referee' ? '⚖️ حكم' : p.role === 'spectator' ? '👀 مشاهد' : (p.team === 'B' ? '🅱️' : '🅰️') + ' لاعب') : ''}</span>
+      <span class="p-name">${escapeHtml(p.name)}${p.id === L.hostId ? ' 👑' : ''}${p.id === this.playerId ? ' (you)' : ''}${!p.isBot && !p.connected ? ' 📴' : ''}${L.game === 'guess' ? ' ' + (p.role === 'referee' ? '⚖️ حكم' : p.role === 'spectator' ? '👀 مشاهد' : (p.team === 'B' ? '🅱️' : '🅰️') + ' لاعب') : L.game === 'hotseat' ? ' ' + (p.role === 'referee' ? '⚖️ حكم' : p.role === 'spectator' ? '👀 مشاهد' : '🎤 لاعب') : ''}</span>
       ${L.game === 'guess' && p.id === this.playerId ? `<span class="lobby-tools">
         <button class="btn small" onclick="App.setRole('player','A')">🅰️ لاعب</button>
         <button class="btn small" onclick="App.setRole('player','B')">🅱️ لاعب</button>
+        <button class="btn small" onclick="App.setRole('referee')">⚖️ حكم</button>
+        <button class="btn small" onclick="App.setRole('spectator')">👀 مشاهد</button>
+      </span>` : ''}
+      ${L.game === 'hotseat' && p.id === this.playerId ? `<span class="lobby-tools">
+        <button class="btn small" onclick="App.setRole('player')">🎤 لاعب</button>
         <button class="btn small" onclick="App.setRole('referee')">⚖️ حكم</button>
         <button class="btn small" onclick="App.setRole('spectator')">👀 مشاهد</button>
       </span>` : ''}
@@ -220,7 +249,7 @@ const App = {
       </span>` : ''}
       </li>`).join('');
     const n = L.players.length;
-    const need = L.game === 'guess' ? ''
+    const need = (L.game === 'guess' || L.game === 'hotseat') ? ''
       : L.game === 'uno' ? (n < 2 ? ` — need ${2 - n} more` : '')
       : L.game === 'domino' ? (n < 2 ? ' — محتاج لاعب كمان (2-4)' : n > 4 ? ' — أقصى عدد 4' : '')
       : (n < 5 ? ` — need ${5 - n} more (٥-١٥ لاعباً)` : '');

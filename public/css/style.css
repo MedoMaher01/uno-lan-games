@@ -325,3 +325,8 @@ h1 { font-size: 30px; line-height: 1.15; margin: 8px 0 18px; }
 .guess-answer-row { display: flex; gap: 10px; margin: 10px 0; }
 .big-answer { flex: 1; font-size: 22px; padding: 16px; }
 #guessActions .btn { margin: 4px 2px; }
+
+.hotseat-btn { background: linear-gradient(135deg, #e65100, #b71c1c); }
+#hotBoard { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+#hotBoard .guess-side { flex: 1 1 30%; }
+#hotActions .btn { margin: 4px 2px; }

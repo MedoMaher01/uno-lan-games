@@ -179,6 +179,7 @@
     <div style="font-size:19px;margin-bottom:16px">اختار اللعبة والغرفة هتتفتح هنا كشاشة عرض بس (مش لاعب) —<br>اللاعبين يدخلوا من موبايلاتهم بالـ QR أو الكود، وانت تتحكم في البداية من هنا.</div>
     <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:26px">
       <button class="hbtn" data-create-game="guess" style="font-size:24px;padding:16px 26px">🖼️ تخمين</button>
+      <button class="hbtn" data-create-game="hotseat" style="font-size:24px;padding:16px 26px">🔥 الكرسي السخن</button>
       <button class="hbtn" data-create-game="uno" style="font-size:24px;padding:16px 26px">🃏 UNO</button>
       <button class="hbtn" data-create-game="domino" style="font-size:24px;padding:16px 26px">🁢 دومينو</button>
       <button class="hbtn" data-create-game="mafia" style="font-size:24px;padding:16px 26px">🌙 مافيا</button>
@@ -249,6 +250,15 @@
     <div id="guessStatusHost" style="text-align:center;font-size:26px;font-weight:800;margin:14px 0"></div>
     <ul class="log-list" id="guessQuestionsHost"></ul>
     <ul class="log-list" id="guessLogHost"></ul>
+  </section>
+  <!-- Hot Seat host view: report ONLY, never the secret word -->
+  <section id="hostHotseat" class="hidden" dir="rtl" lang="ar">
+    <div class="big-banner" id="hotBanner">🔥 الكرسي السخن</div>
+    <div id="hotTimerHost" style="text-align:center;font-size:64px;font-weight:900;color:#ff5252"></div>
+    <div id="hotBoardHost"></div>
+    <div id="hotStatusHost" style="text-align:center;font-size:26px;font-weight:800;margin:14px 0"></div>
+    <ul class="log-list" id="hotQuestionsHost"></ul>
+    <ul class="log-list" id="hotLogHost"></ul>
   </section>
   <section id="hostDomino" class="hidden" dir="rtl" lang="ar">
     <div class="big-banner" id="dominoBanner">🁢 الدومينو المصري</div>

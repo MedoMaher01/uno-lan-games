@@ -179,6 +179,30 @@ questions. **Solo** (1 vs 1) or **team** (team vs team), with exactly one
 
 ---
 
+## 🔥 Game 5 — Hot Seat (الكرسي السخن — Who Said It / You're Out)
+
+Every player holds a **secret word** (from the guessing-game bank, host
+picks the category). One player sits in the **hot seat** while the
+host-set timer runs; the others take turns interrogating them with
+yes/no questions to deduce the word. **Lying is forbidden, evasion is
+allowed** — the hot seat answers أيوه / لأ / مراوغة 🌀.
+
+- **Roles:** player / spectator, referee **optional** (max one — judges
+  guesses so synonyms count; without one the engine checks the name).
+- **Screens:** the hot seat, referee and spectators see the word (+
+  picture, name underneath); askers never do; the **host display shows
+  the report + timer only — never the word** until the seat ends.
+- **Guessing:** on your asking turn you may guess instead of asking —
+  **one guess per asker per seat**. Correct: the hot seat is **OUT**
+  (You're Out!) and you score **+50**. Wrong burns your guess.
+- **Surviving:** timer expires with the word hidden = **+100** for the
+  hot seat. The seat rotates through the living players; a full
+  rotation is one round. **Last player still hidden wins**; if the
+  host-chosen rounds finish first, highest score wins.
+- Questions are logged in the report and may not repeat within a seat.
+
+---
+
 ## 📺 شاشة الهوست — Host Screen (with Mafia voice narration)
 
 The laptop that runs the server can also act as the room's **big display** —

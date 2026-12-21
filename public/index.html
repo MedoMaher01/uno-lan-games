@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>LAN Games — UNO + Mafia + Domino + Guessing</title>
+<title>LAN Games — UNO + Mafia + Domino + Guessing + Hot Seat</title>
 <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -26,9 +26,10 @@
       <button class="big-btn mafia-btn" id="createMafiaBtn">🌙 إنشاء لعبة مافيا<br><small>ستايل محمد عدنان — 5-15 لاعباً</small></button>
       <button class="big-btn domino-btn" id="createDominoBtn">🁢 إنشاء لعبة دومينو<br><small>دومينو مصري — 2-4 لاعبين</small></button>
       <button class="big-btn guess-btn" id="createGuessBtn">🖼️ إنشاء لعبة تخمين<br><small>خمّن الصورة — فردي أو تيم، مع حكم ومشاهدين</small></button>
+      <button class="big-btn hotseat-btn" id="createHotseatBtn">🔥 إنشاء لعبة الكرسي السخن<br><small>Who Said It / You're Out — استجواب أيوه/لأ، آخر واحد مخفي يكسب</small></button>
     </div>
     <div class="opt-box" dir="rtl" lang="ar">
-      <label>في لعبة التخمين إنت:
+      <label>في التخمين والكرسي السخن إنت:
         <select id="roleSelect">
           <option value="player">🎤 لاعب</option>
           <option value="referee">⚖️ حكم</option>
@@ -52,7 +53,7 @@
     </div>
     <p class="hint">📶 Everyone must be connected to the <b>same Wi-Fi or hotspot</b> as the host device.</p>
     <p style="text-align:center"><a class="btn" href="/host" style="display:inline-block;text-decoration:none">📺 شاشة الهوست — Host Screen (شاشة عرض فقط)</a></p>
-    <p style="text-align:center"><a class="btn" href="/guide.html" style="display:inline-block;text-decoration:none">📖 شرح الألعاب — Guide (UNO + مافيا + دومينو + تخمين)</a></p>
+    <p style="text-align:center"><a class="btn" href="/guide.html" style="display:inline-block;text-decoration:none">📖 شرح الألعاب — Guide (UNO + مافيا + دومينو + تخمين + كرسي سخن)</a></p>
   </section>
 
   <!-- LOBBY -->
@@ -142,6 +143,17 @@
           <select id="guessCategorySelect"></select>
         </label>
       </div>
+      <div id="hotseatOptions" class="opt-box hidden" dir="rtl" lang="ar">
+        <label>عدد الراوندات (كل راوند = الكل يقعد في الكرسي):
+          <input id="hotRoundsInput" type="number" min="1" max="100" step="1" value="2" inputmode="numeric">
+        </label>
+        <label>تايمر الكرسي (ثواني):
+          <input id="hotSecondsInput" type="number" min="15" max="1800" step="15" value="90" inputmode="numeric">
+        </label>
+        <label>تصنيف الكلمات:
+          <select id="hotCategorySelect"></select>
+        </label>
+      </div>
       <button id="startBtn" class="big-btn go-btn">▶ Start Game</button>
     </div>
     <p id="waitHost" class="hint hidden">Waiting for the host to start…</p>
@@ -204,6 +216,19 @@
     <ul id="guessLog" class="mafia-log"></ul>
   </section>
 
+  <!-- HOT SEAT -->
+  <section id="screen-hotseat" class="screen hidden" dir="rtl" lang="ar">
+    <div id="hotBoard"></div>
+    <p id="hotMeta" class="hint" style="text-align:center"></p>
+    <div id="hotSecret"></div>
+    <div id="hotTimer" class="guess-timer hidden"></div>
+    <div id="hotStatus" class="status-line"></div>
+    <div id="hotActions"></div>
+    <h3 class="mafia-log-title">📋 تقرير الاستجواب</h3>
+    <ul id="hotQuestions" class="mafia-log"></ul>
+    <ul id="hotLog" class="mafia-log"></ul>
+  </section>
+
   <!-- MODAL -->
   <div id="modal" class="overlay hidden"><div class="modal-box" id="modalBox"></div></div>
   <div id="toast" class="hidden"></div>
@@ -216,5 +241,6 @@
 <script src="/js/mafia.js"></script>
 <script src="/js/domino.js"></script>
 <script src="/js/guess.js"></script>
+<script src="/js/hotseat.js"></script>
 </body>
 </html>

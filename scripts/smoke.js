@@ -526,6 +526,85 @@ class Client {
   await sleep(350);
   check(disp.lastLobby && disp.lastLobby.inGame === false, 'display returned room to lobby');
 
+  // ---------- Hot Seat flow (الكرسي السخن) ----------
+  console.log('Hot Seat flow:');
+  check(indexHtml.includes('createHotseatBtn') && indexHtml.includes('screen-hotseat'),
+    'home has Hot Seat create button + screen');
+  check(hostHtml.includes('data-create-game="hotseat"') && hostHtml.includes('hostHotseat'),
+    'host display can create a Hot Seat room + has its report view');
+  const hDisp = new Client('HDisplay'); await hDisp.connect();
+  hDisp.send({ type: 'displayCreate', game: 'hotseat' });
+  await hDisp.waitFor(m => m.type === 'displayCreated', 3000, 'hotseat displayCreated');
+  const hPlayers = [];
+  for (const nm of ['مارو', 'يوسف', 'عمر', 'كريم']) {
+    const c = new Client(nm); await c.connect();
+    c.send({ type: 'join', code: hDisp.code, name: nm, role: 'player' });
+    await c.waitFor(m => m.type === 'joined', 3000, 'hotseat join ' + nm);
+    hPlayers.push(c);
+  }
+  const hSpec = new Client('HSpec'); await hSpec.connect();
+  hSpec.send({ type: 'join', code: hDisp.code, name: 'مشاهد', role: 'spectator' });
+  await hSpec.waitFor(m => m.type === 'joined', 3000, 'hotseat spectator joined');
+  await sleep(250);
+  check(hDisp.lastLobby.guessCategories && hDisp.lastLobby.guessCategories.length >= 15,
+    'hotseat lobby lists word categories: ' + (hDisp.lastLobby.guessCategories || []).length);
+  hDisp.send({ type: 'displaySetOptions', options: { totalRounds: 2, seatSeconds: 15, category: 'memes' } });
+  await sleep(250);
+  check(hDisp.lastLobby.options.seatSeconds === 15 && hDisp.lastLobby.options.category === 'memes',
+    'display set hotseat options (15s seat, memes)');
+  hDisp.send({ type: 'displayStart' });
+  await hPlayers[0].waitFor(m => m.type === 'state' && m.state.game === 'hotseat', 3000, 'hotseat state');
+  await sleep(350);
+  const hHot = hPlayers.find(c => c.playerId === hPlayers[0].lastState.hotSeatId);
+  const hAsker = hPlayers.find(c => c.playerId === hPlayers[0].lastState.askerId);
+  check(!!hHot.lastState.word && !!hHot.lastState.word.name, 'hot seat sees the secret word');
+  check(!!hSpec.lastState.word, 'spectator sees the secret word');
+  check(hAsker.lastState.word === undefined
+    && !JSON.stringify(hAsker.lastState).includes(hHot.lastState.word.name),
+    'asker never receives the secret word');
+  const hPub = JSON.stringify(hDisp.lastState || {});
+  check(hDisp.lastState && hDisp.lastState.game === 'hotseat' && !hPub.includes('.jpg')
+    && !hPub.includes(hHot.lastState.word.name),
+    'host screen report has NO word and NO picture');
+  check(!!hHot.lastState.timerEndsAt, 'seat timer running');
+  // interrogation: ask -> evade -> ask -> yes -> wrong guess -> correct guess = OUT
+  hAsker.action('ask', { text: 'هل هو إنسان؟' });
+  await sleep(250);
+  check(hHot.lastState.pending && hHot.lastState.pending.kind === 'question', 'question pending for hot seat');
+  hHot.action('answer', { answer: 'evade' });
+  await sleep(250);
+  check(hHot.lastState.questionLog[0].answer === 'evade', 'evasion logged (مراوغة)');
+  const hAsker2 = hPlayers.find(c => c.playerId === hHot.lastState.askerId);
+  hAsker2.action('ask', { text: 'هل هو إنسان؟' }); // duplicate
+  const hDupErr = await hAsker2.waitFor(m => m.type === 'error' && /اتسأل/.test(m.message), 3000, 'hotseat duplicate rejected').catch(() => null);
+  check(!!hDupErr, 'duplicate question rejected in hot seat');
+  hAsker2.action('guess', { text: 'تخمين غلط أكيد' });
+  await sleep(300);
+  check(hHot.lastState.phase === 'playing'
+    && hHot.lastState.players.find(p => p.id === hAsker2.playerId).guessesLeft === 0,
+    'wrong guess burns the asker guess, seat continues');
+  const hAsker3 = hPlayers.find(c => c.playerId === hHot.lastState.askerId);
+  hAsker3.action('guess', { text: hHot.lastState.word.name });
+  await sleep(350);
+  check(hHot.lastState.phase === 'seatOver' && hHot.lastState.seatResult.outcome === 'caught'
+    && hHot.lastState.players.find(p => p.id === hHot.playerId).out === true
+    && hHot.lastState.players.find(p => p.id === hAsker3.playerId).score === 50,
+    'correct guess: hot seat OUT, guesser +50');
+  check(hDisp.lastState.revealed && hDisp.lastState.revealed.name === hHot.lastState.word.name,
+    'word revealed on host screen only after seat ends');
+  // next seat from the display, then pause/resume the seat timer
+  hDisp.send({ type: 'displayNextRound' });
+  await sleep(400);
+  check(hHot.lastState.phase === 'playing' && hHot.lastState.hotSeatId !== hHot.playerId,
+    'display advanced to next seat');
+  const hHot2 = hPlayers.find(c => c.playerId === hHot.lastState.hotSeatId);
+  hHot2.action('pauseTimer'); // host player? no host player here (display room) -> refused for non-host
+  await sleep(250);
+  check(!!hHot.lastState.timerEndsAt, 'non-host cannot pause seat timer');
+  hDisp.send({ type: 'displayBackToLobby' });
+  await sleep(350);
+  check(hDisp.lastLobby && hDisp.lastLobby.inGame === false, 'display returned hotseat room to lobby');
+
   server.kill();
   console.log(failures === 0 ? '\nSMOKE TEST PASSED' : `\nSMOKE TEST FAILED (${failures})`);
   process.exit(failures ? 1 : 0);

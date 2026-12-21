@@ -162,7 +162,7 @@ const Host = {
       $('displayRoomCode').textContent = '· غرفة ' + msg.code;
     } else if (msg.type === 'watching') {
       this.game = msg.game;
-      $('connStatus').textContent = `👀 بتعرض غرفة ${msg.code} — ${msg.game === 'uno' ? 'UNO' : msg.game === 'domino' ? 'الدومينو' : msg.game === 'guess' ? 'التخمين' : 'المافيا'}`;
+      $('connStatus').textContent = `👀 بتعرض غرفة ${msg.code} — ${msg.game === 'uno' ? 'UNO' : msg.game === 'domino' ? 'الدومينو' : msg.game === 'guess' ? 'التخمين' : msg.game === 'hotseat' ? 'الكرسي السخن' : 'المافيا'}`;
     } else if (msg.type === 'lobby') {
       this.lobby = msg;
       for (const p of msg.players) this.names[p.id] = p.name;
@@ -183,6 +183,7 @@ const Host = {
       if (msg.state.game === 'uno') this.renderUno(msg.state);
       else if (msg.state.game === 'domino') this.renderDomino(msg.state);
       else if (msg.state.game === 'guess') this.renderGuess(msg.state);
+      else if (msg.state.game === 'hotseat') this.renderHotseat(msg.state);
       else this.renderMafia(msg.state);
     } else if (msg.type === 'error') {
       $('connStatus').textContent = '⚠️ ' + msg.message;
@@ -191,11 +192,11 @@ const Host = {
   nameOf(id) { return this.names[id] || 'لاعب'; },
 
   show(view) {
-    for (const v of ['waitingView', 'hostLobby', 'hostUno', 'hostMafia', 'hostDomino', 'hostGuess'])
+    for (const v of ['waitingView', 'hostLobby', 'hostUno', 'hostMafia', 'hostDomino', 'hostGuess', 'hostHotseat'])
       $(v).classList.toggle('hidden', v !== view);
     // QR corner badge: visible while a game is on the shared screen
     // (the lobby already shows the big QR in the middle).
-    $('qrCorner').classList.toggle('hidden', !(this.joinUrl && (view === 'hostUno' || view === 'hostMafia' || view === 'hostDomino' || view === 'hostGuess')));
+    $('qrCorner').classList.toggle('hidden', !(this.joinUrl && (view === 'hostUno' || view === 'hostMafia' || view === 'hostDomino' || view === 'hostGuess' || view === 'hostHotseat')));
   },
 
   /** Join QR on the shared screen — generated locally (vendored lib),
@@ -235,6 +236,14 @@ const Host = {
       const sendOpts = () => this.send({ type: 'displaySetOptions', options: {
         mode: $('dGuessMode').value, totalRounds: +$('dGuessRounds').value || 3, maxGuesses: +$('dGuessMax').value || 3, category: $('dGuessCat').value } });
       ['dGuessMode', 'dGuessRounds', 'dGuessMax', 'dGuessCat'].forEach(id => $(id).onchange = sendOpts);
+    } else if (L.game === 'hotseat') {
+      const cats = (L.guessCategories || []).map(c => [c.id, `${c.label} (${c.count})`]);
+      box.innerHTML = `<label>راوندات ${num('dHotRounds', o.totalRounds || 2, 1, 100)}</label>`
+        + `<label>⏰ ثواني الكرسي ${num('dHotSeconds', o.seatSeconds || 90, 15, 1800)}</label>`
+        + sel('dHotCat', cats, o.category);
+      const sendOpts = () => this.send({ type: 'displaySetOptions', options: {
+        totalRounds: +$('dHotRounds').value || 2, seatSeconds: +$('dHotSeconds').value || 90, category: $('dHotCat').value } });
+      ['dHotRounds', 'dHotSeconds', 'dHotCat'].forEach(id => $(id).onchange = sendOpts);
     } else if (L.game === 'uno') {
       box.innerHTML = sel('dUnoMode', [['single', 'راوند واحد'], ['rounds', '🔁 راوندات'], ['match', '🏆 ماتش 1000']], o.mode)
         + `<label>راوندات ${num('dUnoRounds', o.totalRounds || 3, 1, 100)}</label>`
@@ -259,10 +268,12 @@ const Host = {
   renderLobby(L) {
     this.show('hostLobby');
     $('lobbyCode').textContent = L.code;
-    $('lobbyGameName').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : L.game === 'domino' ? '🁢 الدومينو المصري (2-4 لاعبين)' : L.game === 'guess' ? '🖼️ لعبة التخمين' : '🌙 لعبة المافيا';
+    $('lobbyGameName').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : L.game === 'domino' ? '🁢 الدومينو المصري (2-4 لاعبين)' : L.game === 'guess' ? '🖼️ لعبة التخمين' : L.game === 'hotseat' ? '🔥 الكرسي السخن — Who Said It' : '🌙 لعبة المافيا';
     $('lobbyPlayers').innerHTML = L.players.map(p => {
       const tag = L.game === 'guess'
         ? (p.role === 'referee' ? ' ⚖️ حكم' : p.role === 'spectator' ? ' 👀 مشاهد' : ` 🎤 فريق ${p.team === 'B' ? '🅱️' : '🅰️'}`)
+        : L.game === 'hotseat'
+        ? (p.role === 'referee' ? ' ⚖️ حكم' : p.role === 'spectator' ? ' 👀 مشاهد' : ' 🎤 لاعب')
         : '';
       const kick = this.displayOwner
         ? ` <button class="hbtn secondary" style="font-size:14px;padding:4px 12px" data-kick="${p.id}">✖ طرد</button>` : '';
@@ -523,6 +534,53 @@ const Host = {
     $('guessQuestionsHost').innerHTML = st.questionLog.map(q =>
       `<li>${q.side === 'A' ? '🅰️' : '🅱️'} ${esc(q.text)} <b>${ans(q.answer)}</b></li>`).join('');
     $('guessLogHost').innerHTML = (st.log || []).slice().reverse().map(l => `<li>${esc(l)}</li>`).join('');
+  },
+
+  // ---------- Hot Seat: report only, NO secret word on this screen ----------
+  hotTimerInt: null,
+  renderHotseat(st) {
+    this.show('hostHotseat');
+    const nameOf = id => (st.players.find(p => p.id === id) || {}).name || '';
+    $('hotBanner').textContent = st.phase === 'matchOver'
+      ? (st.matchWinnerId ? `👑 ${nameOf(st.matchWinnerId)} آخر واحد فضل مخفي — كسب!` : '🤝 تعادل في النقط')
+      : `🔥 الكرسي السخن — راوند ${st.round}/${st.totalRounds} · ${st.categoryLabel}`;
+    $('hotBanner').className = 'big-banner' + (st.phase !== 'playing' ? ' win-town' : ' day');
+    clearInterval(this.hotTimerInt);
+    const tEl = $('hotTimerHost');
+    if (st.timerEndsAt && st.phase === 'playing') {
+      const offset = (st.serverNow || Date.now()) - Date.now();
+      const tick = () => {
+        const left = Math.max(0, st.timerEndsAt - (Date.now() + offset));
+        const sec = Math.ceil(left / 1000);
+        tEl.textContent = `⏰ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+        if (left <= 0) clearInterval(this.hotTimerInt);
+      };
+      tick(); this.hotTimerInt = setInterval(tick, 200);
+    } else if (st.timerPausedMs != null && st.phase === 'playing') {
+      const sec = Math.ceil(st.timerPausedMs / 1000);
+      tEl.textContent = `⏸️ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    } else tEl.textContent = '';
+    $('hotBoardHost').innerHTML = '<div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">' +
+      st.players.map(p => `<div style="flex:1 1 22%;text-align:center;background:rgba(255,255,255,.06);border:3px solid ${p.id === st.hotSeatId && st.phase === 'playing' ? '#ff5252' : 'rgba(255,255,255,.14)'};border-radius:18px;padding:14px;${p.out ? 'opacity:.45' : ''}">
+        <div style="font-size:26px;font-weight:900">${p.out ? '💀' : p.id === st.hotSeatId ? '🔥' : p.id === st.askerId ? '🎤' : '🧍'} ${esc(p.name)}</div>
+        <div style="font-size:56px;font-weight:900;line-height:1.1">${p.score}</div>
+        <div style="font-size:16px;opacity:.85">${p.out ? "بره — You're Out!" : `نجا ×${p.survived} · عرف ×${p.guessedRight}`}</div></div>`).join('') + '</div>';
+    let status = '';
+    if (st.phase === 'seatOver' && st.revealed)
+      status = (st.seatResult.outcome === 'survived' ? `⏰ ${nameOf(st.seatResult.hotSeatId)} نجا!` : `🎯 ${nameOf(st.seatResult.hotSeatId)} اتكشف — You're Out!`)
+        + ` الكلمة كانت: «${st.revealed.name}»`;
+    else if (st.pending && st.pending.kind === 'guess')
+      status = `🎯 ${nameOf(st.pending.byId)} خمّن: «${st.pending.text}»`;
+    else if (st.pending)
+      status = `❓ ${nameOf(st.pending.byId)}: «${st.pending.text}»`;
+    else if (st.phase === 'playing')
+      status = `🔥 ${nameOf(st.hotSeatId)} في الكرسي · 🎤 ${nameOf(st.askerId)} يسأل · الكذب ممنوع، المراوغة مسموحة`;
+    $('hotStatusHost').textContent = status;
+    const ans = a => a === true ? '✅ أيوه' : a === false ? '❌ لأ' : a === 'evade' ? '🌀 مراوغة'
+      : a === 'guess-wrong' ? '❌ غلط' : a === 'guess-right' ? '🎯 صح — بره!' : '⏳';
+    $('hotQuestionsHost').innerHTML = st.questionLog.map(q =>
+      `<li>🎤 ${esc(q.byName)}: ${esc(q.text)} <b>${ans(q.answer)}</b></li>`).join('');
+    $('hotLogHost').innerHTML = (st.log || []).slice().reverse().map(l => `<li>${esc(l)}</li>`).join('');
   },
 };
 
