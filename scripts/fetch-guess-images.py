@@ -10,6 +10,7 @@ Output per category: public/guess-data/<cat>/items.json + <n>.jpg files
 missing items can be replaced honestly instead of silently dropped.
 """
 import io, json, os, sys, time, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "guess-data-src")
@@ -28,7 +29,7 @@ def get(url, data=None, headers=None):
             time.sleep(2 + attempt * 3)
     raise last
 
-def wiki_thumbs(titles):
+def wiki_thumbs(titles, lang="en"):
     """title -> thumbnail URL (follows redirects), batched."""
     out = {}
     for i in range(0, len(titles), 40):
@@ -38,7 +39,7 @@ def wiki_thumbs(titles):
             "prop": "pageimages", "pithumbsize": "400", "pilicense": "any", "piprop": "thumbnail|original",
             "titles": "|".join(batch),
         })
-        data = json.loads(get(f"https://en.wikipedia.org/w/api.php?{qs}"))
+        data = json.loads(get(f"https://{lang}.wikipedia.org/w/api.php?{qs}"))
         q = data.get("query", {})
         # map requested -> resolved title through normalization + redirects
         resolved = {t: t for t in batch}
@@ -59,11 +60,11 @@ def wiki_thumbs(titles):
         time.sleep(0.3)
     return out
 
-def wiki_fallback(title):
+def wiki_fallback(title, lang="en"):
     """No pageimage: take a suitable file from the article's image list."""
     qs = urllib.parse.urlencode({"action": "query", "format": "json", "redirects": "1",
                                  "prop": "images", "imlimit": "50", "titles": title})
-    data = json.loads(get(f"https://en.wikipedia.org/w/api.php?{qs}"))
+    data = json.loads(get(f"https://{lang}.wikipedia.org/w/api.php?{qs}"))
     files = []
     for page in data.get("query", {}).get("pages", {}).values():
         files += [i["title"] for i in page.get("images", [])]
@@ -76,7 +77,7 @@ def wiki_fallback(title):
     cand.sort(key=lambda f: -sum(1 for w in words if w in f.lower()))
     qs = urllib.parse.urlencode({"action": "query", "format": "json", "prop": "imageinfo",
                                  "iiprop": "url", "iiurlwidth": "400", "titles": cand[0]})
-    data = json.loads(get(f"https://en.wikipedia.org/w/api.php?{qs}"))
+    data = json.loads(get(f"https://{lang}.wikipedia.org/w/api.php?{qs}"))
     for page in data.get("query", {}).get("pages", {}).values():
         info = (page.get("imageinfo") or [{}])[0]
         return info.get("thumburl") or info.get("url")
@@ -115,29 +116,45 @@ def main():
         items = json.load(open(os.path.join(SRC, fn), encoding="utf-8"))
         cat_dir = os.path.join(OUT, cat)
         os.makedirs(cat_dir, exist_ok=True)
-        thumbs = wiki_thumbs([i["wiki"] for i in items if i.get("wiki")])
-        done, failures = [], []
-        for item in items:
+        thumbs = wiki_thumbs([i["wiki"] for i in items if i.get("wiki") and i.get("wikiLang", "en") == "en"])
+        thumbs_ar = wiki_thumbs([i["wiki"] for i in items if i.get("wiki") and i.get("wikiLang") == "ar"], lang="ar")
+        failures = []
+        def fetch_one(idx_item):
+            idx, item = idx_item
             url = None
-            try:
-                if item.get("wiki"):
-                    url = thumbs.get(item["wiki"]) or wiki_fallback(item["wiki"])
-                elif item.get("anilist"):
-                    kind = "ANIME" if cat == "anime" else "MANGA"
-                    url = anilist_cover(item["anilist"], kind)
-                    time.sleep(0.4)
-                elif item.get("flag"):
-                    url = ("https://commons.wikimedia.org/wiki/Special:FilePath/"
-                           + urllib.parse.quote(f"Flag of {item['flag']}.svg") + "?width=400")
-                if not url:
-                    raise ValueError("no image URL resolved")
-                dest = os.path.join(cat_dir, f"{len(done)}.jpg")
-                size = save_image(url, dest)
-                if size < 700:
-                    raise ValueError(f"suspiciously small image ({size}B)")
-                done.append({"name": item["name"], "img": f"/guess-data/{cat}/{len(done)}.jpg"})
-            except Exception as e:
-                failures.append((item["name"], item.get("wiki") or item.get("anilist") or item.get("flag"), str(e)[:90]))
+            if item.get("wiki"):
+                lang = item.get("wikiLang", "en")
+                url = (thumbs_ar if lang == "ar" else thumbs).get(item["wiki"]) or wiki_fallback(item["wiki"], lang=lang)
+            elif item.get("anilist"):
+                kind = "ANIME" if cat == "anime" else "MANGA"
+                url = anilist_cover(item["anilist"], kind)
+            elif item.get("flag"):
+                url = ("https://commons.wikimedia.org/wiki/Special:FilePath/"
+                       + urllib.parse.quote(f"Flag of {item['flag']}.svg") + "?width=400")
+            if not url:
+                raise ValueError("no image URL resolved")
+            dest = os.path.join(cat_dir, f"tmp{idx}.jpg")
+            size = save_image(url, dest)
+            if size < 700:
+                os.remove(dest)
+                raise ValueError(f"suspiciously small image ({size}B)")
+            return dest
+        results = {}
+        with ThreadPoolExecutor(max_workers=10) as ex:
+            futs = {ex.submit(fetch_one, (i, item)): i for i, item in enumerate(items)}
+            for fut in futs:
+                i = futs[fut]
+                try:
+                    results[i] = fut.result()
+                except Exception as e:
+                    item = items[i]
+                    failures.append((item["name"], item.get("wiki") or item.get("anilist") or item.get("flag"), str(e)[:90]))
+        done = []
+        for i, item in enumerate(items):
+            if i not in results:
+                continue
+            os.rename(results[i], os.path.join(cat_dir, f"{len(done)}.jpg"))
+            done.append({"name": item["name"], "img": f"/guess-data/{cat}/{len(done)}.jpg"})
         json.dump(done, open(os.path.join(cat_dir, "items.json"), "w", encoding="utf-8"),
                   ensure_ascii=False, indent=1)
         summary[cat] = (len(done), len(items), failures)

@@ -93,6 +93,7 @@ if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => Narrato
 // ---------- connection ----------
 const Host = {
   ws: null, code: null, game: null, names: {}, state: null, feed: [], joinUrl: null, qrFor: null,
+  displayOwner: false, lobby: null,
 
   init() {
     const fromUrl = new URLSearchParams(location.search).get('room');
@@ -101,6 +102,19 @@ const Host = {
     else if (saved) $('codeInput').value = saved;
     $('connectBtn').onclick = () => this.watch();
     $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') this.watch(); });
+    document.querySelectorAll('[data-create-game]').forEach(b =>
+      b.onclick = () => this.createFromDisplay(b.dataset.createGame));
+    $('displayStartBtn').onclick = () => this.send({ type: 'displayStart' });
+    $('displayNextBtn').onclick = () => this.send({ type: 'displayNextRound' });
+    $('displayLobbyBtn').onclick = () => this.send({ type: 'displayBackToLobby' });
+    $('displayNewBtn').onclick = () => {
+      this.displayOwner = false; this.code = null; this.game = null; this.state = null;
+      this.joinUrl = null; this.qrFor = null;
+      sessionStorage.removeItem('hostRoomCode');
+      $('displayControls').classList.add('hidden');
+      this.show('waitingView');
+      $('connStatus').textContent = 'متصل بالسيرفر — اختار لعبة وافتح غرفة';
+    };
     $('voiceBtn').onclick = () => Narrator.unlock();
     $('muteBtn').onclick = () => Narrator.toggleMute();
     this.connect();
@@ -123,6 +137,11 @@ const Host = {
   },
   send(obj) { if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify(obj)); },
   sendWatch() { this.send({ type: 'watch', code: this.code }); },
+  createFromDisplay(game) {
+    this.displayOwner = true;
+    this.feed = [];
+    this.send({ type: 'displayCreate', game });
+  },
   watch() {
     const code = $('codeInput').value.trim().toUpperCase();
     if (code.length !== 4) { $('connStatus').textContent = 'اكتب كود الغرفة (٤ حروف)'; return; }
@@ -133,17 +152,33 @@ const Host = {
   },
 
   onMessage(msg) {
-    if (msg.type === 'watching') {
+    if (msg.type === 'displayCreated') {
+      this.displayOwner = true;
+      this.code = msg.code;
+      this.game = msg.game;
+      sessionStorage.setItem('hostRoomCode', msg.code);
+      $('codeInput').value = msg.code;
+      $('displayControls').classList.remove('hidden');
+      $('displayRoomCode').textContent = '· غرفة ' + msg.code;
+    } else if (msg.type === 'watching') {
       this.game = msg.game;
       $('connStatus').textContent = `👀 بتعرض غرفة ${msg.code} — ${msg.game === 'uno' ? 'UNO' : msg.game === 'domino' ? 'الدومينو' : msg.game === 'guess' ? 'التخمين' : 'المافيا'}`;
     } else if (msg.type === 'lobby') {
+      this.lobby = msg;
       for (const p of msg.players) this.names[p.id] = p.name;
       if (msg.joinUrl) { this.joinUrl = msg.joinUrl; this.renderQr(); }
+      if (this.displayOwner) this.renderDisplayControls(msg);
       if (!msg.inGame) this.renderLobby(msg);
     } else if (msg.type === 'events') {
       this.onEvents(msg.events);
     } else if (msg.type === 'state') {
       this.state = msg.state;
+      if (this.displayOwner) {
+        $('displayStartBtn').classList.toggle('hidden', !(msg.state.game === 'mafia' && msg.state.phase === 'roleReveal'));
+        $('displayStartBtn').textContent = '▶️ ابدأ الليل';
+        $('displayNextBtn').classList.toggle('hidden', msg.state.phase !== 'roundOver');
+        $('displayLobbyBtn').classList.remove('hidden');
+      }
       for (const p of msg.state.players || []) this.names[p.id] = p.name;
       if (msg.state.game === 'uno') this.renderUno(msg.state);
       else if (msg.state.game === 'domino') this.renderDomino(msg.state);
@@ -180,11 +215,61 @@ const Host = {
     } catch { /* QR lib missing — room code text still shows */ }
   },
 
+  /** Options + start controls on the display that created the room. */
+  renderDisplayControls(L) {
+    $('displayControls').classList.remove('hidden');
+    $('displayStartBtn').classList.toggle('hidden', !!L.inGame);
+    $('displayStartBtn').textContent = '▶️ ابدأ اللعبة';
+    if (!L.inGame) { $('displayNextBtn').classList.add('hidden'); $('displayLobbyBtn').classList.add('hidden'); }
+    const box = $('displayOptions');
+    if (L.inGame) { box.innerHTML = ''; return; }
+    const sel = (id, opts, val) => `<select id="${id}" style="font-size:18px;font-weight:800;padding:9px;border-radius:10px">${opts.map(([v, t]) => `<option value="${v}"${String(v) === String(val) ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+    const num = (id, val, min, max) => `<input id="${id}" type="number" value="${val}" min="${min}" max="${max}" style="width:84px;font-size:18px;font-weight:800;padding:9px;border-radius:10px;text-align:center">`;
+    const o = L.options || {};
+    if (L.game === 'guess') {
+      const cats = (L.guessCategories || []).map(c => [c.id, `${c.label} (${c.count})`]);
+      box.innerHTML = sel('dGuessMode', [['solo', '👤 فردي'], ['team', '👥 تيم']], o.mode)
+        + `<label>راوندات ${num('dGuessRounds', o.totalRounds || 3, 1, 100)}</label>`
+        + `<label>🎯 تخمينات ${num('dGuessMax', o.maxGuesses || 3, 1, 20)}</label>`
+        + sel('dGuessCat', cats, o.category);
+      const sendOpts = () => this.send({ type: 'displaySetOptions', options: {
+        mode: $('dGuessMode').value, totalRounds: +$('dGuessRounds').value || 3, maxGuesses: +$('dGuessMax').value || 3, category: $('dGuessCat').value } });
+      ['dGuessMode', 'dGuessRounds', 'dGuessMax', 'dGuessCat'].forEach(id => $(id).onchange = sendOpts);
+    } else if (L.game === 'uno') {
+      box.innerHTML = sel('dUnoMode', [['single', 'راوند واحد'], ['rounds', '🔁 راوندات'], ['match', '🏆 ماتش 1000']], o.mode)
+        + `<label>راوندات ${num('dUnoRounds', o.totalRounds || 3, 1, 100)}</label>`
+        + sel('dUnoDeck', [['single', '🃏 عادي 168/25'], ['double', '🃏🃏 ضعف الورق 336/35'], ['custom', '🎛️ مخصص']], o.deckMode);
+      const sendOpts = () => this.send({ type: 'displaySetOptions', options: {
+        mode: $('dUnoMode').value, totalRounds: +$('dUnoRounds').value || 3, deckMode: $('dUnoDeck').value,
+        deckCopies: o.deckCopies || 3, mercyLimit: o.mercyLimit || 50 } });
+      ['dUnoMode', 'dUnoRounds', 'dUnoDeck'].forEach(id => $(id).onchange = sendOpts);
+    } else if (L.game === 'domino') {
+      box.innerHTML = sel('dDomMode', [['rounds', '🔁 راوندات'], ['points', '🏆 نقط']], o.mode)
+        + `<label>راوندات ${num('dDomRounds', o.totalRounds || 3, 1, 100)}</label>`
+        + `<label>هدف النقط ${num('dDomPoints', o.targetPoints || 100, 10, 10000)}</label>`;
+      const sendOpts = () => this.send({ type: 'displaySetOptions', options: {
+        mode: $('dDomMode').value, totalRounds: +$('dDomRounds').value || 3, targetPoints: +$('dDomPoints').value || 100 } });
+      ['dDomMode', 'dDomRounds', 'dDomPoints'].forEach(id => $(id).onchange = sendOpts);
+    } else {
+      box.innerHTML = `<label>وقت النقاش ${sel('dDiscuss', [[30, '30ث'], [60, '60ث'], [90, '90ث'], [120, '120ث']], o.discussionSeconds || 60)}</label>`;
+      $('dDiscuss').onchange = e => this.send({ type: 'displaySetOptions', options: { discussionSeconds: +e.target.value } });
+    }
+  },
+
   renderLobby(L) {
     this.show('hostLobby');
     $('lobbyCode').textContent = L.code;
     $('lobbyGameName').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : L.game === 'domino' ? '🁢 الدومينو المصري (2-4 لاعبين)' : L.game === 'guess' ? '🖼️ لعبة التخمين' : '🌙 لعبة المافيا';
-    $('lobbyPlayers').innerHTML = L.players.map(p => esc(p.name)).join(' • ') || 'لا يوجد لاعبون بعد';
+    $('lobbyPlayers').innerHTML = L.players.map(p => {
+      const tag = L.game === 'guess'
+        ? (p.role === 'referee' ? ' ⚖️ حكم' : p.role === 'spectator' ? ' 👀 مشاهد' : ` 🎤 فريق ${p.team === 'B' ? '🅱️' : '🅰️'}`)
+        : '';
+      const kick = this.displayOwner
+        ? ` <button class="hbtn secondary" style="font-size:14px;padding:4px 12px" data-kick="${p.id}">✖ طرد</button>` : '';
+      return `<span>${esc(p.name)}${tag}${kick}</span>`;
+    }).join(' • ') || 'لا يوجد لاعبون بعد — اسكان الـ QR وادخل من موبايلك';
+    $('lobbyPlayers').querySelectorAll('[data-kick]').forEach(b =>
+      b.onclick = () => this.send({ type: 'displayKick', playerId: b.dataset.kick }));
   },
 
   // ---------- events: feed (UNO) + narration (Mafia) ----------
@@ -422,7 +507,7 @@ const Host = {
     const card = (s, d) => `<div style="flex:1;text-align:center;background:rgba(255,255,255,.06);border:3px solid ${st.asking === s && st.phase === 'playing' ? '#ffb300' : 'rgba(255,255,255,.14)'};border-radius:18px;padding:14px">
       <div style="font-size:26px;font-weight:900">${s === 'A' ? '🅰️' : '🅱️'} ${esc(d.name)}</div>
       <div style="font-size:64px;font-weight:900;line-height:1.1">${d.score}</div>
-      <div style="font-size:17px;opacity:.85">أسئلة الراوند: ${d.questions} · ${d.cards.hint ? '💡' : '🚫💡'} ${d.cards.triple ? '🔥' : '🚫🔥'}</div></div>`;
+      <div style="font-size:17px;opacity:.85">أسئلة الراوند: ${d.questions} · 🎯 تخمينات باقية: ${d.guessesLeft}/${st.maxGuesses} · ${d.cards.hint ? '💡' : '🚫💡'} ${d.cards.triple ? '🔥' : '🚫🔥'}</div></div>`;
     $('guessBoardHost').innerHTML = `<div style="display:flex;gap:16px">${card('A', A)}${card('B', B)}</div>`;
     let status = '';
     if (st.phase === 'roundOver' && st.revealed)
@@ -431,7 +516,7 @@ const Host = {
     else if (st.pending) status = st.pending.kind === 'guess'
       ? `🎯 ${esc(st.sides[st.pending.side].name)} خمّن: «${esc(st.pending.text)}»`
       : `❓ «${esc(st.pending.text)}»`;
-    else if (st.phase === 'playing') status = `🎤 دور ${esc(st.sides[st.asking].name)} يسأل${st.timerEndsAt ? ' ⏰' : ''}`;
+    else if (st.phase === 'playing') status = `🎤 دور ${esc(st.sides[st.asking].name)} يسأل${st.timerEndsAt ? ' ⏰' : st.timerPausedMs != null ? ' ⏸️ التايمر واقف' : ''}`;
     $('guessStatusHost').textContent = status;
     const ans = a => a === true ? '✅ أيوه' : a === false ? '❌ لأ' : a === 'rejected' ? '🚫 مرفوض'
       : a === 'guess-wrong' ? '❌ غلط' : a === 'guess-right' ? '🎯 صح' : '⏳';

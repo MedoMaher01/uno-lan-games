@@ -1,1 +1,482 @@
-[{"name":"الهرم الأكبر بالجيزة","wiki":"Great Pyramid of Giza"},{"name":"أبو الهول","wiki":"Great Sphinx of Giza"},{"name":"مكتبة الإسكندرية القديمة","wiki":"Library of Alexandria"},{"name":"منارة الإسكندرية","wiki":"Lighthouse of Alexandria"},{"name":"الكولوسيوم","wiki":"Colosseum"},{"name":"سور الصين العظيم","wiki":"Great Wall of China"},{"name":"تاج محل","wiki":"Taj Mahal"},{"name":"ماتشو بيتشو","wiki":"Machu Picchu"},{"name":"البتراء","wiki":"Petra"},{"name":"البارثينون","wiki":"Parthenon"},{"name":"ستونهنج","wiki":"Stonehenge"},{"name":"آيا صوفيا","wiki":"Hagia Sophia"},{"name":"قصر الحمراء","wiki":"Alhambra"},{"name":"قبة الصخرة","wiki":"Dome of the Rock"},{"name":"قلعة صلاح الدين بالقاهرة","wiki":"Cairo Citadel"},{"name":"معبد الأقصر","wiki":"Luxor Temple"},{"name":"معابد أبو سمبل","wiki":"Abu Simbel"},{"name":"وادي الملوك","wiki":"Valley of the Kings"},{"name":"حجر رشيد","wiki":"Rosetta Stone"},{"name":"غرق سفينة تيتانيك","wiki":"Sinking of the Titanic"},{"name":"الحرب العالمية الأولى","wiki":"World War I"},{"name":"الحرب العالمية الثانية","wiki":"World War II"},{"name":"الثورة الفرنسية","wiki":"French Revolution"},{"name":"ثورة 25 يناير","wiki":"2011 Egyptian revolution"},{"name":"حرب أكتوبر","wiki":"Yom Kippur War"},{"name":"حرب 1967","wiki":"Six-Day War"},{"name":"الحروب الصليبية","wiki":"Crusades"},{"name":"الحضارة المصرية القديمة","wiki":"Ancient Egypt"},{"name":"الإمبراطورية الرومانية","wiki":"Roman Empire"},{"name":"الدولة العثمانية","wiki":"Ottoman Empire"}]
+[
+ {
+  "name": "الهرم الأكبر بالجيزة",
+  "wiki": "Great Pyramid of Giza"
+ },
+ {
+  "name": "أبو الهول",
+  "wiki": "Great Sphinx of Giza"
+ },
+ {
+  "name": "مكتبة الإسكندرية القديمة",
+  "wiki": "Library of Alexandria"
+ },
+ {
+  "name": "منارة الإسكندرية",
+  "wiki": "Lighthouse of Alexandria"
+ },
+ {
+  "name": "الكولوسيوم",
+  "wiki": "Colosseum"
+ },
+ {
+  "name": "سور الصين العظيم",
+  "wiki": "Great Wall of China"
+ },
+ {
+  "name": "تاج محل",
+  "wiki": "Taj Mahal"
+ },
+ {
+  "name": "ماتشو بيتشو",
+  "wiki": "Machu Picchu"
+ },
+ {
+  "name": "البتراء",
+  "wiki": "Petra"
+ },
+ {
+  "name": "البارثينون",
+  "wiki": "Parthenon"
+ },
+ {
+  "name": "ستونهنج",
+  "wiki": "Stonehenge"
+ },
+ {
+  "name": "آيا صوفيا",
+  "wiki": "Hagia Sophia"
+ },
+ {
+  "name": "قصر الحمراء",
+  "wiki": "Alhambra"
+ },
+ {
+  "name": "قبة الصخرة",
+  "wiki": "Dome of the Rock"
+ },
+ {
+  "name": "قلعة صلاح الدين بالقاهرة",
+  "wiki": "Cairo Citadel"
+ },
+ {
+  "name": "معبد الأقصر",
+  "wiki": "Luxor Temple"
+ },
+ {
+  "name": "معابد أبو سمبل",
+  "wiki": "Abu Simbel"
+ },
+ {
+  "name": "وادي الملوك",
+  "wiki": "Valley of the Kings"
+ },
+ {
+  "name": "حجر رشيد",
+  "wiki": "Rosetta Stone"
+ },
+ {
+  "name": "غرق سفينة تيتانيك",
+  "wiki": "Sinking of the Titanic"
+ },
+ {
+  "name": "الحرب العالمية الأولى",
+  "wiki": "World War I"
+ },
+ {
+  "name": "الحرب العالمية الثانية",
+  "wiki": "World War II"
+ },
+ {
+  "name": "الثورة الفرنسية",
+  "wiki": "French Revolution"
+ },
+ {
+  "name": "ثورة 25 يناير",
+  "wiki": "2011 Egyptian revolution"
+ },
+ {
+  "name": "حرب أكتوبر",
+  "wiki": "Yom Kippur War"
+ },
+ {
+  "name": "حرب 1967",
+  "wiki": "Six-Day War"
+ },
+ {
+  "name": "الحروب الصليبية",
+  "wiki": "Crusades"
+ },
+ {
+  "name": "الحضارة المصرية القديمة",
+  "wiki": "Ancient Egypt"
+ },
+ {
+  "name": "الإمبراطورية الرومانية",
+  "wiki": "Roman Empire"
+ },
+ {
+  "name": "الدولة العثمانية",
+  "wiki": "Ottoman Empire"
+ },
+ {
+  "name": "أهرامات الجيزة",
+  "wiki": "Pyramids of Giza"
+ },
+ {
+  "name": "الهرم المنحني",
+  "wiki": "Bent Pyramid"
+ },
+ {
+  "name": "معابد الكرنك",
+  "wiki": "Karnak"
+ },
+ {
+  "name": "معبد حتشبسوت",
+  "wiki": "Mortuary Temple of Hatshepsut"
+ },
+ {
+  "name": "معبد فيلة",
+  "wiki": "Philae temple complex"
+ },
+ {
+  "name": "معبد إدفو",
+  "wiki": "Temple of Edfu"
+ },
+ {
+  "name": "سقارة",
+  "wiki": "Saqqara"
+ },
+ {
+  "name": "قلعة قايتباي",
+  "wiki": "Citadel of Qaitbay"
+ },
+ {
+  "name": "مقابر كوم الشقافة",
+  "wiki": "Catacombs of Kom El Shoqafa"
+ },
+ {
+  "name": "المتحف المصري",
+  "wiki": "Egyptian Museum"
+ },
+ {
+  "name": "مقبرة توت عنخ آمون",
+  "wiki": "Tutankhamun's tomb"
+ },
+ {
+  "name": "موهينجو دارو",
+  "wiki": "Mohenjo-daro"
+ },
+ {
+  "name": "أنغكور وات",
+  "wiki": "Angkor Wat"
+ },
+ {
+  "name": "المدينة المحرمة",
+  "wiki": "Forbidden City"
+ },
+ {
+  "name": "قصر بوتالا",
+  "wiki": "Potala Palace"
+ },
+ {
+  "name": "باغان",
+  "wiki": "Bagan"
+ },
+ {
+  "name": "قلعة هيميجي",
+  "wiki": "Himeji Castle"
+ },
+ {
+  "name": "قصر غيونغبوك",
+  "wiki": "Gyeongbokgung"
+ },
+ {
+  "name": "قطب منار",
+  "wiki": "Qutb Minar"
+ },
+ {
+  "name": "برسبوليس",
+  "wiki": "Persepolis"
+ },
+ {
+  "name": "ريغستان",
+  "wiki": "Registan"
+ },
+ {
+  "name": "تشيتشن إيتزا",
+  "wiki": "Chichen Itza"
+ },
+ {
+  "name": "تيوتيهواكان",
+  "wiki": "Teotihuacan"
+ },
+ {
+  "name": "جزيرة القيامة",
+  "wiki": "Easter Island"
+ },
+ {
+  "name": "لاليبيلا",
+  "wiki": "Lalibela"
+ },
+ {
+  "name": "أكسوم",
+  "wiki": "Aksum"
+ },
+ {
+  "name": "لبدة الكبرى",
+  "wiki": "Leptis Magna"
+ },
+ {
+  "name": "بعلبك",
+  "wiki": "Baalbek"
+ },
+ {
+  "name": "قلعة الحصن",
+  "wiki": "Krak des Chevaliers"
+ },
+ {
+  "name": "قلعة حلب",
+  "wiki": "Aleppo Citadel"
+ },
+ {
+  "name": "المسجد الأقصى",
+  "wiki": "Al-Aqsa Mosque"
+ },
+ {
+  "name": "كنيسة القيامة",
+  "wiki": "Church of the Holy Sepulchre"
+ },
+ {
+  "name": "المسجد النبوي",
+  "wiki": "Al-Masjid an-Nabawi"
+ },
+ {
+  "name": "جامع الشيخ زايد الكبير",
+  "wiki": "Sheikh Zayed Grand Mosque"
+ },
+ {
+  "name": "الجامع الأزرق",
+  "wiki": "Sultan Ahmed Mosque"
+ },
+ {
+  "name": "جامع السليمانية",
+  "wiki": "Süleymaniye Mosque"
+ },
+ {
+  "name": "أكروبوليس أثينا",
+  "wiki": "Acropolis of Athens"
+ },
+ {
+  "name": "أولمبيا",
+  "wiki": "Olympia, Greece"
+ },
+ {
+  "name": "كنوسوس",
+  "wiki": "Knossos"
+ },
+ {
+  "name": "طروادة",
+  "wiki": "Troy"
+ },
+ {
+  "name": "المنتدى الروماني",
+  "wiki": "Roman Forum"
+ },
+ {
+  "name": "كاتدرائية القديس بطرس",
+  "wiki": "St. Peter's Basilica"
+ },
+ {
+  "name": "كاتدرائية فلورنسا",
+  "wiki": "Florence Cathedral"
+ },
+ {
+  "name": "كاتدرائية ميلانو",
+  "wiki": "Milan Cathedral"
+ },
+ {
+  "name": "كاتدرائية نوتردام",
+  "wiki": "Notre-Dame de Paris"
+ },
+ {
+  "name": "قصر فرساي",
+  "wiki": "Palace of Versailles"
+ },
+ {
+  "name": "ساغرادا فاميليا",
+  "wiki": "Sagrada Família"
+ },
+ {
+  "name": "جامع قرطبة",
+  "wiki": "Mosque–Cathedral of Córdoba"
+ },
+ {
+  "name": "دير وستمنستر",
+  "wiki": "Westminster Abbey"
+ },
+ {
+  "name": "بيغ بن",
+  "wiki": "Big Ben"
+ },
+ {
+  "name": "قلعة نويشفانشتاين",
+  "wiki": "Neuschwanstein Castle"
+ },
+ {
+  "name": "بوابة براندنبورغ",
+  "wiki": "Brandenburg Gate"
+ },
+ {
+  "name": "جدار برلين",
+  "wiki": "Berlin Wall"
+ },
+ {
+  "name": "جسر تشارلز",
+  "wiki": "Charles Bridge"
+ },
+ {
+  "name": "الساحة الحمراء",
+  "wiki": "Red Square"
+ },
+ {
+  "name": "متحف الإرميتاج",
+  "wiki": "Hermitage Museum"
+ },
+ {
+  "name": "معسكر أوشفيتز",
+  "wiki": "Auschwitz concentration camp"
+ },
+ {
+  "name": "جبل راشمور",
+  "wiki": "Mount Rushmore"
+ },
+ {
+  "name": "مبنى إمباير ستيت",
+  "wiki": "Empire State Building"
+ },
+ {
+  "name": "مبنى الكابيتول",
+  "wiki": "United States Capitol"
+ },
+ {
+  "name": "قصف هيروشيما وناغازاكي",
+  "wiki": "Atomic bombings of Hiroshima and Nagasaki"
+ },
+ {
+  "name": "معركة ستالينغراد",
+  "wiki": "Battle of Stalingrad"
+ },
+ {
+  "name": "معركة واترلو",
+  "wiki": "Battle of Waterloo"
+ },
+ {
+  "name": "معركة ثيرموبيلاي",
+  "wiki": "Battle of Thermopylae"
+ },
+ {
+  "name": "معركة حطين",
+  "wiki": "Battle of Hattin"
+ },
+ {
+  "name": "معركة عين جالوت",
+  "wiki": "Battle of Ain Jalut"
+ },
+ {
+  "name": "سقوط القسطنطينية",
+  "wiki": "Fall of Constantinople"
+ },
+ {
+  "name": "الكساد الكبير",
+  "wiki": "Great Depression"
+ },
+ {
+  "name": "الحرب الكورية",
+  "wiki": "Korean War"
+ },
+ {
+  "name": "حرب فيتنام",
+  "wiki": "Vietnam War"
+ },
+ {
+  "name": "حرب العراق",
+  "wiki": "Iraq War"
+ },
+ {
+  "name": "حرب الاستقلال الأمريكية",
+  "wiki": "American Revolutionary War"
+ },
+ {
+  "name": "الإمبراطورية المغولية",
+  "wiki": "Mongol Empire"
+ },
+ {
+  "name": "الإمبراطورية الأخمينية",
+  "wiki": "Achaemenid Empire"
+ },
+ {
+  "name": "اليونان القديمة",
+  "wiki": "Ancient Greece"
+ },
+ {
+  "name": "إمبراطورية الإنكا",
+  "wiki": "Inca Empire"
+ },
+ {
+  "name": "بلاد الرافدين",
+  "wiki": "Mesopotamia"
+ },
+ {
+  "name": "آشور",
+  "wiki": "Assyria"
+ },
+ {
+  "name": "الدولة الأموية",
+  "wiki": "Umayyad Caliphate"
+ },
+ {
+  "name": "الدولة الفاطمية",
+  "wiki": "Fatimid Caliphate"
+ },
+ {
+  "name": "الأندلس",
+  "wiki": "Al-Andalus"
+ },
+ {
+  "name": "أسرة تشينغ",
+  "wiki": "Qing dynasty"
+ },
+ {
+  "name": "عصر النهضة",
+  "wiki": "Renaissance"
+ },
+ {
+  "name": "عصر الاكتشافات",
+  "wiki": "Age of Discovery"
+ },
+ {
+  "name": "الهبوط على القمر",
+  "wiki": "Moon landing"
+ },
+ {
+  "name": "كارثة تشيرنوبيل",
+  "wiki": "Chernobyl disaster"
+ },
+ {
+  "name": "حريق لندن الكبير",
+  "wiki": "Great Fire of London"
+ },
+ {
+  "name": "الإنفلونزا الإسبانية",
+  "wiki": "Spanish flu"
+ },
+ {
+  "name": "أزمة السويس",
+  "wiki": "Suez Crisis"
+ },
+ {
+  "name": "قناة بنما",
+  "wiki": "Panama Canal"
+ }
+]

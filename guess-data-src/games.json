@@ -1,122 +1,478 @@
 [
-  {
-    "name": "ماين كرافت",
-    "wiki": "Minecraft"
-  },
-  {
-    "name": "جراند ثفت أوتو 5",
-    "wiki": "Grand Theft Auto V"
-  },
-  {
-    "name": "فورتنايت",
-    "wiki": "Fortnite"
-  },
-  {
-    "name": "EA FC 24",
-    "wiki": "EA Sports FC 24"
-  },
-  {
-    "name": "كول أوف ديوتي",
-    "wiki": "Call of Duty"
-  },
-  {
-    "name": "ببجي",
-    "wiki": "PUBG: Battlegrounds"
-  },
-  {
-    "name": "ليج أوف ليجندز",
-    "wiki": "League of Legends"
-  },
-  {
-    "name": "فالورانت",
-    "wiki": "Valorant"
-  },
-  {
-    "name": "كاونتر سترايك 2",
-    "wiki": "Counter-Strike 2"
-  },
-  {
-    "name": "أمونج أس",
-    "wiki": "Among Us"
-  },
-  {
-    "name": "روبلوكس",
-    "wiki": "Roblox"
-  },
-  {
-    "name": "ذا ويتشر 3",
-    "wiki": "The Witcher 3: Wild Hunt"
-  },
-  {
-    "name": "ريد ديد ريدمبشن 2",
-    "wiki": "Red Dead Redemption 2"
-  },
-  {
-    "name": "جود أوف وور راجناروك",
-    "wiki": "God of War Ragnarök"
-  },
-  {
-    "name": "إلدن رينج",
-    "wiki": "Elden Ring"
-  },
-  {
-    "name": "ماريو",
-    "wiki": "Mario"
-  },
-  {
-    "name": "سونيك",
-    "wiki": "Sonic the Hedgehog (character)"
-  },
-  {
-    "name": "لينك",
-    "wiki": "Link (The Legend of Zelda)"
-  },
-  {
-    "name": "بيكاتشو",
-    "wiki": "Pikachu"
-  },
-  {
-    "name": "لارا كروفت",
-    "wiki": "Lara Croft"
-  },
-  {
-    "name": "كريتوس",
-    "wiki": "Kratos (God of War)"
-  },
-  {
-    "name": "جيرالت",
-    "wiki": "Geralt of Rivia"
-  },
-  {
-    "name": "ماستر تشيف",
-    "wiki": "Master Chief (Halo)"
-  },
-  {
-    "name": "باك مان",
-    "wiki": "Pac-Man"
-  },
-  {
-    "name": "تتريس",
-    "wiki": "Tetris"
-  },
-  {
-    "name": "كلاش أوف كلانس",
-    "wiki": "Clash of Clans"
-  },
-  {
-    "name": "كاندي كراش",
-    "wiki": "Candy Crush Saga"
-  },
-  {
-    "name": "ذا سيمز",
-    "wiki": "The Sims"
-  },
-  {
-    "name": "أساسنز كريد",
-    "wiki": "Assassin's Creed"
-  },
-  {
-    "name": "ريزيدنت إيفل",
-    "wiki": "Resident Evil"
-  }
+ {
+  "name": "ماين كرافت",
+  "wiki": "Minecraft"
+ },
+ {
+  "name": "جراند ثفت أوتو 5",
+  "wiki": "Grand Theft Auto V"
+ },
+ {
+  "name": "فورتنايت",
+  "wiki": "Fortnite"
+ },
+ {
+  "name": "EA FC 24",
+  "wiki": "EA Sports FC 24"
+ },
+ {
+  "name": "كول أوف ديوتي",
+  "wiki": "Call of Duty"
+ },
+ {
+  "name": "ببجي",
+  "wiki": "PUBG: Battlegrounds"
+ },
+ {
+  "name": "ليج أوف ليجندز",
+  "wiki": "League of Legends"
+ },
+ {
+  "name": "فالورانت",
+  "wiki": "Valorant"
+ },
+ {
+  "name": "كاونتر سترايك 2",
+  "wiki": "Counter-Strike 2"
+ },
+ {
+  "name": "أمونج أس",
+  "wiki": "Among Us"
+ },
+ {
+  "name": "روبلوكس",
+  "wiki": "Roblox"
+ },
+ {
+  "name": "ذا ويتشر 3",
+  "wiki": "The Witcher 3: Wild Hunt"
+ },
+ {
+  "name": "ريد ديد ريدمبشن 2",
+  "wiki": "Red Dead Redemption 2"
+ },
+ {
+  "name": "جود أوف وور راجناروك",
+  "wiki": "God of War Ragnarök"
+ },
+ {
+  "name": "إلدن رينج",
+  "wiki": "Elden Ring"
+ },
+ {
+  "name": "ماريو",
+  "wiki": "Mario"
+ },
+ {
+  "name": "سونيك",
+  "wiki": "Sonic the Hedgehog (character)"
+ },
+ {
+  "name": "لينك",
+  "wiki": "Link (The Legend of Zelda)"
+ },
+ {
+  "name": "بيكاتشو",
+  "wiki": "Pikachu"
+ },
+ {
+  "name": "لارا كروفت",
+  "wiki": "Lara Croft"
+ },
+ {
+  "name": "كريتوس",
+  "wiki": "Kratos (God of War)"
+ },
+ {
+  "name": "جيرالت",
+  "wiki": "Geralt of Rivia"
+ },
+ {
+  "name": "ماستر تشيف",
+  "wiki": "Master Chief (Halo)"
+ },
+ {
+  "name": "باك مان",
+  "wiki": "Pac-Man"
+ },
+ {
+  "name": "تتريس",
+  "wiki": "Tetris"
+ },
+ {
+  "name": "كلاش أوف كلانس",
+  "wiki": "Clash of Clans"
+ },
+ {
+  "name": "كاندي كراش",
+  "wiki": "Candy Crush Saga"
+ },
+ {
+  "name": "ذا سيمز",
+  "wiki": "The Sims"
+ },
+ {
+  "name": "أساسنز كريد",
+  "wiki": "Assassin's Creed"
+ },
+ {
+  "name": "ريزيدنت إيفل",
+  "wiki": "Resident Evil"
+ },
+ {
+  "name": "جي تي أي: سان أندرياس",
+  "wiki": "Grand Theft Auto: San Andreas"
+ },
+ {
+  "name": "جي تي أي 6",
+  "wiki": "Grand Theft Auto VI"
+ },
+ {
+  "name": "أبيكس ليجندز",
+  "wiki": "Apex Legends"
+ },
+ {
+  "name": "أوفرواتش 2",
+  "wiki": "Overwatch 2"
+ },
+ {
+  "name": "روكيت ليج",
+  "wiki": "Rocket League"
+ },
+ {
+  "name": "فول جايز",
+  "wiki": "Fall Guys"
+ },
+ {
+  "name": "جينشين إمباكت",
+  "wiki": "Genshin Impact"
+ },
+ {
+  "name": "هونكاي: ستار ريل",
+  "wiki": "Honkai: Star Rail"
+ },
+ {
+  "name": "دوتا 2",
+  "wiki": "Dota 2"
+ },
+ {
+  "name": "كاونتر سترايك: جلوبال أوفينسيف",
+  "wiki": "Counter-Strike: Global Offensive"
+ },
+ {
+  "name": "رينبو سيكس سيج",
+  "wiki": "Tom Clancy's Rainbow Six Siege"
+ },
+ {
+  "name": "باتلفيلد 4",
+  "wiki": "Battlefield 4"
+ },
+ {
+  "name": "فري فاير",
+  "wiki": "Free Fire (video game)"
+ },
+ {
+  "name": "موبايل ليجندز",
+  "wiki": "Mobile Legends: Bang Bang"
+ },
+ {
+  "name": "كلاش رويال",
+  "wiki": "Clash Royale"
+ },
+ {
+  "name": "براول ستارز",
+  "wiki": "Brawl Stars"
+ },
+ {
+  "name": "سابواي سيرفرز",
+  "wiki": "Subway Surfers"
+ },
+ {
+  "name": "تمبل رن",
+  "wiki": "Temple Run"
+ },
+ {
+  "name": "أنجري بيردز",
+  "wiki": "Angry Birds"
+ },
+ {
+  "name": "بلانتس ضد الزومبيز",
+  "wiki": "Plants vs. Zombies"
+ },
+ {
+  "name": "جيومتري داش",
+  "wiki": "Geometry Dash"
+ },
+ {
+  "name": "فايف نايتس آت فريديز",
+  "wiki": "Five Nights at Freddy's"
+ },
+ {
+  "name": "أندرتيل",
+  "wiki": "Undertale"
+ },
+ {
+  "name": "هولو نايت",
+  "wiki": "Hollow Knight"
+ },
+ {
+  "name": "سيليست",
+  "wiki": "Celeste (video game)"
+ },
+ {
+  "name": "ستارديو فالي",
+  "wiki": "Stardew Valley"
+ },
+ {
+  "name": "تيراريا",
+  "wiki": "Terraria"
+ },
+ {
+  "name": "زيلدا: بريث أوف ذا وايلد",
+  "wiki": "The Legend of Zelda: Breath of the Wild"
+ },
+ {
+  "name": "بوكيمون جو",
+  "wiki": "Pokémon Go"
+ },
+ {
+  "name": "سوبر ماريو أوديسي",
+  "wiki": "Super Mario Odyssey"
+ },
+ {
+  "name": "ماريو كارت 8",
+  "wiki": "Mario Kart 8"
+ },
+ {
+  "name": "سوبر سماش براذرز ألتميت",
+  "wiki": "Super Smash Bros. Ultimate"
+ },
+ {
+  "name": "جود أوف وور (2018)",
+  "wiki": "God of War (2018 video game)"
+ },
+ {
+  "name": "سبايدرمان (لعبة مارفل)",
+  "wiki": "Marvel's Spider-Man"
+ },
+ {
+  "name": "باتمان: أركام نايت",
+  "wiki": "Batman: Arkham Knight"
+ },
+ {
+  "name": "ذا لاست أوف أس (اللعبة)",
+  "wiki": "The Last of Us"
+ },
+ {
+  "name": "أنشارتد 4",
+  "wiki": "Uncharted 4: A Thief's End"
+ },
+ {
+  "name": "جوست أوف تسوشيما",
+  "wiki": "Ghost of Tsushima"
+ },
+ {
+  "name": "هورايزن زيرو داون",
+  "wiki": "Horizon Zero Dawn"
+ },
+ {
+  "name": "سايبربانك 2077",
+  "wiki": "Cyberpunk 2077"
+ },
+ {
+  "name": "بالدورز جيت 3",
+  "wiki": "Baldur's Gate 3"
+ },
+ {
+  "name": "هوجوارتس ليجاسي",
+  "wiki": "Hogwarts Legacy"
+ },
+ {
+  "name": "دارك سولز",
+  "wiki": "Dark Souls"
+ },
+ {
+  "name": "سيكيرو",
+  "wiki": "Sekiro: Shadows Die Twice"
+ },
+ {
+  "name": "بلودبورن",
+  "wiki": "Bloodborne"
+ },
+ {
+  "name": "ديفل ماي كراي 5",
+  "wiki": "Devil May Cry 5"
+ },
+ {
+  "name": "ميتال جير سوليد",
+  "wiki": "Metal Gear Solid"
+ },
+ {
+  "name": "فاينل فانتسي 7",
+  "wiki": "Final Fantasy VII"
+ },
+ {
+  "name": "بيرسونا 5",
+  "wiki": "Persona 5"
+ },
+ {
+  "name": "نير أوتوماتا",
+  "wiki": "NieR: Automata"
+ },
+ {
+  "name": "ديث ستراندنج",
+  "wiki": "Death Stranding"
+ },
+ {
+  "name": "ديترويت: بيكام هيومان",
+  "wiki": "Detroit: Become Human"
+ },
+ {
+  "name": "إت تيكس تو",
+  "wiki": "It Takes Two (video game)"
+ },
+ {
+  "name": "بورتال 2",
+  "wiki": "Portal 2"
+ },
+ {
+  "name": "هاف لايف 2",
+  "wiki": "Half-Life 2"
+ },
+ {
+  "name": "دووم",
+  "wiki": "Doom (2016 video game)"
+ },
+ {
+  "name": "مورتال كومبات 11",
+  "wiki": "Mortal Kombat 11"
+ },
+ {
+  "name": "ستريت فايتر 6",
+  "wiki": "Street Fighter 6"
+ },
+ {
+  "name": "تيكن 8",
+  "wiki": "Tekken 8"
+ },
+ {
+  "name": "لويجي",
+  "wiki": "Luigi"
+ },
+ {
+  "name": "الأميرة بيتش",
+  "wiki": "Princess Peach"
+ },
+ {
+  "name": "باوزر",
+  "wiki": "Bowser"
+ },
+ {
+  "name": "دونكي كونج",
+  "wiki": "Donkey Kong (character)"
+ },
+ {
+  "name": "كيربي",
+  "wiki": "Kirby (character)"
+ },
+ {
+  "name": "ساموس أران",
+  "wiki": "Samus Aran"
+ },
+ {
+  "name": "الأميرة زيلدا",
+  "wiki": "Zelda (The Legend of Zelda)"
+ },
+ {
+  "name": "تشاريزارد",
+  "wiki": "Charizard"
+ },
+ {
+  "name": "إيفي",
+  "wiki": "Eevee"
+ },
+ {
+  "name": "ستيف (ماين كرافت)",
+  "wiki": "Steve (Minecraft)"
+ },
+ {
+  "name": "كريبر (ماين كرافت)",
+  "wiki": "Creeper (Minecraft)"
+ },
+ {
+  "name": "آرثر مورجان",
+  "wiki": "Arthur Morgan"
+ },
+ {
+  "name": "جون مارستون",
+  "wiki": "John Marston"
+ },
+ {
+  "name": "إيلي (ذا لاست أوف أس)",
+  "wiki": "Ellie (The Last of Us)"
+ },
+ {
+  "name": "جويل (ذا لاست أوف أس)",
+  "wiki": "Joel (The Last of Us)"
+ },
+ {
+  "name": "ناثان دريك",
+  "wiki": "Nathan Drake"
+ },
+ {
+  "name": "ألوي",
+  "wiki": "Aloy"
+ },
+ {
+  "name": "جين ساكاي",
+  "wiki": "Jin Sakai"
+ },
+ {
+  "name": "كلاود سترايف",
+  "wiki": "Cloud Strife"
+ },
+ {
+  "name": "سيفروث",
+  "wiki": "Sephiroth"
+ },
+ {
+  "name": "دانتي (ديفل ماي كراي)",
+  "wiki": "Dante (Devil May Cry)"
+ },
+ {
+  "name": "فيرجيل (ديفل ماي كراي)",
+  "wiki": "Vergil (Devil May Cry)"
+ },
+ {
+  "name": "سوليد سنيك",
+  "wiki": "Solid Snake"
+ },
+ {
+  "name": "ريو (ستريت فايتر)",
+  "wiki": "Ryu (Street Fighter)"
+ },
+ {
+  "name": "تشون لي",
+  "wiki": "Chun-Li"
+ },
+ {
+  "name": "سكوربيون (مورتال كومبات)",
+  "wiki": "Scorpion (Mortal Kombat)"
+ },
+ {
+  "name": "سب زيرو (مورتال كومبات)",
+  "wiki": "Sub-Zero (Mortal Kombat)"
+ },
+ {
+  "name": "جينكس (ليج أوف ليجندز)",
+  "wiki": "Jinx (League of Legends)"
+ },
+ {
+  "name": "ياسو (ليج أوف ليجندز)",
+  "wiki": "Yasuo"
+ },
+ {
+  "name": "إتسيو أوديتوري",
+  "wiki": "Ezio Auditore da Firenze"
+ }
 ]

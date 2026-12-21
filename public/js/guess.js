@@ -32,7 +32,7 @@ const GuessUI = {
         <div class="guess-side-name">${s === 'A' ? '🅰️' : '🅱️'} ${escapeHtml(d.name)}</div>
         <div class="guess-score">${d.score}</div>
         <div class="guess-side-meta">راوندات: ${d.roundsWon} · أسئلة الراوند: ${d.questions}<br>
-        ${d.cards.hint ? '💡' : '🚫💡'} ${d.cards.triple ? '🔥' : '🚫🔥'}${d.players.length > 1 || st.mode === 'team' ? '<br>' + d.players.map(escapeHtml).join('، ') : ''}</div>
+        🎯 تخمينات: ${d.guessesLeft}/${st.maxGuesses}<br>${d.cards.hint ? '💡' : '🚫💡'} ${d.cards.triple ? '🔥' : '🚫🔥'}${d.players.length > 1 || st.mode === 'team' ? '<br>' + d.players.map(escapeHtml).join('، ') : ''}</div>
       </div>`;
     };
     $('guessBoard').innerHTML = sideCard('A') +
@@ -85,6 +85,9 @@ const GuessUI = {
         if (left <= 0) clearInterval(this.timerInt);
       };
       tick(); this.timerInt = setInterval(tick, 100);
+    } else if (st.timerPausedMs != null && st.phase === 'playing') {
+      timerEl.textContent = `⏸️ ${(st.timerPausedMs / 1000).toFixed(1)}`;
+      timerEl.classList.remove('hidden');
     } else timerEl.classList.add('hidden');
 
     // ---- action area by role ----
@@ -98,15 +101,19 @@ const GuessUI = {
           A.push(`<button class="btn go" onclick="App.action('refJudge',{correct:true})">🎯 صح!</button>`);
           A.push(`<button class="btn danger" onclick="App.action('refJudge',{correct:false})">❌ غلط</button>`);
         } else if (!pend && !st.hintDemand) {
-          A.push(`<button class="btn danger" onclick="App.action('refTimer')">⏰ شغّل تايمر الـ5 ثواني</button>`);
+          if (st.timerEndsAt) A.push(`<button class="btn" onclick="App.action('refPauseTimer')">⏸️ وقّف التايمر</button>`);
+          else if (st.timerPausedMs != null) A.push(`<button class="btn go" onclick="App.action('refResumeTimer')">▶️ كمّل التايمر</button>`);
+          else A.push(`<button class="btn danger" onclick="App.action('refTimer')">⏰ شغّل تايمر الـ5 ثواني</button>`);
         }
         A.push(`<button class="btn small" onclick="GuessUI.endRound()">🏁 إنهاء الراوند</button>`);
       }
       if (myTurn && !pend && !st.hintDemand) {
         A.push(`<div class="guess-input-row"><input id="guessAskInput" maxlength="200" placeholder="سؤال أيوه/لأ…">
           <button class="btn go" onclick="GuessUI.ask()">❓ اسأل</button></div>`);
-        A.push(`<div class="guess-input-row"><input id="guessGuessInput" maxlength="120" placeholder="تخمينك النهائي…">
-          <button class="btn" onclick="GuessUI.guess()">🎯 خمّن</button></div>`);
+        if (st.sides[mySide].guessesLeft > 0)
+          A.push(`<div class="guess-input-row"><input id="guessGuessInput" maxlength="120" placeholder="تخمينك النهائي… (باقي ${st.sides[mySide].guessesLeft})">
+            <button class="btn" onclick="GuessUI.guess()">🎯 خمّن</button></div>`);
+        else A.push('<p class="hint">🎯 تخميناتك خلصت في الراوند ده — اسأل بس</p>');
         const cards = st.sides[mySide].cards;
         A.push(`<div class="guess-cards">
           <button class="btn small" ${cards.hint ? '' : 'disabled'} onclick="App.action('useCard',{card:'hint'})">💡 إجبار تلميح ${cards.hint ? '(مرة واحدة)' : '(اتستخدم)'}</button>
@@ -149,7 +156,7 @@ const GuessUI = {
   ask() { const v = $('guessAskInput').value.trim(); if (v) App.action('ask', { text: v }); },
   guess() {
     const v = $('guessGuessInput').value.trim();
-    if (v && confirm(`تخمينك النهائي: «${v}»؟ لو غلط الدور هيروح.`)) App.action('guess', { text: v });
+    if (v && confirm(`تخمينك النهائي: «${v}»؟ لو غلط هيتحرق تخمين والدور هيروح.`)) App.action('guess', { text: v });
   },
   hint() { const v = $('guessHintInput').value.trim(); if (v) App.action('giveHint', { text: v }); },
   endRound() {

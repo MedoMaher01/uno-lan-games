@@ -1,122 +1,478 @@
 [
-  {
-    "name": "محمد صلاح",
-    "wiki": "Mohamed Salah"
-  },
-  {
-    "name": "ليونيل ميسي",
-    "wiki": "Lionel Messi"
-  },
-  {
-    "name": "كريستيانو رونالدو",
-    "wiki": "Cristiano Ronaldo"
-  },
-  {
-    "name": "كيليان مبابي",
-    "wiki": "Kylian Mbappé"
-  },
-  {
-    "name": "إيرلينج هالاند",
-    "wiki": "Erling Haaland"
-  },
-  {
-    "name": "نيمار",
-    "wiki": "Neymar"
-  },
-  {
-    "name": "كريم بنزيما",
-    "wiki": "Karim Benzema"
-  },
-  {
-    "name": "كيفن دي بروين",
-    "wiki": "Kevin De Bruyne"
-  },
-  {
-    "name": "فينيسيوس جونيور",
-    "wiki": "Vinícius Júnior"
-  },
-  {
-    "name": "لامين يامال",
-    "wiki": "Lamine Yamal"
-  },
-  {
-    "name": "جود بيلينجهام",
-    "wiki": "Jude Bellingham"
-  },
-  {
-    "name": "هاري كين",
-    "wiki": "Harry Kane"
-  },
-  {
-    "name": "روبرت ليفاندوفسكي",
-    "wiki": "Robert Lewandowski"
-  },
-  {
-    "name": "محمد أبو تريكة",
-    "wiki": "Mohamed Aboutrika"
-  },
-  {
-    "name": "زين الدين زيدان",
-    "wiki": "Zinedine Zidane"
-  },
-  {
-    "name": "رونالدينيو",
-    "wiki": "Ronaldinho"
-  },
-  {
-    "name": "رونالدو الظاهرة",
-    "wiki": "Ronaldo Nazário"
-  },
-  {
-    "name": "دييجو مارادونا",
-    "wiki": "Diego Maradona"
-  },
-  {
-    "name": "بيليه",
-    "wiki": "Pelé"
-  },
-  {
-    "name": "أشرف حكيمي",
-    "wiki": "Achraf Hakimi"
-  },
-  {
-    "name": "ريال مدريد",
-    "wiki": "Real Madrid CF"
-  },
-  {
-    "name": "برشلونة",
-    "wiki": "FC Barcelona"
-  },
-  {
-    "name": "ليفربول",
-    "wiki": "Liverpool F.C."
-  },
-  {
-    "name": "مانشستر سيتي",
-    "wiki": "Manchester City F.C."
-  },
-  {
-    "name": "الأهلي",
-    "wiki": "Al Ahly SC"
-  },
-  {
-    "name": "الزمالك",
-    "wiki": "Zamalek SC"
-  },
-  {
-    "name": "منتخب مصر",
-    "wiki": "Egypt national football team"
-  },
-  {
-    "name": "منتخب الأرجنتين",
-    "wiki": "Argentina national football team"
-  },
-  {
-    "name": "كأس العالم",
-    "wiki": "FIFA World Cup"
-  },
-  {
-    "name": "دوري أبطال أوروبا",
-    "wiki": "UEFA Champions League"
-  }
+ {
+  "name": "محمد صلاح",
+  "wiki": "Mohamed Salah"
+ },
+ {
+  "name": "ليونيل ميسي",
+  "wiki": "Lionel Messi"
+ },
+ {
+  "name": "كريستيانو رونالدو",
+  "wiki": "Cristiano Ronaldo"
+ },
+ {
+  "name": "كيليان مبابي",
+  "wiki": "Kylian Mbappé"
+ },
+ {
+  "name": "إيرلينج هالاند",
+  "wiki": "Erling Haaland"
+ },
+ {
+  "name": "نيمار",
+  "wiki": "Neymar"
+ },
+ {
+  "name": "كريم بنزيما",
+  "wiki": "Karim Benzema"
+ },
+ {
+  "name": "كيفن دي بروين",
+  "wiki": "Kevin De Bruyne"
+ },
+ {
+  "name": "فينيسيوس جونيور",
+  "wiki": "Vinícius Júnior"
+ },
+ {
+  "name": "لامين يامال",
+  "wiki": "Lamine Yamal"
+ },
+ {
+  "name": "جود بيلينجهام",
+  "wiki": "Jude Bellingham"
+ },
+ {
+  "name": "هاري كين",
+  "wiki": "Harry Kane"
+ },
+ {
+  "name": "روبرت ليفاندوفسكي",
+  "wiki": "Robert Lewandowski"
+ },
+ {
+  "name": "محمد أبو تريكة",
+  "wiki": "Mohamed Aboutrika"
+ },
+ {
+  "name": "زين الدين زيدان",
+  "wiki": "Zinedine Zidane"
+ },
+ {
+  "name": "رونالدينيو",
+  "wiki": "Ronaldinho"
+ },
+ {
+  "name": "رونالدو الظاهرة",
+  "wiki": "Ronaldo Nazário"
+ },
+ {
+  "name": "دييجو مارادونا",
+  "wiki": "Diego Maradona"
+ },
+ {
+  "name": "بيليه",
+  "wiki": "Pelé"
+ },
+ {
+  "name": "أشرف حكيمي",
+  "wiki": "Achraf Hakimi"
+ },
+ {
+  "name": "ريال مدريد",
+  "wiki": "Real Madrid CF"
+ },
+ {
+  "name": "برشلونة",
+  "wiki": "FC Barcelona"
+ },
+ {
+  "name": "ليفربول",
+  "wiki": "Liverpool F.C."
+ },
+ {
+  "name": "مانشستر سيتي",
+  "wiki": "Manchester City F.C."
+ },
+ {
+  "name": "الأهلي",
+  "wiki": "Al Ahly SC"
+ },
+ {
+  "name": "الزمالك",
+  "wiki": "Zamalek SC"
+ },
+ {
+  "name": "منتخب مصر",
+  "wiki": "Egypt national football team"
+ },
+ {
+  "name": "منتخب الأرجنتين",
+  "wiki": "Argentina national football team"
+ },
+ {
+  "name": "كأس العالم",
+  "wiki": "FIFA World Cup"
+ },
+ {
+  "name": "دوري أبطال أوروبا",
+  "wiki": "UEFA Champions League"
+ },
+ {
+  "name": "عمر مرموش",
+  "wiki": "Omar Marmoush"
+ },
+ {
+  "name": "محمود تريزيجيه",
+  "wiki": "Mahmoud Trezeguet"
+ },
+ {
+  "name": "أحمد حجازي",
+  "wiki": "Ahmed Hegazi"
+ },
+ {
+  "name": "محمد الشناوي",
+  "wiki": "Mohamed El Shenawy"
+ },
+ {
+  "name": "إمام عاشور",
+  "wiki": "Emam Ashour"
+ },
+ {
+  "name": "عبد الله السعيد",
+  "wiki": "Abdallah El Said"
+ },
+ {
+  "name": "شيكابالا",
+  "wiki": "Shikabala"
+ },
+ {
+  "name": "حسام حسن",
+  "wiki": "Hossam Hassan"
+ },
+ {
+  "name": "عصام الحضري",
+  "wiki": "Essam El Hadary"
+ },
+ {
+  "name": "وائل جمعة",
+  "wiki": "Wael Gomaa"
+ },
+ {
+  "name": "عمرو زكي",
+  "wiki": "Amr Zaki"
+ },
+ {
+  "name": "ميدو",
+  "wiki": "Mido (footballer)"
+ },
+ {
+  "name": "رياض محرز",
+  "wiki": "Riyad Mahrez"
+ },
+ {
+  "name": "ياسين بونو",
+  "wiki": "Yassine Bounou"
+ },
+ {
+  "name": "حكيم زياش",
+  "wiki": "Hakim Ziyech"
+ },
+ {
+  "name": "يوسف النصيري",
+  "wiki": "Youssef En-Nesyri"
+ },
+ {
+  "name": "ساديو ماني",
+  "wiki": "Sadio Mané"
+ },
+ {
+  "name": "سالم الدوسري",
+  "wiki": "Salem Al-Dawsari"
+ },
+ {
+  "name": "أكرم عفيف",
+  "wiki": "Akram Afif"
+ },
+ {
+  "name": "بوكايو ساكا",
+  "wiki": "Bukayo Saka"
+ },
+ {
+  "name": "كول بالمر",
+  "wiki": "Cole Palmer"
+ },
+ {
+  "name": "فيل فودين",
+  "wiki": "Phil Foden"
+ },
+ {
+  "name": "رودري",
+  "wiki": "Rodri"
+ },
+ {
+  "name": "ديكلان رايس",
+  "wiki": "Declan Rice"
+ },
+ {
+  "name": "ترينت ألكسندر أرنولد",
+  "wiki": "Trent Alexander-Arnold"
+ },
+ {
+  "name": "فيرجيل فان دايك",
+  "wiki": "Virgil van Dijk"
+ },
+ {
+  "name": "أليسون بيكر",
+  "wiki": "Alisson Becker"
+ },
+ {
+  "name": "تيبو كورتوا",
+  "wiki": "Thibaut Courtois"
+ },
+ {
+  "name": "مانويل نوير",
+  "wiki": "Manuel Neuer"
+ },
+ {
+  "name": "روبن دياز",
+  "wiki": "Rúben Dias"
+ },
+ {
+  "name": "ويليام ساليبا",
+  "wiki": "William Saliba"
+ },
+ {
+  "name": "ألفونسو ديفيز",
+  "wiki": "Alphonso Davies"
+ },
+ {
+  "name": "يوشوا كيميش",
+  "wiki": "Joshua Kimmich"
+ },
+ {
+  "name": "جمال موسيالا",
+  "wiki": "Jamal Musiala"
+ },
+ {
+  "name": "فلوريان فيرتز",
+  "wiki": "Florian Wirtz"
+ },
+ {
+  "name": "فيديريكو فالفيردي",
+  "wiki": "Federico Valverde"
+ },
+ {
+  "name": "لوكا مودريتش",
+  "wiki": "Luka Modrić"
+ },
+ {
+  "name": "توني كروس",
+  "wiki": "Toni Kroos"
+ },
+ {
+  "name": "بيدري",
+  "wiki": "Pedri"
+ },
+ {
+  "name": "جافي",
+  "wiki": "Gavi (footballer)"
+ },
+ {
+  "name": "رافينيا",
+  "wiki": "Raphinha"
+ },
+ {
+  "name": "أنطوان جريزمان",
+  "wiki": "Antoine Griezmann"
+ },
+ {
+  "name": "لاوتارو مارتينيز",
+  "wiki": "Lautaro Martínez"
+ },
+ {
+  "name": "فيكتور أوسيمين",
+  "wiki": "Victor Osimhen"
+ },
+ {
+  "name": "رافائيل لياو",
+  "wiki": "Rafael Leão"
+ },
+ {
+  "name": "سون هيونج مين",
+  "wiki": "Son Heung-min"
+ },
+ {
+  "name": "برونو فيرنانديز",
+  "wiki": "Bruno Fernandes"
+ },
+ {
+  "name": "برناردو سيلفا",
+  "wiki": "Bernardo Silva"
+ },
+ {
+  "name": "نجولو كانتي",
+  "wiki": "N'Golo Kanté"
+ },
+ {
+  "name": "أنخيل دي ماريا",
+  "wiki": "Ángel Di María"
+ },
+ {
+  "name": "باولو ديبالا",
+  "wiki": "Paulo Dybala"
+ },
+ {
+  "name": "لويس سواريز",
+  "wiki": "Luis Suárez (Uruguayan footballer)"
+ },
+ {
+  "name": "سيرخيو راموس",
+  "wiki": "Sergio Ramos"
+ },
+ {
+  "name": "أندريس إنييستا",
+  "wiki": "Andrés Iniesta"
+ },
+ {
+  "name": "تشافي",
+  "wiki": "Xavi"
+ },
+ {
+  "name": "إيكر كاسياس",
+  "wiki": "Iker Casillas"
+ },
+ {
+  "name": "جيانلويجي بوفون",
+  "wiki": "Gianluigi Buffon"
+ },
+ {
+  "name": "أندريا بيرلو",
+  "wiki": "Andrea Pirlo"
+ },
+ {
+  "name": "فرانشيسكو توتي",
+  "wiki": "Francesco Totti"
+ },
+ {
+  "name": "باولو مالديني",
+  "wiki": "Paolo Maldini"
+ },
+ {
+  "name": "ديفيد بيكهام",
+  "wiki": "David Beckham"
+ },
+ {
+  "name": "ستيفن جيرارد",
+  "wiki": "Steven Gerrard"
+ },
+ {
+  "name": "واين روني",
+  "wiki": "Wayne Rooney"
+ },
+ {
+  "name": "تييري هنري",
+  "wiki": "Thierry Henry"
+ },
+ {
+  "name": "يوهان كرويف",
+  "wiki": "Johan Cruyff"
+ },
+ {
+  "name": "جاريث بيل",
+  "wiki": "Gareth Bale"
+ },
+ {
+  "name": "إيدين هازارد",
+  "wiki": "Eden Hazard"
+ },
+ {
+  "name": "زلاتان إبراهيموفيتش",
+  "wiki": "Zlatan Ibrahimović"
+ },
+ {
+  "name": "كاكا",
+  "wiki": "Kaká"
+ },
+ {
+  "name": "مانشستر يونايتد",
+  "wiki": "Manchester United F.C."
+ },
+ {
+  "name": "أرسنال",
+  "wiki": "Arsenal F.C."
+ },
+ {
+  "name": "تشيلسي",
+  "wiki": "Chelsea F.C."
+ },
+ {
+  "name": "الهلال السعودي",
+  "wiki": "Al-Hilal SFC"
+ },
+ {
+  "name": "بايرن ميونخ",
+  "wiki": "Bayern Munich"
+ },
+ {
+  "name": "بوروسيا دورتموند",
+  "wiki": "Borussia Dortmund"
+ },
+ {
+  "name": "باريس سان جيرمان",
+  "wiki": "Paris Saint-Germain F.C."
+ },
+ {
+  "name": "يوفنتوس",
+  "wiki": "Juventus FC"
+ },
+ {
+  "name": "إيه سي ميلان",
+  "wiki": "AC Milan"
+ },
+ {
+  "name": "إنتر ميلان",
+  "wiki": "Inter Milan"
+ },
+ {
+  "name": "أتلتيكو مدريد",
+  "wiki": "Atlético Madrid"
+ },
+ {
+  "name": "النصر السعودي",
+  "wiki": "Al Nassr FC"
+ },
+ {
+  "name": "منتخب البرازيل",
+  "wiki": "Brazil national football team"
+ },
+ {
+  "name": "منتخب فرنسا",
+  "wiki": "France national football team"
+ },
+ {
+  "name": "منتخب ألمانيا",
+  "wiki": "Germany national football team"
+ },
+ {
+  "name": "منتخب إسبانيا",
+  "wiki": "Spain national football team"
+ },
+ {
+  "name": "منتخب المغرب",
+  "wiki": "Morocco national football team"
+ },
+ {
+  "name": "الدوري الإنجليزي الممتاز",
+  "wiki": "Premier League"
+ },
+ {
+  "name": "كأس أمم أفريقيا",
+  "wiki": "Africa Cup of Nations"
+ },
+ {
+  "name": "الكرة الذهبية",
+  "wiki": "Ballon d'Or"
+ }
 ]

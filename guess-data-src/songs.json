@@ -1,122 +1,757 @@
 [
-  {
-    "name": "Shape of You — Ed Sheeran",
-    "wiki": "Shape of You"
-  },
-  {
-    "name": "Blinding Lights — The Weeknd",
-    "wiki": "Blinding Lights"
-  },
-  {
-    "name": "Despacito — Luis Fonsi",
-    "wiki": "Despacito"
-  },
-  {
-    "name": "Perfect — Ed Sheeran",
-    "wiki": "Perfect (Ed Sheeran song)"
-  },
-  {
-    "name": "Stayin' Alive — Bee Gees",
-    "wiki": "Stayin' Alive"
-  },
-  {
-    "name": "Hello — Adele",
-    "wiki": "Hello (Adele song)"
-  },
-  {
-    "name": "Rolling in the Deep — Adele",
-    "wiki": "Rolling in the Deep"
-  },
-  {
-    "name": "Billie Jean — Michael Jackson",
-    "wiki": "Billie Jean"
-  },
-  {
-    "name": "Thriller — Michael Jackson",
-    "wiki": "Thriller (song)"
-  },
-  {
-    "name": "Bohemian Rhapsody — Queen",
-    "wiki": "Bohemian Rhapsody"
-  },
-  {
-    "name": "Imagine — John Lennon",
-    "wiki": "Imagine (John Lennon song)"
-  },
-  {
-    "name": "Hotel California — Eagles",
-    "wiki": "Hotel California"
-  },
-  {
-    "name": "Smells Like Teen Spirit — Nirvana",
-    "wiki": "Smells Like Teen Spirit"
-  },
-  {
-    "name": "Lose Yourself — Eminem",
-    "wiki": "Lose Yourself"
-  },
-  {
-    "name": "Mockingbird — Eminem",
-    "wiki": "Mockingbird (Eminem song)"
-  },
-  {
-    "name": "Gangnam Style — Psy",
-    "wiki": "Gangnam Style"
-  },
-  {
-    "name": "Baby — Justin Bieber",
-    "wiki": "Baby (Justin Bieber song)"
-  },
-  {
-    "name": "Sorry — Justin Bieber",
-    "wiki": "Sorry (Justin Bieber song)"
-  },
-  {
-    "name": "Uptown Funk — Mark Ronson وBruno Mars",
-    "wiki": "Uptown Funk"
-  },
-  {
-    "name": "Old Town Road — Lil Nas X",
-    "wiki": "Old Town Road"
-  },
-  {
-    "name": "Bad Guy — Billie Eilish",
-    "wiki": "Bad Guy (Billie Eilish song)"
-  },
-  {
-    "name": "Señorita — Shawn Mendes وCamila Cabello",
-    "wiki": "Señorita (Shawn Mendes and Camila Cabello song)"
-  },
-  {
-    "name": "Levitating — Dua Lipa",
-    "wiki": "Levitating (song)"
-  },
-  {
-    "name": "As It Was — Harry Styles",
-    "wiki": "As It Was"
-  },
-  {
-    "name": "نور العين — عمرو دياب",
-    "wiki": "Nour El Ain"
-  },
-  {
-    "name": "بشرة خير — حسين الجسمي",
-    "wiki": "Boshret Kheir"
-  },
-  {
-    "name": "إنت عمري — أم كلثوم",
-    "wiki": "Inta Omri"
-  },
-  {
-    "name": "عائشة — الشاب خالد",
-    "wiki": "Aïcha (song)"
-  },
-  {
-    "name": "يا رايح — رشيد طه",
-    "wiki": "Ya Rayah"
-  },
-  {
-    "name": "الليلة يا سمرا — محمد منير",
-    "wiki": "Mohamed Mounir"
-  }
+ {
+  "name": "ويجز",
+  "wiki": "Wegz"
+ },
+ {
+  "name": "مروان موسى",
+  "wiki": "Marwan Moussa"
+ },
+ {
+  "name": "محمد رمضان",
+  "wiki": "Mohamed Ramadan (actor and singer)"
+ },
+ {
+  "name": "أحمد عدوية",
+  "wiki": "Ahmed Adaweyah"
+ },
+ {
+  "name": "شعبان عبد الرحيم",
+  "wiki": "شعبان عبد الرحيم",
+  "wikiLang": "ar"
+ },
+ {
+  "name": "عبد الباسط حمودة",
+  "wiki": "عبد الباسط حمودة",
+  "wikiLang": "ar"
+ },
+ {
+  "name": "حكيم",
+  "wiki": "Hakim (Egyptian singer)"
+ },
+ {
+  "name": "أم كلثوم",
+  "wiki": "Umm Kulthum"
+ },
+ {
+  "name": "عبد الحليم حافظ",
+  "wiki": "Abdel Halim Hafez"
+ },
+ {
+  "name": "محمد عبد الوهاب",
+  "wiki": "Mohammed Abdel Wahab"
+ },
+ {
+  "name": "فريد الأطرش",
+  "wiki": "Farid al-Atrash"
+ },
+ {
+  "name": "نجاة الصغيرة",
+  "wiki": "نجاة الصغيرة",
+  "wikiLang": "ar"
+ },
+ {
+  "name": "وردة الجزائرية",
+  "wiki": "Warda Al-Jazairia"
+ },
+ {
+  "name": "شادية",
+  "wiki": "Shadia"
+ },
+ {
+  "name": "صباح",
+  "wiki": "Sabah (singer)"
+ },
+ {
+  "name": "فيروز",
+  "wiki": "Fairuz"
+ },
+ {
+  "name": "عمرو دياب",
+  "wiki": "Amr Diab"
+ },
+ {
+  "name": "علي الحجار",
+  "wiki": "Ali El Haggar"
+ },
+ {
+  "name": "هاني شاكر",
+  "wiki": "Hany Shaker"
+ },
+ {
+  "name": "مدحت صالح",
+  "wiki": "مدحت صالح",
+  "wikiLang": "ar"
+ },
+ {
+  "name": "أنغام",
+  "wiki": "Angham"
+ },
+ {
+  "name": "شيرين عبد الوهاب",
+  "wiki": "Sherine"
+ },
+ {
+  "name": "تامر حسني",
+  "wiki": "Tamer Hosny"
+ },
+ {
+  "name": "محمد حماقي",
+  "wiki": "Mohamed Hamaki"
+ },
+ {
+  "name": "حسام حبيب",
+  "wiki": "Hossam Habib"
+ },
+ {
+  "name": "رامي صبري",
+  "wiki": "رامي صبري",
+  "wikiLang": "ar"
+ },
+ {
+  "name": "أحمد سعد",
+  "wiki": "Ahmed Saad (singer)"
+ },
+ {
+  "name": "بهاء سلطان",
+  "wiki": "بهاء سلطان",
+  "wikiLang": "ar"
+ },
+ {
+  "name": "مصطفى قمر",
+  "wiki": "Mostafa Amar"
+ },
+ {
+  "name": "إيهاب توفيق",
+  "wiki": "Ehab Tawfik"
+ },
+ {
+  "name": "حميد الشاعري",
+  "wiki": "Hamid Al Shaeri"
+ },
+ {
+  "name": "تامر عاشور",
+  "wiki": "Tamer Ashour"
+ },
+ {
+  "name": "روبي",
+  "wiki": "Ruby (Egyptian singer)"
+ },
+ {
+  "name": "هيفاء وهبي",
+  "wiki": "Haifa Wehbe"
+ },
+ {
+  "name": "إليسا",
+  "wiki": "إليسا",
+  "wikiLang": "ar"
+ },
+ {
+  "name": "نانسي عجرم",
+  "wiki": "Nancy Ajram"
+ },
+ {
+  "name": "ميريام فارس",
+  "wiki": "Myriam Fares"
+ },
+ {
+  "name": "وائل كفوري",
+  "wiki": "Wael Kfoury"
+ },
+ {
+  "name": "راغب علامة",
+  "wiki": "Ragheb Alama"
+ },
+ {
+  "name": "عاصي الحلاني",
+  "wiki": "Assi El Hallani"
+ },
+ {
+  "name": "جورج وسوف",
+  "wiki": "George Wassouf"
+ },
+ {
+  "name": "كاظم الساهر",
+  "wiki": "Kadim Al Sahir"
+ },
+ {
+  "name": "ماجد المهندس",
+  "wiki": "Majid Al Muhandis"
+ },
+ {
+  "name": "حسين الجسمي",
+  "wiki": "Hussain Al Jassmi"
+ },
+ {
+  "name": "راشد الماجد",
+  "wiki": "Rashed Al-Majed"
+ },
+ {
+  "name": "عبد المجيد عبد الله",
+  "wiki": "Abdul Majeed Abdullah"
+ },
+ {
+  "name": "محمد عبده",
+  "wiki": "Mohammed Abdu"
+ },
+ {
+  "name": "طلال مداح",
+  "wiki": "Talal Maddah"
+ },
+ {
+  "name": "أبو بكر سالم",
+  "wiki": "Abu Bakr Salem"
+ },
+ {
+  "name": "الشاب خالد",
+  "wiki": "Khaled (musician)"
+ },
+ {
+  "name": "الشاب مامي",
+  "wiki": "Cheb Mami"
+ },
+ {
+  "name": "رشيد طه",
+  "wiki": "Rachid Taha"
+ },
+ {
+  "name": "سعد لمجرد",
+  "wiki": "Saad Lamjarred"
+ },
+ {
+  "name": "لطيفة",
+  "wiki": "Latifa (singer)"
+ },
+ {
+  "name": "ذكرى",
+  "wiki": "Thekra"
+ },
+ {
+  "name": "ميادة الحناوي",
+  "wiki": "Mayada El Hennawy"
+ },
+ {
+  "name": "أصالة",
+  "wiki": "Assala"
+ },
+ {
+  "name": "أحلام",
+  "wiki": "Ahlam (singer)"
+ },
+ {
+  "name": "نوال الكويتية",
+  "wiki": "Nawal El Kuwaitia"
+ },
+ {
+  "name": "نجوى كرم",
+  "wiki": "Najwa Karam"
+ },
+ {
+  "name": "فضل شاكر",
+  "wiki": "Fadel Chaker"
+ },
+ {
+  "name": "صابر الرباعي",
+  "wiki": "Saber Rebai"
+ },
+ {
+  "name": "مروان خوري",
+  "wiki": "Marwan Khoury"
+ },
+ {
+  "name": "ملحم زين",
+  "wiki": "Melhem Zein"
+ },
+ {
+  "name": "فارس كرم",
+  "wiki": "Fares Karam"
+ },
+ {
+  "name": "كارول سماحة",
+  "wiki": "Carole Samaha"
+ },
+ {
+  "name": "يارا",
+  "wiki": "Yara (singer)"
+ },
+ {
+  "name": "إيمينيم",
+  "wiki": "Eminem"
+ },
+ {
+  "name": "توباك شاكور",
+  "wiki": "Tupac Shakur"
+ },
+ {
+  "name": "ذا نوتوريوس بي آي جي",
+  "wiki": "The Notorious B.I.G."
+ },
+ {
+  "name": "جاي زي",
+  "wiki": "Jay-Z"
+ },
+ {
+  "name": "كانييه ويست",
+  "wiki": "Kanye West"
+ },
+ {
+  "name": "دريك",
+  "wiki": "Drake"
+ },
+ {
+  "name": "كندريك لامار",
+  "wiki": "Kendrick Lamar"
+ },
+ {
+  "name": "ليل واين",
+  "wiki": "Lil Wayne"
+ },
+ {
+  "name": "سنوب دوغ",
+  "wiki": "Snoop Dogg"
+ },
+ {
+  "name": "دكتور دري",
+  "wiki": "Dr. Dre"
+ },
+ {
+  "name": "آيس كيوب",
+  "wiki": "Ice Cube"
+ },
+ {
+  "name": "فيفتي سنت",
+  "wiki": "50 Cent"
+ },
+ {
+  "name": "بوست مالون",
+  "wiki": "Post Malone"
+ },
+ {
+  "name": "ترافيس سكوت",
+  "wiki": "Travis Scott"
+ },
+ {
+  "name": "كاردي بي",
+  "wiki": "Cardi B"
+ },
+ {
+  "name": "نيكي ميناج",
+  "wiki": "Nicki Minaj"
+ },
+ {
+  "name": "جي كول",
+  "wiki": "J. Cole"
+ },
+ {
+  "name": "ليل ناس إكس",
+  "wiki": "Lil Nas X"
+ },
+ {
+  "name": "ناس",
+  "wiki": "Nas"
+ },
+ {
+  "name": "ميغوس",
+  "wiki": "Migos"
+ },
+ {
+  "name": "وو تانغ كلان",
+  "wiki": "Wu-Tang Clan"
+ },
+ {
+  "name": "ستورمزي",
+  "wiki": "Stormzy"
+ },
+ {
+  "name": "سنترال سي",
+  "wiki": "Central Cee"
+ },
+ {
+  "name": "مايكل جاكسون",
+  "wiki": "Michael Jackson"
+ },
+ {
+  "name": "مادونا",
+  "wiki": "Madonna"
+ },
+ {
+  "name": "بيونسيه",
+  "wiki": "Beyoncé"
+ },
+ {
+  "name": "ريهانا",
+  "wiki": "Rihanna"
+ },
+ {
+  "name": "تايلور سويفت",
+  "wiki": "Taylor Swift"
+ },
+ {
+  "name": "أريانا غراندي",
+  "wiki": "Ariana Grande"
+ },
+ {
+  "name": "سيلينا غوميز",
+  "wiki": "Selena Gomez"
+ },
+ {
+  "name": "جاستن بيبر",
+  "wiki": "Justin Bieber"
+ },
+ {
+  "name": "إد شيران",
+  "wiki": "Ed Sheeran"
+ },
+ {
+  "name": "أديل",
+  "wiki": "Adele"
+ },
+ {
+  "name": "برونو مارس",
+  "wiki": "Bruno Mars"
+ },
+ {
+  "name": "ذا ويكند",
+  "wiki": "The Weeknd"
+ },
+ {
+  "name": "بيلي إيليش",
+  "wiki": "Billie Eilish"
+ },
+ {
+  "name": "دوا ليبا",
+  "wiki": "Dua Lipa"
+ },
+ {
+  "name": "هاري ستايلز",
+  "wiki": "Harry Styles"
+ },
+ {
+  "name": "شون مينديز",
+  "wiki": "Shawn Mendes"
+ },
+ {
+  "name": "ليدي غاغا",
+  "wiki": "Lady Gaga"
+ },
+ {
+  "name": "كاتي بيري",
+  "wiki": "Katy Perry"
+ },
+ {
+  "name": "مايلي سايرس",
+  "wiki": "Miley Cyrus"
+ },
+ {
+  "name": "شاكيرا",
+  "wiki": "Shakira"
+ },
+ {
+  "name": "جينيفر لوبيز",
+  "wiki": "Jennifer Lopez"
+ },
+ {
+  "name": "بريتني سبيرز",
+  "wiki": "Britney Spears"
+ },
+ {
+  "name": "ويتني هيوستن",
+  "wiki": "Whitney Houston"
+ },
+ {
+  "name": "ماريا كاري",
+  "wiki": "Mariah Carey"
+ },
+ {
+  "name": "سيلين ديون",
+  "wiki": "Celine Dion"
+ },
+ {
+  "name": "إلتون جون",
+  "wiki": "Elton John"
+ },
+ {
+  "name": "بول مكارتني",
+  "wiki": "Paul McCartney"
+ },
+ {
+  "name": "جون لينون",
+  "wiki": "John Lennon"
+ },
+ {
+  "name": "فريدي ميركوري",
+  "wiki": "Freddie Mercury"
+ },
+ {
+  "name": "ديفيد باوي",
+  "wiki": "David Bowie"
+ },
+ {
+  "name": "برنس",
+  "wiki": "Prince (musician)"
+ },
+ {
+  "name": "بوب مارلي",
+  "wiki": "Bob Marley"
+ },
+ {
+  "name": "بوب ديلان",
+  "wiki": "Bob Dylan"
+ },
+ {
+  "name": "إلفيس بريسلي",
+  "wiki": "Elvis Presley"
+ },
+ {
+  "name": "فرانك سيناترا",
+  "wiki": "Frank Sinatra"
+ },
+ {
+  "name": "لويس أرمسترونغ",
+  "wiki": "Louis Armstrong"
+ },
+ {
+  "name": "راي تشارلز",
+  "wiki": "Ray Charles"
+ },
+ {
+  "name": "ستيفي وندر",
+  "wiki": "Stevie Wonder"
+ },
+ {
+  "name": "أريثا فرانكلين",
+  "wiki": "Aretha Franklin"
+ },
+ {
+  "name": "تينا تيرنر",
+  "wiki": "Tina Turner"
+ },
+ {
+  "name": "جيمي هندريكس",
+  "wiki": "Jimi Hendrix"
+ },
+ {
+  "name": "ذا بيتلز",
+  "wiki": "The Beatles"
+ },
+ {
+  "name": "كوين",
+  "wiki": "Queen (band)"
+ },
+ {
+  "name": "رولينغ ستونز",
+  "wiki": "The Rolling Stones"
+ },
+ {
+  "name": "ليد زيبلين",
+  "wiki": "Led Zeppelin"
+ },
+ {
+  "name": "بينك فلويد",
+  "wiki": "Pink Floyd"
+ },
+ {
+  "name": "نيرفانا",
+  "wiki": "Nirvana (band)"
+ },
+ {
+  "name": "ميتاليكا",
+  "wiki": "Metallica"
+ },
+ {
+  "name": "لينكين بارك",
+  "wiki": "Linkin Park"
+ },
+ {
+  "name": "كولدبلاي",
+  "wiki": "Coldplay"
+ },
+ {
+  "name": "مارون 5",
+  "wiki": "Maroon 5"
+ },
+ {
+  "name": "إيماجن دراغونز",
+  "wiki": "Imagine Dragons"
+ },
+ {
+  "name": "وان دايركشن",
+  "wiki": "One Direction"
+ },
+ {
+  "name": "بي تي إس",
+  "wiki": "BTS"
+ },
+ {
+  "name": "بلاك بينك",
+  "wiki": "Blackpink"
+ },
+ {
+  "name": "ساي",
+  "wiki": "Psy"
+ },
+ {
+  "name": "لويس فونسي",
+  "wiki": "Luis Fonsi"
+ },
+ {
+  "name": "إنريكي إغليسياس",
+  "wiki": "Enrique Iglesias"
+ },
+ {
+  "name": "ريكي مارتن",
+  "wiki": "Ricky Martin"
+ },
+ {
+  "name": "دادّي يانكي",
+  "wiki": "Daddy Yankee"
+ },
+ {
+  "name": "جي بالفين",
+  "wiki": "J Balvin"
+ },
+ {
+  "name": "باد باني",
+  "wiki": "Bad Bunny"
+ },
+ {
+  "name": "أندريا بوتشيلي",
+  "wiki": "Andrea Bocelli"
+ },
+ {
+  "name": "لوتشيانو بافاروتي",
+  "wiki": "Luciano Pavarotti"
+ },
+ {
+  "name": "آبا",
+  "wiki": "ABBA"
+ },
+ {
+  "name": "دافت بانك",
+  "wiki": "Daft Punk"
+ },
+ {
+  "name": "أفيتشي",
+  "wiki": "Avicii"
+ },
+ {
+  "name": "ديفيد غيتا",
+  "wiki": "David Guetta"
+ },
+ {
+  "name": "مارشميلو",
+  "wiki": "Marshmello"
+ },
+ {
+  "name": "آلان ووكر",
+  "wiki": "Alan Walker"
+ },
+ {
+  "name": "جاستن تيمبرليك",
+  "wiki": "Justin Timberlake"
+ },
+ {
+  "name": "آشر",
+  "wiki": "Usher (musician)"
+ },
+ {
+  "name": "أليشيا كيز",
+  "wiki": "Alicia Keys"
+ },
+ {
+  "name": "لانا ديل راي",
+  "wiki": "Lana Del Rey"
+ },
+ {
+  "name": "أوليفيا رودريغو",
+  "wiki": "Olivia Rodrigo"
+ },
+ {
+  "name": "سام سميث",
+  "wiki": "Sam Smith"
+ },
+ {
+  "name": "زين مالك",
+  "wiki": "Zayn Malik"
+ },
+ {
+  "name": "Shape of You — Ed Sheeran",
+  "wiki": "Shape of You"
+ },
+ {
+  "name": "Blinding Lights — The Weeknd",
+  "wiki": "Blinding Lights"
+ },
+ {
+  "name": "Despacito — Luis Fonsi",
+  "wiki": "Despacito"
+ },
+ {
+  "name": "Hello — Adele",
+  "wiki": "Hello (Adele song)"
+ },
+ {
+  "name": "Billie Jean — Michael Jackson",
+  "wiki": "Billie Jean"
+ },
+ {
+  "name": "Thriller — Michael Jackson",
+  "wiki": "Thriller (song)"
+ },
+ {
+  "name": "Bohemian Rhapsody — Queen",
+  "wiki": "Bohemian Rhapsody"
+ },
+ {
+  "name": "Imagine — John Lennon",
+  "wiki": "Imagine (John Lennon song)"
+ },
+ {
+  "name": "Hotel California — Eagles",
+  "wiki": "Hotel California"
+ },
+ {
+  "name": "Lose Yourself — Eminem",
+  "wiki": "Lose Yourself"
+ },
+ {
+  "name": "Gangnam Style — Psy",
+  "wiki": "Gangnam Style"
+ },
+ {
+  "name": "Uptown Funk — Mark Ronson وBruno Mars",
+  "wiki": "Uptown Funk"
+ },
+ {
+  "name": "Old Town Road — Lil Nas X",
+  "wiki": "Old Town Road"
+ },
+ {
+  "name": "Bad Guy — Billie Eilish",
+  "wiki": "Bad Guy (Billie Eilish song)"
+ },
+ {
+  "name": "Levitating — Dua Lipa",
+  "wiki": "Levitating (song)"
+ },
+ {
+  "name": "As It Was — Harry Styles",
+  "wiki": "As It Was"
+ },
+ {
+  "name": "نور العين — عمرو دياب",
+  "wiki": "Nour El Ain"
+ },
+ {
+  "name": "بشرة خير — حسين الجسمي",
+  "wiki": "Boshret Kheir"
+ },
+ {
+  "name": "إنت عمري — أم كلثوم",
+  "wiki": "Inta Omri"
+ },
+ {
+  "name": "عائشة — الشاب خالد",
+  "wiki": "Aïcha (song)"
+ }
 ]

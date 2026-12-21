@@ -1,122 +1,483 @@
 [
-  {
-    "name": "بيتزا",
-    "wiki": "Pizza"
-  },
-  {
-    "name": "برجر",
-    "wiki": "Hamburger"
-  },
-  {
-    "name": "سوشي",
-    "wiki": "Sushi"
-  },
-  {
-    "name": "شاورما",
-    "wiki": "Shawarma"
-  },
-  {
-    "name": "فلافل",
-    "wiki": "Falafel"
-  },
-  {
-    "name": "كشري",
-    "wiki": "Koshari"
-  },
-  {
-    "name": "فول مدمس",
-    "wiki": "Ful medames"
-  },
-  {
-    "name": "ملوخية",
-    "wiki": "Molokhia"
-  },
-  {
-    "name": "محشي",
-    "wiki": "Mahshi"
-  },
-  {
-    "name": "كباب",
-    "wiki": "Kebab"
-  },
-  {
-    "name": "كفتة",
-    "wiki": "Kofta"
-  },
-  {
-    "name": "برياني",
-    "wiki": "Biryani"
-  },
-  {
-    "name": "باستا",
-    "wiki": "Pasta"
-  },
-  {
-    "name": "لازانيا",
-    "wiki": "Lasagne"
-  },
-  {
-    "name": "تاكو",
-    "wiki": "Taco"
-  },
-  {
-    "name": "رامن",
-    "wiki": "Ramen"
-  },
-  {
-    "name": "ستيك",
-    "wiki": "Steak"
-  },
-  {
-    "name": "حواوشي",
-    "wiki": "Hawawshi"
-  },
-  {
-    "name": "فتة",
-    "wiki": "Fatteh"
-  },
-  {
-    "name": "أم علي",
-    "wiki": "Om Ali"
-  },
-  {
-    "name": "كنافة",
-    "wiki": "Knafeh"
-  },
-  {
-    "name": "بقلاوة",
-    "wiki": "Baklava"
-  },
-  {
-    "name": "تشيز كيك",
-    "wiki": "Cheesecake"
-  },
-  {
-    "name": "براونيز",
-    "wiki": "Chocolate brownie"
-  },
-  {
-    "name": "آيس كريم",
-    "wiki": "Ice cream"
-  },
-  {
-    "name": "دونات",
-    "wiki": "Doughnut"
-  },
-  {
-    "name": "كرواسون",
-    "wiki": "Croissant"
-  },
-  {
-    "name": "بان كيك",
-    "wiki": "Pancake"
-  },
-  {
-    "name": "وافل",
-    "wiki": "Waffle"
-  },
-  {
-    "name": "بطاطس مقلية",
-    "wiki": "French fries"
-  }
+ {
+  "name": "بيتزا",
+  "wiki": "Pizza"
+ },
+ {
+  "name": "برجر",
+  "wiki": "Hamburger"
+ },
+ {
+  "name": "سوشي",
+  "wiki": "Sushi"
+ },
+ {
+  "name": "شاورما",
+  "wiki": "Shawarma"
+ },
+ {
+  "name": "فلافل",
+  "wiki": "Falafel"
+ },
+ {
+  "name": "كشري",
+  "wiki": "Koshari"
+ },
+ {
+  "name": "فول مدمس",
+  "wiki": "Ful medames"
+ },
+ {
+  "name": "ملوخية",
+  "wiki": "Molokhia"
+ },
+ {
+  "name": "محشي",
+  "wiki": "Mahshi"
+ },
+ {
+  "name": "كباب",
+  "wiki": "Kebab"
+ },
+ {
+  "name": "كفتة",
+  "wiki": "Kofta"
+ },
+ {
+  "name": "برياني",
+  "wiki": "Biryani"
+ },
+ {
+  "name": "باستا",
+  "wiki": "Pasta"
+ },
+ {
+  "name": "لازانيا",
+  "wiki": "Lasagne"
+ },
+ {
+  "name": "تاكو",
+  "wiki": "Taco"
+ },
+ {
+  "name": "رامن",
+  "wiki": "Ramen"
+ },
+ {
+  "name": "ستيك",
+  "wiki": "Steak"
+ },
+ {
+  "name": "حواوشي",
+  "wiki": "Hawawshi"
+ },
+ {
+  "name": "فتة",
+  "wiki": "Fatteh"
+ },
+ {
+  "name": "أم علي",
+  "wiki": "Om Ali"
+ },
+ {
+  "name": "كنافة",
+  "wiki": "Knafeh"
+ },
+ {
+  "name": "بقلاوة",
+  "wiki": "Baklava"
+ },
+ {
+  "name": "تشيز كيك",
+  "wiki": "Cheesecake"
+ },
+ {
+  "name": "براونيز",
+  "wiki": "Chocolate brownie"
+ },
+ {
+  "name": "آيس كريم",
+  "wiki": "Ice cream"
+ },
+ {
+  "name": "دونات",
+  "wiki": "Doughnut"
+ },
+ {
+  "name": "كرواسون",
+  "wiki": "Croissant"
+ },
+ {
+  "name": "بان كيك",
+  "wiki": "Pancake"
+ },
+ {
+  "name": "وافل",
+  "wiki": "Waffle"
+ },
+ {
+  "name": "بطاطس مقلية",
+  "wiki": "French fries"
+ },
+ {
+  "name": "ممبار",
+  "wiki": "Mumbar"
+ },
+ {
+  "name": "حمام محشي",
+  "wiki": "Hamam mahshi"
+ },
+ {
+  "name": "فطير مشلتت",
+  "wiki": "Feteer meshaltet"
+ },
+ {
+  "name": "كشك",
+  "wiki": "Kishk"
+ },
+ {
+  "name": "بصارة",
+  "wiki": "Bissara"
+ },
+ {
+  "name": "مسقعة",
+  "wiki": "Moussaka"
+ },
+ {
+  "name": "بامية",
+  "wiki": "Bamia"
+ },
+ {
+  "name": "شكشوكة",
+  "wiki": "Shakshouka"
+ },
+ {
+  "name": "منسف",
+  "wiki": "Mansaf"
+ },
+ {
+  "name": "مقلوبة",
+  "wiki": "Maqluba"
+ },
+ {
+  "name": "مجدرة",
+  "wiki": "Mujaddara"
+ },
+ {
+  "name": "حمص",
+  "wiki": "Hummus"
+ },
+ {
+  "name": "بابا غنوج",
+  "wiki": "Baba ghanoush"
+ },
+ {
+  "name": "تبولة",
+  "wiki": "Tabbouleh"
+ },
+ {
+  "name": "فتوش",
+  "wiki": "Fattoush"
+ },
+ {
+  "name": "ورق عنب",
+  "wiki": "Dolma"
+ },
+ {
+  "name": "كبة",
+  "wiki": "Kibbeh"
+ },
+ {
+  "name": "سمبوسة",
+  "wiki": "Sambousek"
+ },
+ {
+  "name": "قطايف",
+  "wiki": "Qatayef"
+ },
+ {
+  "name": "بسبوسة",
+  "wiki": "Basbousa"
+ },
+ {
+  "name": "مهلبية",
+  "wiki": "Muhallabia"
+ },
+ {
+  "name": "رز باللبن",
+  "wiki": "Rice pudding"
+ },
+ {
+  "name": "عاشوراء",
+  "wiki": "Ashure"
+ },
+ {
+  "name": "لقمة القاضي",
+  "wiki": "Luqmat al-qadi"
+ },
+ {
+  "name": "معمول",
+  "wiki": "Ma'amoul"
+ },
+ {
+  "name": "كعك العيد",
+  "wiki": "Kahk"
+ },
+ {
+  "name": "غريبة",
+  "wiki": "Ghraybeh"
+ },
+ {
+  "name": "بيتي فور",
+  "wiki": "Petit four"
+ },
+ {
+  "name": "حلاوة طحينية",
+  "wiki": "Halva"
+ },
+ {
+  "name": "راحة الحلقوم",
+  "wiki": "Turkish delight"
+ },
+ {
+  "name": "سحلب",
+  "wiki": "Salep"
+ },
+ {
+  "name": "كركديه",
+  "wiki": "Hibiscus tea"
+ },
+ {
+  "name": "قهوة تركي",
+  "wiki": "Turkish coffee"
+ },
+ {
+  "name": "قهوة عربي",
+  "wiki": "Arabic coffee"
+ },
+ {
+  "name": "شاي بالنعناع",
+  "wiki": "أتاي",
+  "wikiLang": "ar"
+ },
+ {
+  "name": "عصير قصب",
+  "wiki": "Sugarcane juice"
+ },
+ {
+  "name": "شوربة عدس",
+  "wiki": "Lentil soup"
+ },
+ {
+  "name": "طاجين",
+  "wiki": "Tagine"
+ },
+ {
+  "name": "كسكس",
+  "wiki": "Couscous"
+ },
+ {
+  "name": "كبسة",
+  "wiki": "Kabsa"
+ },
+ {
+  "name": "مندي",
+  "wiki": "Mandi"
+ },
+ {
+  "name": "هريس",
+  "wiki": "Harees"
+ },
+ {
+  "name": "سباغيتي",
+  "wiki": "Spaghetti"
+ },
+ {
+  "name": "ريزوتو",
+  "wiki": "Risotto"
+ },
+ {
+  "name": "باييلا",
+  "wiki": "Paella"
+ },
+ {
+  "name": "بوريتو",
+  "wiki": "Burrito"
+ },
+ {
+  "name": "ناتشوز",
+  "wiki": "Nachos"
+ },
+ {
+  "name": "كيساديا",
+  "wiki": "Quesadilla"
+ },
+ {
+  "name": "غواكامولي",
+  "wiki": "Guacamole"
+ },
+ {
+  "name": "هوت دوج",
+  "wiki": "Hot dog"
+ },
+ {
+  "name": "دجاج مقلي",
+  "wiki": "Fried chicken"
+ },
+ {
+  "name": "ناغتس الدجاج",
+  "wiki": "Chicken nugget"
+ },
+ {
+  "name": "فيش آند تشيبس",
+  "wiki": "Fish and chips"
+ },
+ {
+  "name": "سلطة سيزر",
+  "wiki": "Caesar salad"
+ },
+ {
+  "name": "أومليت",
+  "wiki": "Omelette"
+ },
+ {
+  "name": "ساندويتش",
+  "wiki": "Sandwich"
+ },
+ {
+  "name": "كريب",
+  "wiki": "Crêpe"
+ },
+ {
+  "name": "ماكرون",
+  "wiki": "Macaron"
+ },
+ {
+  "name": "إكلير",
+  "wiki": "Éclair"
+ },
+ {
+  "name": "تيراميسو",
+  "wiki": "Tiramisu"
+ },
+ {
+  "name": "كريم بروليه",
+  "wiki": "Crème brûlée"
+ },
+ {
+  "name": "سوفليه",
+  "wiki": "Soufflé"
+ },
+ {
+  "name": "موس الشوكولاتة",
+  "wiki": "Chocolate mousse"
+ },
+ {
+  "name": "بانا كوتا",
+  "wiki": "Panna cotta"
+ },
+ {
+  "name": "كيكة الشوكولاتة",
+  "wiki": "Chocolate cake"
+ },
+ {
+  "name": "كب كيك",
+  "wiki": "Cupcake"
+ },
+ {
+  "name": "كوكيز",
+  "wiki": "Chocolate chip cookie"
+ },
+ {
+  "name": "مافن",
+  "wiki": "Muffin"
+ },
+ {
+  "name": "تشورو",
+  "wiki": "Churro"
+ },
+ {
+  "name": "مارشميلو",
+  "wiki": "Marshmallow"
+ },
+ {
+  "name": "فشار",
+  "wiki": "Popcorn"
+ },
+ {
+  "name": "دامبلينغ",
+  "wiki": "Dumpling"
+ },
+ {
+  "name": "ديم سم",
+  "wiki": "Dim sum"
+ },
+ {
+  "name": "بط بكين",
+  "wiki": "Peking duck"
+ },
+ {
+  "name": "كاري",
+  "wiki": "Curry"
+ },
+ {
+  "name": "دجاج تيكا ماسالا",
+  "wiki": "Chicken tikka masala"
+ },
+ {
+  "name": "خبز النان",
+  "wiki": "Naan"
+ },
+ {
+  "name": "باد تاي",
+  "wiki": "Pad thai"
+ },
+ {
+  "name": "توم يام",
+  "wiki": "Tom yum"
+ },
+ {
+  "name": "كيمتشي",
+  "wiki": "Kimchi"
+ },
+ {
+  "name": "بيبيمباب",
+  "wiki": "Bibimbap"
+ },
+ {
+  "name": "تمبورا",
+  "wiki": "Tempura"
+ },
+ {
+  "name": "موتشي",
+  "wiki": "Mochi"
+ },
+ {
+  "name": "ماتشا",
+  "wiki": "Matcha"
+ },
+ {
+  "name": "شاي الفقاعات",
+  "wiki": "Bubble tea"
+ },
+ {
+  "name": "إسبريسو",
+  "wiki": "Espresso"
+ },
+ {
+  "name": "كابتشينو",
+  "wiki": "Cappuccino"
+ },
+ {
+  "name": "لاتيه",
+  "wiki": "Latte"
+ },
+ {
+  "name": "ميلك شيك",
+  "wiki": "Milkshake"
+ },
+ {
+  "name": "كوكاكولا",
+  "wiki": "Coca-Cola"
+ }
 ]

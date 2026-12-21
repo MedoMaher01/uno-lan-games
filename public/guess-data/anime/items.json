@@ -118,5 +118,365 @@
  {
   "name": "هايكيو",
   "img": "/guess-data/anime/29.jpg"
+ },
+ {
+  "name": "ناروتو شيبودن",
+  "img": "/guess-data/anime/30.jpg"
+ },
+ {
+  "name": "دراجون بول",
+  "img": "/guess-data/anime/31.jpg"
+ },
+ {
+  "name": "دراجون بول سوبر",
+  "img": "/guess-data/anime/32.jpg"
+ },
+ {
+  "name": "بوروتو",
+  "img": "/guess-data/anime/33.jpg"
+ },
+ {
+  "name": "بلاك كلوفر",
+  "img": "/guess-data/anime/34.jpg"
+ },
+ {
+  "name": "فيري تيل",
+  "img": "/guess-data/anime/35.jpg"
+ },
+ {
+  "name": "الخطايا السبع المميتة",
+  "img": "/guess-data/anime/36.jpg"
+ },
+ {
+  "name": "موب سايكو 100",
+  "img": "/guess-data/anime/37.jpg"
+ },
+ {
+  "name": "كايجو رقم 8",
+  "img": "/guess-data/anime/38.jpg"
+ },
+ {
+  "name": "داندادان",
+  "img": "/guess-data/anime/39.jpg"
+ },
+ {
+  "name": "مذكرات الصيدلانية",
+  "img": "/guess-data/anime/40.jpg"
+ },
+ {
+  "name": "ري:زيرو",
+  "img": "/guess-data/anime/41.jpg"
+ },
+ {
+  "name": "سورد آرت أونلاين",
+  "img": "/guess-data/anime/42.jpg"
+ },
+ {
+  "name": "كونوسوبا",
+  "img": "/guess-data/anime/43.jpg"
+ },
+ {
+  "name": "أوفرلورد",
+  "img": "/guess-data/anime/44.jpg"
+ },
+ {
+  "name": "ذلك الوقت الذي تجسدت فيه كسلايم",
+  "img": "/guess-data/anime/45.jpg"
+ },
+ {
+  "name": "موشوكو تنسي",
+  "img": "/guess-data/anime/46.jpg"
+ },
+ {
+  "name": "بطل الدرع",
+  "img": "/guess-data/anime/47.jpg"
+ },
+ {
+  "name": "نو جيم نو لايف",
+  "img": "/guess-data/anime/48.jpg"
+ },
+ {
+  "name": "لوج هورايزن",
+  "img": "/guess-data/anime/49.jpg"
+ },
+ {
+  "name": "دكتور ستون",
+  "img": "/guess-data/anime/50.jpg"
+ },
+ {
+  "name": "نيفرلاند الموعودة",
+  "img": "/guess-data/anime/51.jpg"
+ },
+ {
+  "name": "ميد إن أبيس",
+  "img": "/guess-data/anime/52.jpg"
+ },
+ {
+  "name": "فايوليت إيفرجاردن",
+  "img": "/guess-data/anime/53.jpg"
+ },
+ {
+  "name": "صوت صامت",
+  "img": "/guess-data/anime/54.jpg"
+ },
+ {
+  "name": "اسمك (يور نيم)",
+  "img": "/guess-data/anime/55.jpg"
+ },
+ {
+  "name": "طقس معك",
+  "img": "/guess-data/anime/56.jpg"
+ },
+ {
+  "name": "سوزومي",
+  "img": "/guess-data/anime/57.jpg"
+ },
+ {
+  "name": "المخطوفة (سبيريتد أواي)",
+  "img": "/guess-data/anime/58.jpg"
+ },
+ {
+  "name": "الأميرة مونونوكي",
+  "img": "/guess-data/anime/59.jpg"
+ },
+ {
+  "name": "جاري توتورو",
+  "img": "/guess-data/anime/60.jpg"
+ },
+ {
+  "name": "قلعة هاول المتحركة",
+  "img": "/guess-data/anime/61.jpg"
+ },
+ {
+  "name": "أكيرا",
+  "img": "/guess-data/anime/62.jpg"
+ },
+ {
+  "name": "الشبح في الصدفة",
+  "img": "/guess-data/anime/63.jpg"
+ },
+ {
+  "name": "سايكو باس",
+  "img": "/guess-data/anime/64.jpg"
+ },
+ {
+  "name": "الطفيلي",
+  "img": "/guess-data/anime/65.jpg"
+ },
+ {
+  "name": "مذكرة المستقبل",
+  "img": "/guess-data/anime/66.jpg"
+ },
+ {
+  "name": "أناذر",
+  "img": "/guess-data/anime/67.jpg"
+ },
+ {
+  "name": "إلفن ليد",
+  "img": "/guess-data/anime/68.jpg"
+ },
+ {
+  "name": "هيلسينج ألتميت",
+  "img": "/guess-data/anime/69.jpg"
+ },
+ {
+  "name": "ترايجن",
+  "img": "/guess-data/anime/70.jpg"
+ },
+ {
+  "name": "ساموراي تشامبلو",
+  "img": "/guess-data/anime/71.jpg"
+ },
+ {
+  "name": "روروني كنشين",
+  "img": "/guess-data/anime/72.jpg"
+ },
+ {
+  "name": "جينتاما",
+  "img": "/guess-data/anime/73.jpg"
+ },
+ {
+  "name": "ريبورن",
+  "img": "/guess-data/anime/74.jpg"
+ },
+ {
+  "name": "دي جراي مان",
+  "img": "/guess-data/anime/75.jpg"
+ },
+ {
+  "name": "سول إيتر",
+  "img": "/guess-data/anime/76.jpg"
+ },
+ {
+  "name": "طارد الأرواح الأزرق",
+  "img": "/guess-data/anime/77.jpg"
+ },
+ {
+  "name": "نوراجامي",
+  "img": "/guess-data/anime/78.jpg"
+ },
+ {
+  "name": "دورارارا",
+  "img": "/guess-data/anime/79.jpg"
+ },
+ {
+  "name": "باكانو",
+  "img": "/guess-data/anime/80.jpg"
+ },
+ {
+  "name": "بلاك لاجون",
+  "img": "/guess-data/anime/81.jpg"
+ },
+ {
+  "name": "أونيزوكا المعلم العظيم",
+  "img": "/guess-data/anime/82.jpg"
+ },
+ {
+  "name": "كوروكو نو باسكت",
+  "img": "/guess-data/anime/83.jpg"
+ },
+ {
+  "name": "بلو لوك",
+  "img": "/guess-data/anime/84.jpg"
+ },
+ {
+  "name": "آو آشي",
+  "img": "/guess-data/anime/85.jpg"
+ },
+ {
+  "name": "إينازوما إليفن",
+  "img": "/guess-data/anime/86.jpg"
+ },
+ {
+  "name": "هاجيمي نو إيبو",
+  "img": "/guess-data/anime/87.jpg"
+ },
+ {
+  "name": "جوجو: مغامرات غريبة",
+  "img": "/guess-data/anime/88.jpg"
+ },
+ {
+  "name": "يوري أون آيس",
+  "img": "/guess-data/anime/89.jpg"
+ },
+ {
+  "name": "جاندام",
+  "img": "/guess-data/anime/90.jpg"
+ },
+ {
+  "name": "باكومان",
+  "img": "/guess-data/anime/91.jpg"
+ },
+ {
+  "name": "حروب الطعام",
+  "img": "/guess-data/anime/92.jpg"
+ },
+ {
+  "name": "توريكو",
+  "img": "/guess-data/anime/93.jpg"
+ },
+ {
+  "name": "فصل الاغتيال",
+  "img": "/guess-data/anime/94.jpg"
+ },
+ {
+  "name": "سايكي كوسو",
+  "img": "/guess-data/anime/95.jpg"
+ },
+ {
+  "name": "نوزاكي كون",
+  "img": "/guess-data/anime/96.jpg"
+ },
+ {
+  "name": "كاجويا ساما",
+  "img": "/guess-data/anime/97.jpg"
+ },
+ {
+  "name": "هوريميا",
+  "img": "/guess-data/anime/98.jpg"
+ },
+ {
+  "name": "فصل النخبة",
+  "img": "/guess-data/anime/99.jpg"
+ },
+ {
+  "name": "فروتس باسكت",
+  "img": "/guess-data/anime/100.jpg"
+ },
+ {
+  "name": "نادي مضيفي أوران",
+  "img": "/guess-data/anime/101.jpg"
+ },
+ {
+  "name": "تورادورا",
+  "img": "/guess-data/anime/102.jpg"
+ },
+ {
+  "name": "كلاناد",
+  "img": "/guess-data/anime/103.jpg"
+ },
+ {
+  "name": "أنوهانا",
+  "img": "/guess-data/anime/104.jpg"
+ },
+ {
+  "name": "كذبتك في أبريل",
+  "img": "/guess-data/anime/105.jpg"
+ },
+ {
+  "name": "أنجل بيتس",
+  "img": "/guess-data/anime/106.jpg"
+ },
+ {
+  "name": "شارلوت",
+  "img": "/guess-data/anime/107.jpg"
+ },
+ {
+  "name": "إيريسد",
+  "img": "/guess-data/anime/108.jpg"
+ },
+ {
+  "name": "ديث باريد",
+  "img": "/guess-data/anime/109.jpg"
+ },
+ {
+  "name": "صدى الرعب",
+  "img": "/guess-data/anime/110.jpg"
+ },
+ {
+  "name": "91 يوم",
+  "img": "/guess-data/anime/111.jpg"
+ },
+ {
+  "name": "بانانا فيش",
+  "img": "/guess-data/anime/112.jpg"
+ },
+ {
+  "name": "دورورو",
+  "img": "/guess-data/anime/113.jpg"
+ },
+ {
+  "name": "بلوتو",
+  "img": "/guess-data/anime/114.jpg"
+ },
+ {
+  "name": "سايبربانك: إدج رانرز",
+  "img": "/guess-data/anime/115.jpg"
+ },
+ {
+  "name": "ديفل مان كراي بيبي",
+  "img": "/guess-data/anime/116.jpg"
+ },
+ {
+  "name": "دورايمون",
+  "img": "/guess-data/anime/117.jpg"
+ },
+ {
+  "name": "طوكيو ريفنجرز",
+  "img": "/guess-data/anime/118.jpg"
+ },
+ {
+  "name": "أوشي نو كو",
+  "img": "/guess-data/anime/119.jpg"
  }
 ]

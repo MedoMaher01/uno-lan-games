@@ -118,5 +118,361 @@
  {
   "name": "تيليغرام",
   "img": "/guess-data/trends/29.jpg"
+ },
+ {
+  "name": "فيسبوك",
+  "img": "/guess-data/trends/30.jpg"
+ },
+ {
+  "name": "تويتر",
+  "img": "/guess-data/trends/31.jpg"
+ },
+ {
+  "name": "ثريدز",
+  "img": "/guess-data/trends/32.jpg"
+ },
+ {
+  "name": "ريديت",
+  "img": "/guess-data/trends/33.jpg"
+ },
+ {
+  "name": "بنترست",
+  "img": "/guess-data/trends/34.jpg"
+ },
+ {
+  "name": "لينكدإن",
+  "img": "/guess-data/trends/35.jpg"
+ },
+ {
+  "name": "ماسنجر",
+  "img": "/guess-data/trends/36.jpg"
+ },
+ {
+  "name": "سيجنال",
+  "img": "/guess-data/trends/37.jpg"
+ },
+ {
+  "name": "زوم",
+  "img": "/guess-data/trends/38.jpg"
+ },
+ {
+  "name": "جوجل ميت",
+  "img": "/guess-data/trends/39.jpg"
+ },
+ {
+  "name": "تويتش",
+  "img": "/guess-data/trends/40.jpg"
+ },
+ {
+  "name": "كلوب هاوس",
+  "img": "/guess-data/trends/41.jpg"
+ },
+ {
+  "name": "بي ريل",
+  "img": "/guess-data/trends/42.jpg"
+ },
+ {
+  "name": "فايبر",
+  "img": "/guess-data/trends/43.jpg"
+ },
+ {
+  "name": "وي شات",
+  "img": "/guess-data/trends/44.jpg"
+ },
+ {
+  "name": "جوجل",
+  "img": "/guess-data/trends/45.jpg"
+ },
+ {
+  "name": "جيميل",
+  "img": "/guess-data/trends/46.jpg"
+ },
+ {
+  "name": "جوجل مابس",
+  "img": "/guess-data/trends/47.jpg"
+ },
+ {
+  "name": "أوبر",
+  "img": "/guess-data/trends/48.jpg"
+ },
+ {
+  "name": "كريم",
+  "img": "/guess-data/trends/49.jpg"
+ },
+ {
+  "name": "طلبات",
+  "img": "/guess-data/trends/50.jpg"
+ },
+ {
+  "name": "أمازون",
+  "img": "/guess-data/trends/51.jpg"
+ },
+ {
+  "name": "علي إكسبريس",
+  "img": "/guess-data/trends/52.jpg"
+ },
+ {
+  "name": "شي إن",
+  "img": "/guess-data/trends/53.jpg"
+ },
+ {
+  "name": "إير بي إن بي",
+  "img": "/guess-data/trends/54.jpg"
+ },
+ {
+  "name": "أنغامي",
+  "img": "/guess-data/trends/55.jpg"
+ },
+ {
+  "name": "ديزني بلس",
+  "img": "/guess-data/trends/56.jpg"
+ },
+ {
+  "name": "ساوند كلاود",
+  "img": "/guess-data/trends/57.jpg"
+ },
+ {
+  "name": "كرانشي رول",
+  "img": "/guess-data/trends/58.jpg"
+ },
+ {
+  "name": "ستيم",
+  "img": "/guess-data/trends/59.jpg"
+ },
+ {
+  "name": "جيميني",
+  "img": "/guess-data/trends/60.jpg"
+ },
+ {
+  "name": "مايكروسوفت كوبايلوت",
+  "img": "/guess-data/trends/61.jpg"
+ },
+ {
+  "name": "ميدجورني",
+  "img": "/guess-data/trends/62.jpg"
+ },
+ {
+  "name": "دال إي",
+  "img": "/guess-data/trends/63.jpg"
+ },
+ {
+  "name": "ديب سيك",
+  "img": "/guess-data/trends/64.jpg"
+ },
+ {
+  "name": "الواقع الافتراضي",
+  "img": "/guess-data/trends/65.jpg"
+ },
+ {
+  "name": "الواقع المعزز",
+  "img": "/guess-data/trends/66.jpg"
+ },
+ {
+  "name": "آيفون",
+  "img": "/guess-data/trends/67.jpg"
+ },
+ {
+  "name": "بلايستيشن 5",
+  "img": "/guess-data/trends/68.jpg"
+ },
+ {
+  "name": "نينتندو سويتش",
+  "img": "/guess-data/trends/69.jpg"
+ },
+ {
+  "name": "إيثريوم",
+  "img": "/guess-data/trends/70.jpg"
+ },
+ {
+  "name": "دوج كوين",
+  "img": "/guess-data/trends/71.jpg"
+ },
+ {
+  "name": "لابوبو",
+  "img": "/guess-data/trends/72.jpg"
+ },
+ {
+  "name": "فيدجت سبينر",
+  "img": "/guess-data/trends/73.jpg"
+ },
+ {
+  "name": "كروكس",
+  "img": "/guess-data/trends/74.jpg"
+ },
+ {
+  "name": "فالورانت",
+  "img": "/guess-data/trends/75.jpg"
+ },
+ {
+  "name": "ليج أوف ليجندز",
+  "img": "/guess-data/trends/76.jpg"
+ },
+ {
+  "name": "دوتا 2",
+  "img": "/guess-data/trends/77.jpg"
+ },
+ {
+  "name": "كاونتر سترايك",
+  "img": "/guess-data/trends/78.jpg"
+ },
+ {
+  "name": "روكيت ليج",
+  "img": "/guess-data/trends/79.jpg"
+ },
+ {
+  "name": "أبيكس ليجندز",
+  "img": "/guess-data/trends/80.jpg"
+ },
+ {
+  "name": "كول أوف ديوتي",
+  "img": "/guess-data/trends/81.jpg"
+ },
+ {
+  "name": "جي تي إيه 5",
+  "img": "/guess-data/trends/82.jpg"
+ },
+ {
+  "name": "إلدن رينج",
+  "img": "/guess-data/trends/83.jpg"
+ },
+ {
+  "name": "سايبر بانك 2077",
+  "img": "/guess-data/trends/84.jpg"
+ },
+ {
+  "name": "ريد ديد ريدمبشن 2",
+  "img": "/guess-data/trends/85.jpg"
+ },
+ {
+  "name": "جينشن إمباكت",
+  "img": "/guess-data/trends/86.jpg"
+ },
+ {
+  "name": "موبايل ليجندز",
+  "img": "/guess-data/trends/87.jpg"
+ },
+ {
+  "name": "فري فاير",
+  "img": "/guess-data/trends/88.jpg"
+ },
+ {
+  "name": "كلاش أوف كلانس",
+  "img": "/guess-data/trends/89.jpg"
+ },
+ {
+  "name": "صب واي سيرفرز",
+  "img": "/guess-data/trends/90.jpg"
+ },
+ {
+  "name": "أنجري بيردز",
+  "img": "/guess-data/trends/91.jpg"
+ },
+ {
+  "name": "فلابي بيرد",
+  "img": "/guess-data/trends/92.jpg"
+ },
+ {
+  "name": "هارلم شيك",
+  "img": "/guess-data/trends/93.jpg"
+ },
+ {
+  "name": "داب",
+  "img": "/guess-data/trends/94.jpg"
+ },
+ {
+  "name": "بوتل فليب",
+  "img": "/guess-data/trends/95.jpg"
+ },
+ {
+  "name": "سكبيدي تواليت",
+  "img": "/guess-data/trends/96.jpg"
+ },
+ {
+  "name": "برين روت",
+  "img": "/guess-data/trends/97.jpg"
+ },
+ {
+  "name": "جيل زد",
+  "img": "/guess-data/trends/98.jpg"
+ },
+ {
+  "name": "هاشتاغ",
+  "img": "/guess-data/trends/99.jpg"
+ },
+ {
+  "name": "بث مباشر",
+  "img": "/guess-data/trends/100.jpg"
+ },
+ {
+  "name": "بودكاست",
+  "img": "/guess-data/trends/101.jpg"
+ },
+ {
+  "name": "فلوغ",
+  "img": "/guess-data/trends/102.jpg"
+ },
+ {
+  "name": "موكبانج",
+  "img": "/guess-data/trends/103.jpg"
+ },
+ {
+  "name": "إيه إس إم آر",
+  "img": "/guess-data/trends/104.jpg"
+ },
+ {
+  "name": "ريلز",
+  "img": "/guess-data/trends/105.jpg"
+ },
+ {
+  "name": "يوتيوب شورتس",
+  "img": "/guess-data/trends/106.jpg"
+ },
+ {
+  "name": "مستر بيست",
+  "img": "/guess-data/trends/107.jpg"
+ },
+ {
+  "name": "إيلون ماسك",
+  "img": "/guess-data/trends/108.jpg"
+ },
+ {
+  "name": "أندرو تيت",
+  "img": "/guess-data/trends/109.jpg"
+ },
+ {
+  "name": "آي شو سبيد",
+  "img": "/guess-data/trends/110.jpg"
+ },
+ {
+  "name": "خابي لام",
+  "img": "/guess-data/trends/111.jpg"
+ },
+ {
+  "name": "أبو فلة",
+  "img": "/guess-data/trends/112.jpg"
+ },
+ {
+  "name": "الشيف بوراك",
+  "img": "/guess-data/trends/113.jpg"
+ },
+ {
+  "name": "نصرت",
+  "img": "/guess-data/trends/114.jpg"
+ },
+ {
+  "name": "محمد رمضان",
+  "img": "/guess-data/trends/115.jpg"
+ },
+ {
+  "name": "عمرو دياب",
+  "img": "/guess-data/trends/116.jpg"
+ },
+ {
+  "name": "ويجز",
+  "img": "/guess-data/trends/117.jpg"
+ },
+ {
+  "name": "فانوس رمضان",
+  "img": "/guess-data/trends/118.jpg"
  }
 ]

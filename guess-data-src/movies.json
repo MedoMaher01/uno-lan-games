@@ -1,122 +1,482 @@
 [
-  {
-    "name": "تايتانيك",
-    "wiki": "Titanic (1997)"
-  },
-  {
-    "name": "أفاتار",
-    "wiki": "Avatar (2009 film)"
-  },
-  {
-    "name": "أفنجرز: إندجيم",
-    "wiki": "Avengers: Endgame"
-  },
-  {
-    "name": "سبايدرمان: نو واي هوم",
-    "wiki": "Spider-Man: No Way Home"
-  },
-  {
-    "name": "ذا دارك نايت",
-    "wiki": "The Dark Knight"
-  },
-  {
-    "name": "إنسبشن",
-    "wiki": "Inception"
-  },
-  {
-    "name": "إنترستيلر",
-    "wiki": "Interstellar"
-  },
-  {
-    "name": "الجوكر",
-    "wiki": "Joker (2019 film)"
-  },
-  {
-    "name": "جون ويك",
-    "wiki": "John Wick"
-  },
-  {
-    "name": "فيوريوس 7",
-    "wiki": "Furious 7"
-  },
-  {
-    "name": "هاري بوتر وحجر الفيلسوف",
-    "wiki": "Harry Potter and the Philosopher's Stone (film)"
-  },
-  {
-    "name": "سيد الخواتم: رفقة الخاتم",
-    "wiki": "The Lord of the Rings: The Fellowship of the Ring"
-  },
-  {
-    "name": "قراصنة الكاريبي: لعنة اللؤلؤة السوداء",
-    "wiki": "Pirates of the Caribbean: The Curse of the Black Pearl"
-  },
-  {
-    "name": "آيرون مان",
-    "wiki": "Iron Man (2008 film)"
-  },
-  {
-    "name": "بلاك بانثر",
-    "wiki": "Black Panther (film)"
-  },
-  {
-    "name": "ديدبول",
-    "wiki": "Deadpool"
-  },
-  {
-    "name": "ذا ماتريكس",
-    "wiki": "The Matrix"
-  },
-  {
-    "name": "جلادياتور",
-    "wiki": "Gladiator (2000 film)"
-  },
-  {
-    "name": "وحدي في المنزل",
-    "wiki": "Home Alone"
-  },
-  {
-    "name": "فروزن",
-    "wiki": "Frozen (2013 film)"
-  },
-  {
-    "name": "الأسد الملك",
-    "wiki": "The Lion King"
-  },
-  {
-    "name": "حكاية لعبة",
-    "wiki": "Toy Story"
-  },
-  {
-    "name": "البحث عن نيمو",
-    "wiki": "Finding Nemo"
-  },
-  {
-    "name": "شريك",
-    "wiki": "Shrek"
-  },
-  {
-    "name": "المينيونز",
-    "wiki": "Minions (film)"
-  },
-  {
-    "name": "ديون",
-    "wiki": "Dune (2021 film)"
-  },
-  {
-    "name": "أوبنهايمر",
-    "wiki": "Oppenheimer (film)"
-  },
-  {
-    "name": "باربي",
-    "wiki": "Barbie (film)"
-  },
-  {
-    "name": "توب جن: مافريك",
-    "wiki": "Top Gun: Maverick"
-  },
-  {
-    "name": "الخلاص من شاوشانك",
-    "wiki": "The Shawshank Redemption"
-  }
+ {
+  "name": "تايتانيك",
+  "wiki": "Titanic (1997)"
+ },
+ {
+  "name": "أفاتار",
+  "wiki": "Avatar (2009 film)"
+ },
+ {
+  "name": "أفنجرز: إندجيم",
+  "wiki": "Avengers: Endgame"
+ },
+ {
+  "name": "سبايدرمان: نو واي هوم",
+  "wiki": "Spider-Man: No Way Home"
+ },
+ {
+  "name": "ذا دارك نايت",
+  "wiki": "The Dark Knight"
+ },
+ {
+  "name": "إنسبشن",
+  "wiki": "Inception"
+ },
+ {
+  "name": "إنترستيلر",
+  "wiki": "Interstellar"
+ },
+ {
+  "name": "الجوكر",
+  "wiki": "Joker (2019 film)"
+ },
+ {
+  "name": "جون ويك",
+  "wiki": "John Wick"
+ },
+ {
+  "name": "فيوريوس 7",
+  "wiki": "Furious 7"
+ },
+ {
+  "name": "هاري بوتر وحجر الفيلسوف",
+  "wiki": "Harry Potter and the Philosopher's Stone (film)"
+ },
+ {
+  "name": "سيد الخواتم: رفقة الخاتم",
+  "wiki": "The Lord of the Rings: The Fellowship of the Ring"
+ },
+ {
+  "name": "قراصنة الكاريبي: لعنة اللؤلؤة السوداء",
+  "wiki": "Pirates of the Caribbean: The Curse of the Black Pearl"
+ },
+ {
+  "name": "آيرون مان",
+  "wiki": "Iron Man (2008 film)"
+ },
+ {
+  "name": "بلاك بانثر",
+  "wiki": "Black Panther (film)"
+ },
+ {
+  "name": "ديدبول",
+  "wiki": "Deadpool"
+ },
+ {
+  "name": "ذا ماتريكس",
+  "wiki": "The Matrix"
+ },
+ {
+  "name": "جلادياتور",
+  "wiki": "Gladiator (2000 film)"
+ },
+ {
+  "name": "وحدي في المنزل",
+  "wiki": "Home Alone"
+ },
+ {
+  "name": "فروزن",
+  "wiki": "Frozen (2013 film)"
+ },
+ {
+  "name": "الأسد الملك",
+  "wiki": "The Lion King"
+ },
+ {
+  "name": "حكاية لعبة",
+  "wiki": "Toy Story"
+ },
+ {
+  "name": "البحث عن نيمو",
+  "wiki": "Finding Nemo"
+ },
+ {
+  "name": "شريك",
+  "wiki": "Shrek"
+ },
+ {
+  "name": "المينيونز",
+  "wiki": "Minions (film)"
+ },
+ {
+  "name": "ديون",
+  "wiki": "Dune (2021 film)"
+ },
+ {
+  "name": "أوبنهايمر",
+  "wiki": "Oppenheimer (film)"
+ },
+ {
+  "name": "باربي",
+  "wiki": "Barbie (film)"
+ },
+ {
+  "name": "توب جن: مافريك",
+  "wiki": "Top Gun: Maverick"
+ },
+ {
+  "name": "الخلاص من شاوشانك",
+  "wiki": "The Shawshank Redemption"
+ },
+ {
+  "name": "أفنجرز: إنفينيتي وار",
+  "wiki": "Avengers: Infinity War"
+ },
+ {
+  "name": "أفنجرز",
+  "wiki": "The Avengers (2012 film)"
+ },
+ {
+  "name": "حراس المجرة",
+  "wiki": "Guardians of the Galaxy (film)"
+ },
+ {
+  "name": "دكتور سترينج",
+  "wiki": "Doctor Strange (2016 film)"
+ },
+ {
+  "name": "ثور: راجناروك",
+  "wiki": "Thor: Ragnarok"
+ },
+ {
+  "name": "كابتن أمريكا: سيفيل وار",
+  "wiki": "Captain America: Civil War"
+ },
+ {
+  "name": "بلاك ويدو",
+  "wiki": "Black Widow (2021 film)"
+ },
+ {
+  "name": "فينوم",
+  "wiki": "Venom (2018 film)"
+ },
+ {
+  "name": "ذا باتمان",
+  "wiki": "The Batman (film)"
+ },
+ {
+  "name": "باتمان بيجنز",
+  "wiki": "Batman Begins"
+ },
+ {
+  "name": "وندر وومان",
+  "wiki": "Wonder Woman (2017 film)"
+ },
+ {
+  "name": "أكوامان",
+  "wiki": "Aquaman (film)"
+ },
+ {
+  "name": "جاستس ليج",
+  "wiki": "Justice League (film)"
+ },
+ {
+  "name": "لوجان",
+  "wiki": "Logan (film)"
+ },
+ {
+  "name": "سبايدرمان: إنتو ذا سبايدر فيرس",
+  "wiki": "Spider-Man: Into the Spider-Verse"
+ },
+ {
+  "name": "جون ويك 4",
+  "wiki": "John Wick: Chapter 4"
+ },
+ {
+  "name": "ميشن إمبوسيبل: فول أوت",
+  "wiki": "Mission: Impossible – Fallout"
+ },
+ {
+  "name": "ماد ماكس: فيوري رود",
+  "wiki": "Mad Max: Fury Road"
+ },
+ {
+  "name": "السرعة والغضب",
+  "wiki": "The Fast and the Furious"
+ },
+ {
+  "name": "فاست فايف",
+  "wiki": "Fast Five"
+ },
+ {
+  "name": "ترانسفورمرز",
+  "wiki": "Transformers (film)"
+ },
+ {
+  "name": "جوراسيك وورلد",
+  "wiki": "Jurassic World"
+ },
+ {
+  "name": "جوراسيك بارك",
+  "wiki": "Jurassic Park"
+ },
+ {
+  "name": "كينج كونج",
+  "wiki": "King Kong (2005 film)"
+ },
+ {
+  "name": "جودزيلا",
+  "wiki": "Godzilla (2014 film)"
+ },
+ {
+  "name": "أفاتار: طريق الماء",
+  "wiki": "Avatar: The Way of Water"
+ },
+ {
+  "name": "ديون: الجزء الثاني",
+  "wiki": "Dune: Part Two"
+ },
+ {
+  "name": "مباريات الجوع",
+  "wiki": "The Hunger Games (film)"
+ },
+ {
+  "name": "دايفرجنت",
+  "wiki": "Divergent (film)"
+ },
+ {
+  "name": "ذا ميز رانر",
+  "wiki": "The Maze Runner (film)"
+ },
+ {
+  "name": "ناو يو سي مي",
+  "wiki": "Now You See Me (film)"
+ },
+ {
+  "name": "كينجزمان",
+  "wiki": "Kingsman: The Secret Service"
+ },
+ {
+  "name": "ديدبول وولفرين",
+  "wiki": "Deadpool & Wolverine"
+ },
+ {
+  "name": "ذا إكوالايزر",
+  "wiki": "The Equalizer (film)"
+ },
+ {
+  "name": "إكستراكشن",
+  "wiki": "Extraction (2020 film)"
+ },
+ {
+  "name": "فورست جامب",
+  "wiki": "Forrest Gump"
+ },
+ {
+  "name": "العراب",
+  "wiki": "The Godfather"
+ },
+ {
+  "name": "بالب فيكشن",
+  "wiki": "Pulp Fiction"
+ },
+ {
+  "name": "نادي القتال",
+  "wiki": "Fight Club"
+ },
+ {
+  "name": "ذا بريستيج",
+  "wiki": "The Prestige"
+ },
+ {
+  "name": "شاتر آيلاند",
+  "wiki": "Shutter Island"
+ },
+ {
+  "name": "سيفن",
+  "wiki": "Se7en"
+ },
+ {
+  "name": "جون جيرل",
+  "wiki": "Gone Girl (film)"
+ },
+ {
+  "name": "باراسايت (الطفيلي)",
+  "wiki": "Parasite (2019 film)"
+ },
+ {
+  "name": "ويبلاش",
+  "wiki": "Whiplash (2014 film)"
+ },
+ {
+  "name": "لا لا لاند",
+  "wiki": "La La Land"
+ },
+ {
+  "name": "ذا وولف أوف وول ستريت",
+  "wiki": "The Wolf of Wall Street"
+ },
+ {
+  "name": "جانجو أنتشيند",
+  "wiki": "Django Unchained"
+ },
+ {
+  "name": "إنجلوريوس باستردز",
+  "wiki": "Inglourious Basterds"
+ },
+ {
+  "name": "ذا ريفنانت",
+  "wiki": "The Revenant"
+ },
+ {
+  "name": "1917",
+  "wiki": "1917 (2019 film)"
+ },
+ {
+  "name": "إنقاذ الجندي رايان",
+  "wiki": "Saving Private Ryan"
+ },
+ {
+  "name": "بريف هارت",
+  "wiki": "Braveheart"
+ },
+ {
+  "name": "طروادة",
+  "wiki": "Troy (film)"
+ },
+ {
+  "name": "ذا جرين مايل",
+  "wiki": "The Green Mile (film)"
+ },
+ {
+  "name": "سيد الخواتم: عودة الملك",
+  "wiki": "The Lord of the Rings: The Return of the King"
+ },
+ {
+  "name": "الهوبيت: رحلة غير متوقعة",
+  "wiki": "The Hobbit: An Unexpected Journey"
+ },
+ {
+  "name": "هاري بوتر ومقدسات الموت: الجزء الثاني",
+  "wiki": "Harry Potter and the Deathly Hallows – Part 2"
+ },
+ {
+  "name": "الوحوش المذهلة",
+  "wiki": "Fantastic Beasts and Where to Find Them (film)"
+ },
+ {
+  "name": "حرب النجوم: أمل جديد",
+  "wiki": "Star Wars: Episode IV – A New Hope"
+ },
+ {
+  "name": "ذا تيرميناتور",
+  "wiki": "The Terminator"
+ },
+ {
+  "name": "ألين",
+  "wiki": "Alien (film)"
+ },
+ {
+  "name": "ذا كونجورينج",
+  "wiki": "The Conjuring"
+ },
+ {
+  "name": "إت",
+  "wiki": "It (2017 film)"
+ },
+ {
+  "name": "مكان هادئ",
+  "wiki": "A Quiet Place"
+ },
+ {
+  "name": "بيرد بوكس",
+  "wiki": "Bird Box (film)"
+ },
+ {
+  "name": "دونت لوك أب",
+  "wiki": "Don't Look Up"
+ },
+ {
+  "name": "تينيت",
+  "wiki": "Tenet (film)"
+ },
+ {
+  "name": "جرافيتي",
+  "wiki": "Gravity (2013 film)"
+ },
+ {
+  "name": "ذا مارشن",
+  "wiki": "The Martian (film)"
+ },
+ {
+  "name": "كوكو",
+  "wiki": "Coco (2017 film)"
+ },
+ {
+  "name": "إنسايد أوت",
+  "wiki": "Inside Out (2015 film)"
+ },
+ {
+  "name": "فوق (أب)",
+  "wiki": "Up (2009 film)"
+ },
+ {
+  "name": "وول إي",
+  "wiki": "WALL-E"
+ },
+ {
+  "name": "راتاتوي (خلطبيطة)",
+  "wiki": "Ratatouille (film)"
+ },
+ {
+  "name": "كونج فو باندا",
+  "wiki": "Kung Fu Panda"
+ },
+ {
+  "name": "كيف تدرب تنينك",
+  "wiki": "How to Train Your Dragon"
+ },
+ {
+  "name": "أنا الحقير",
+  "wiki": "Despicable Me"
+ },
+ {
+  "name": "ذا بوس بيبي",
+  "wiki": "The Boss Baby"
+ },
+ {
+  "name": "زوتوبيا",
+  "wiki": "Zootopia"
+ },
+ {
+  "name": "موانا",
+  "wiki": "Moana (2016 film)"
+ },
+ {
+  "name": "ربانزل",
+  "wiki": "Tangled (2010 film)"
+ },
+ {
+  "name": "علاء الدين",
+  "wiki": "Aladdin (1992 film)"
+ },
+ {
+  "name": "الجميلة والوحش",
+  "wiki": "Beauty and the Beast (1991 film)"
+ },
+ {
+  "name": "كتاب الأدغال",
+  "wiki": "The Jungle Book (2016 film)"
+ },
+ {
+  "name": "سونيك (الفيلم)",
+  "wiki": "Sonic the Hedgehog (film)"
+ },
+ {
+  "name": "المحقق بيكاتشو",
+  "wiki": "Pokémon Detective Pikachu"
+ },
+ {
+  "name": "سوبر ماريو براذرز (الفيلم)",
+  "wiki": "The Super Mario Bros. Movie"
+ },
+ {
+  "name": "جومانجي: ويلكم تو ذا جانجل",
+  "wiki": "Jumanji: Welcome to the Jungle"
+ },
+ {
+  "name": "ذا جريتيست شومان",
+  "wiki": "The Greatest Showman"
+ }
 ]

@@ -1,1 +1,750 @@
-[{"flag":"Egypt","name":"علم مصر"},{"flag":"Saudi Arabia","name":"علم السعودية"},{"flag":"Palestine","name":"علم فلسطين"},{"flag":"Jordan","name":"علم الأردن"},{"flag":"Morocco","name":"علم المغرب"},{"flag":"Algeria","name":"علم الجزائر"},{"flag":"Tunisia","name":"علم تونس"},{"flag":"Iraq","name":"علم العراق"},{"flag":"Syria","name":"علم سوريا"},{"flag":"Lebanon","name":"علم لبنان"},{"flag":"Kuwait","name":"علم الكويت"},{"flag":"Qatar","name":"علم قطر"},{"flag":"the United Arab Emirates","name":"علم الإمارات"},{"flag":"Oman","name":"علم عمان"},{"flag":"Yemen","name":"علم اليمن"},{"flag":"Sudan","name":"علم السودان"},{"flag":"Libya","name":"علم ليبيا"},{"flag":"Turkey","name":"علم تركيا"},{"flag":"France","name":"علم فرنسا"},{"flag":"Germany","name":"علم ألمانيا"},{"flag":"Italy","name":"علم إيطاليا"},{"flag":"Spain","name":"علم إسبانيا"},{"flag":"the United Kingdom","name":"علم بريطانيا"},{"flag":"the United States","name":"علم أمريكا"},{"flag":"Brazil","name":"علم البرازيل"},{"flag":"Japan","name":"علم اليابان"},{"flag":"South Korea","name":"علم كوريا الجنوبية"},{"flag":"Canada","name":"علم كندا"},{"flag":"the Soviet Union","name":"علم الاتحاد السوفيتي"},{"flag":"Jamaica","name":"علم جامايكا"}]
+[
+ {
+  "flag": "Egypt",
+  "name": "علم مصر"
+ },
+ {
+  "flag": "Saudi Arabia",
+  "name": "علم السعودية"
+ },
+ {
+  "flag": "Palestine",
+  "name": "علم فلسطين"
+ },
+ {
+  "flag": "Jordan",
+  "name": "علم الأردن"
+ },
+ {
+  "flag": "Morocco",
+  "name": "علم المغرب"
+ },
+ {
+  "flag": "Algeria",
+  "name": "علم الجزائر"
+ },
+ {
+  "flag": "Tunisia",
+  "name": "علم تونس"
+ },
+ {
+  "flag": "Iraq",
+  "name": "علم العراق"
+ },
+ {
+  "flag": "Syria",
+  "name": "علم سوريا"
+ },
+ {
+  "flag": "Lebanon",
+  "name": "علم لبنان"
+ },
+ {
+  "flag": "Kuwait",
+  "name": "علم الكويت"
+ },
+ {
+  "flag": "Qatar",
+  "name": "علم قطر"
+ },
+ {
+  "flag": "the United Arab Emirates",
+  "name": "علم الإمارات"
+ },
+ {
+  "flag": "Oman",
+  "name": "علم عمان"
+ },
+ {
+  "flag": "Yemen",
+  "name": "علم اليمن"
+ },
+ {
+  "flag": "Sudan",
+  "name": "علم السودان"
+ },
+ {
+  "flag": "Libya",
+  "name": "علم ليبيا"
+ },
+ {
+  "flag": "Turkey",
+  "name": "علم تركيا"
+ },
+ {
+  "flag": "France",
+  "name": "علم فرنسا"
+ },
+ {
+  "flag": "Germany",
+  "name": "علم ألمانيا"
+ },
+ {
+  "flag": "Italy",
+  "name": "علم إيطاليا"
+ },
+ {
+  "flag": "Spain",
+  "name": "علم إسبانيا"
+ },
+ {
+  "flag": "the United Kingdom",
+  "name": "علم بريطانيا"
+ },
+ {
+  "flag": "the United States",
+  "name": "علم أمريكا"
+ },
+ {
+  "flag": "Brazil",
+  "name": "علم البرازيل"
+ },
+ {
+  "flag": "Japan",
+  "name": "علم اليابان"
+ },
+ {
+  "flag": "South Korea",
+  "name": "علم كوريا الجنوبية"
+ },
+ {
+  "flag": "Canada",
+  "name": "علم كندا"
+ },
+ {
+  "flag": "the Soviet Union",
+  "name": "علم الاتحاد السوفيتي"
+ },
+ {
+  "flag": "Jamaica",
+  "name": "علم جامايكا"
+ },
+ {
+  "name": "علم إسرائيل",
+  "flag": "Israel"
+ },
+ {
+  "name": "علم إيران",
+  "flag": "Iran"
+ },
+ {
+  "name": "علم البحرين",
+  "flag": "Bahrain"
+ },
+ {
+  "name": "علم موريتانيا",
+  "flag": "Mauritania"
+ },
+ {
+  "name": "علم الصومال",
+  "flag": "Somalia"
+ },
+ {
+  "name": "علم جيبوتي",
+  "flag": "Djibouti"
+ },
+ {
+  "name": "علم إريتريا",
+  "flag": "Eritrea"
+ },
+ {
+  "name": "علم إثيوبيا",
+  "flag": "Ethiopia"
+ },
+ {
+  "name": "علم جنوب السودان",
+  "flag": "South Sudan"
+ },
+ {
+  "name": "علم قبرص",
+  "flag": "Cyprus"
+ },
+ {
+  "name": "علم اليونان",
+  "flag": "Greece"
+ },
+ {
+  "name": "علم مالطا",
+  "flag": "Malta"
+ },
+ {
+  "name": "علم الصين",
+  "flag": "China"
+ },
+ {
+  "name": "علم الهند",
+  "flag": "India"
+ },
+ {
+  "name": "علم باكستان",
+  "flag": "Pakistan"
+ },
+ {
+  "name": "علم بنغلاديش",
+  "flag": "Bangladesh"
+ },
+ {
+  "name": "علم أفغانستان",
+  "flag": "Afghanistan"
+ },
+ {
+  "name": "علم نيبال",
+  "flag": "Nepal"
+ },
+ {
+  "name": "علم سريلانكا",
+  "flag": "Sri Lanka"
+ },
+ {
+  "name": "علم بوتان",
+  "flag": "Bhutan"
+ },
+ {
+  "name": "علم المالديف",
+  "flag": "the Maldives"
+ },
+ {
+  "name": "علم كوريا الشمالية",
+  "flag": "North Korea"
+ },
+ {
+  "name": "علم تايوان",
+  "flag": "the Republic of China"
+ },
+ {
+  "name": "علم هونغ كونغ",
+  "flag": "Hong Kong"
+ },
+ {
+  "name": "علم منغوليا",
+  "flag": "Mongolia"
+ },
+ {
+  "name": "علم تايلاند",
+  "flag": "Thailand"
+ },
+ {
+  "name": "علم فيتنام",
+  "flag": "Vietnam"
+ },
+ {
+  "name": "علم ماليزيا",
+  "flag": "Malaysia"
+ },
+ {
+  "name": "علم إندونيسيا",
+  "flag": "Indonesia"
+ },
+ {
+  "name": "علم سنغافورة",
+  "flag": "Singapore"
+ },
+ {
+  "name": "علم الفلبين",
+  "flag": "the Philippines"
+ },
+ {
+  "name": "علم ميانمار",
+  "flag": "Myanmar"
+ },
+ {
+  "name": "علم كمبوديا",
+  "flag": "Cambodia"
+ },
+ {
+  "name": "علم لاوس",
+  "flag": "Laos"
+ },
+ {
+  "name": "علم بروناي",
+  "flag": "Brunei"
+ },
+ {
+  "name": "علم تيمور الشرقية",
+  "flag": "Timor-Leste"
+ },
+ {
+  "name": "علم كازاخستان",
+  "flag": "Kazakhstan"
+ },
+ {
+  "name": "علم أوزبكستان",
+  "flag": "Uzbekistan"
+ },
+ {
+  "name": "علم تركمانستان",
+  "flag": "Turkmenistan"
+ },
+ {
+  "name": "علم قيرغيزستان",
+  "flag": "Kyrgyzstan"
+ },
+ {
+  "name": "علم طاجيكستان",
+  "flag": "Tajikistan"
+ },
+ {
+  "name": "علم أذربيجان",
+  "flag": "Azerbaijan"
+ },
+ {
+  "name": "علم أرمينيا",
+  "flag": "Armenia"
+ },
+ {
+  "name": "علم جورجيا",
+  "flag": "Georgia"
+ },
+ {
+  "name": "علم روسيا",
+  "flag": "Russia"
+ },
+ {
+  "name": "علم أوكرانيا",
+  "flag": "Ukraine"
+ },
+ {
+  "name": "علم بيلاروسيا",
+  "flag": "Belarus"
+ },
+ {
+  "name": "علم بولندا",
+  "flag": "Poland"
+ },
+ {
+  "name": "علم البرتغال",
+  "flag": "Portugal"
+ },
+ {
+  "name": "علم هولندا",
+  "flag": "the Netherlands"
+ },
+ {
+  "name": "علم بلجيكا",
+  "flag": "Belgium"
+ },
+ {
+  "name": "علم سويسرا",
+  "flag": "Switzerland"
+ },
+ {
+  "name": "علم النمسا",
+  "flag": "Austria"
+ },
+ {
+  "name": "علم السويد",
+  "flag": "Sweden"
+ },
+ {
+  "name": "علم النرويج",
+  "flag": "Norway"
+ },
+ {
+  "name": "علم الدنمارك",
+  "flag": "Denmark"
+ },
+ {
+  "name": "علم فنلندا",
+  "flag": "Finland"
+ },
+ {
+  "name": "علم آيسلندا",
+  "flag": "Iceland"
+ },
+ {
+  "name": "علم أيرلندا",
+  "flag": "Ireland"
+ },
+ {
+  "name": "علم التشيك",
+  "flag": "the Czech Republic"
+ },
+ {
+  "name": "علم سلوفاكيا",
+  "flag": "Slovakia"
+ },
+ {
+  "name": "علم المجر",
+  "flag": "Hungary"
+ },
+ {
+  "name": "علم رومانيا",
+  "flag": "Romania"
+ },
+ {
+  "name": "علم بلغاريا",
+  "flag": "Bulgaria"
+ },
+ {
+  "name": "علم صربيا",
+  "flag": "Serbia"
+ },
+ {
+  "name": "علم كرواتيا",
+  "flag": "Croatia"
+ },
+ {
+  "name": "علم البوسنة والهرسك",
+  "flag": "Bosnia and Herzegovina"
+ },
+ {
+  "name": "علم الجبل الأسود",
+  "flag": "Montenegro"
+ },
+ {
+  "name": "علم مقدونيا الشمالية",
+  "flag": "North Macedonia"
+ },
+ {
+  "name": "علم ألبانيا",
+  "flag": "Albania"
+ },
+ {
+  "name": "علم سلوفينيا",
+  "flag": "Slovenia"
+ },
+ {
+  "name": "علم كوسوفو",
+  "flag": "Kosovo"
+ },
+ {
+  "name": "علم ليتوانيا",
+  "flag": "Lithuania"
+ },
+ {
+  "name": "علم لاتفيا",
+  "flag": "Latvia"
+ },
+ {
+  "name": "علم إستونيا",
+  "flag": "Estonia"
+ },
+ {
+  "name": "علم مولدوفا",
+  "flag": "Moldova"
+ },
+ {
+  "name": "علم لوكسمبورغ",
+  "flag": "Luxembourg"
+ },
+ {
+  "name": "علم موناكو",
+  "flag": "Monaco"
+ },
+ {
+  "name": "علم أندورا",
+  "flag": "Andorra"
+ },
+ {
+  "name": "علم ليختنشتاين",
+  "flag": "Liechtenstein"
+ },
+ {
+  "name": "علم سان مارينو",
+  "flag": "San Marino"
+ },
+ {
+  "name": "علم الفاتيكان",
+  "flag": "Vatican City"
+ },
+ {
+  "name": "علم نيجيريا",
+  "flag": "Nigeria"
+ },
+ {
+  "name": "علم غانا",
+  "flag": "Ghana"
+ },
+ {
+  "name": "علم كينيا",
+  "flag": "Kenya"
+ },
+ {
+  "name": "علم تنزانيا",
+  "flag": "Tanzania"
+ },
+ {
+  "name": "علم أوغندا",
+  "flag": "Uganda"
+ },
+ {
+  "name": "علم رواندا",
+  "flag": "Rwanda"
+ },
+ {
+  "name": "علم بوروندي",
+  "flag": "Burundi"
+ },
+ {
+  "name": "علم تشاد",
+  "flag": "Chad"
+ },
+ {
+  "name": "علم النيجر",
+  "flag": "Niger"
+ },
+ {
+  "name": "علم مالي",
+  "flag": "Mali"
+ },
+ {
+  "name": "علم بوركينا فاسو",
+  "flag": "Burkina Faso"
+ },
+ {
+  "name": "علم السنغال",
+  "flag": "Senegal"
+ },
+ {
+  "name": "علم غينيا",
+  "flag": "Guinea"
+ },
+ {
+  "name": "علم سيراليون",
+  "flag": "Sierra Leone"
+ },
+ {
+  "name": "علم ليبيريا",
+  "flag": "Liberia"
+ },
+ {
+  "name": "علم ساحل العاج",
+  "flag": "Côte d'Ivoire"
+ },
+ {
+  "name": "علم توغو",
+  "flag": "Togo"
+ },
+ {
+  "name": "علم بنين",
+  "flag": "Benin"
+ },
+ {
+  "name": "علم الكاميرون",
+  "flag": "Cameroon"
+ },
+ {
+  "name": "علم الغابون",
+  "flag": "Gabon"
+ },
+ {
+  "name": "علم جمهورية الكونغو",
+  "flag": "the Republic of the Congo"
+ },
+ {
+  "name": "علم الكونغو الديمقراطية",
+  "flag": "the Democratic Republic of the Congo"
+ },
+ {
+  "name": "علم أفريقيا الوسطى",
+  "flag": "the Central African Republic"
+ },
+ {
+  "name": "علم أنغولا",
+  "flag": "Angola"
+ },
+ {
+  "name": "علم زامبيا",
+  "flag": "Zambia"
+ },
+ {
+  "name": "علم زيمبابوي",
+  "flag": "Zimbabwe"
+ },
+ {
+  "name": "علم موزمبيق",
+  "flag": "Mozambique"
+ },
+ {
+  "name": "علم مدغشقر",
+  "flag": "Madagascar"
+ },
+ {
+  "name": "علم جنوب أفريقيا",
+  "flag": "South Africa"
+ },
+ {
+  "name": "علم ناميبيا",
+  "flag": "Namibia"
+ },
+ {
+  "name": "علم بوتسوانا",
+  "flag": "Botswana"
+ },
+ {
+  "name": "علم ليسوتو",
+  "flag": "Lesotho"
+ },
+ {
+  "name": "علم إسواتيني",
+  "flag": "Eswatini"
+ },
+ {
+  "name": "علم ملاوي",
+  "flag": "Malawi"
+ },
+ {
+  "name": "علم جزر القمر",
+  "flag": "the Comoros"
+ },
+ {
+  "name": "علم موريشيوس",
+  "flag": "Mauritius"
+ },
+ {
+  "name": "علم سيشل",
+  "flag": "Seychelles"
+ },
+ {
+  "name": "علم الرأس الأخضر",
+  "flag": "Cabo Verde"
+ },
+ {
+  "name": "علم غامبيا",
+  "flag": "the Gambia"
+ },
+ {
+  "name": "علم المكسيك",
+  "flag": "Mexico"
+ },
+ {
+  "name": "علم الأرجنتين",
+  "flag": "Argentina"
+ },
+ {
+  "name": "علم تشيلي",
+  "flag": "Chile"
+ },
+ {
+  "name": "علم كولومبيا",
+  "flag": "Colombia"
+ },
+ {
+  "name": "علم بيرو",
+  "flag": "Peru"
+ },
+ {
+  "name": "علم فنزويلا",
+  "flag": "Venezuela"
+ },
+ {
+  "name": "علم الإكوادور",
+  "flag": "Ecuador"
+ },
+ {
+  "name": "علم بوليفيا",
+  "flag": "Bolivia"
+ },
+ {
+  "name": "علم باراغواي",
+  "flag": "Paraguay"
+ },
+ {
+  "name": "علم أوروغواي",
+  "flag": "Uruguay"
+ },
+ {
+  "name": "علم كوبا",
+  "flag": "Cuba"
+ },
+ {
+  "name": "علم هايتي",
+  "flag": "Haiti"
+ },
+ {
+  "name": "علم جمهورية الدومينيكان",
+  "flag": "the Dominican Republic"
+ },
+ {
+  "name": "علم بورتوريكو",
+  "flag": "Puerto Rico"
+ },
+ {
+  "name": "علم بنما",
+  "flag": "Panama"
+ },
+ {
+  "name": "علم كوستاريكا",
+  "flag": "Costa Rica"
+ },
+ {
+  "name": "علم غواتيمالا",
+  "flag": "Guatemala"
+ },
+ {
+  "name": "علم هندوراس",
+  "flag": "Honduras"
+ },
+ {
+  "name": "علم السلفادور",
+  "flag": "El Salvador"
+ },
+ {
+  "name": "علم نيكاراغوا",
+  "flag": "Nicaragua"
+ },
+ {
+  "name": "علم ترينيداد وتوباغو",
+  "flag": "Trinidad and Tobago"
+ },
+ {
+  "name": "علم غيانا",
+  "flag": "Guyana"
+ },
+ {
+  "name": "علم سورينام",
+  "flag": "Suriname"
+ },
+ {
+  "name": "علم بليز",
+  "flag": "Belize"
+ },
+ {
+  "name": "علم جزر البهاما",
+  "flag": "the Bahamas"
+ },
+ {
+  "name": "علم بربادوس",
+  "flag": "Barbados"
+ },
+ {
+  "name": "علم أستراليا",
+  "flag": "Australia"
+ },
+ {
+  "name": "علم نيوزيلندا",
+  "flag": "New Zealand"
+ },
+ {
+  "name": "علم فيجي",
+  "flag": "Fiji"
+ },
+ {
+  "name": "علم بابوا غينيا الجديدة",
+  "flag": "Papua New Guinea"
+ },
+ {
+  "name": "علم ساموا",
+  "flag": "Samoa"
+ },
+ {
+  "name": "علم تونغا",
+  "flag": "Tonga"
+ },
+ {
+  "name": "علم فانواتو",
+  "flag": "Vanuatu"
+ },
+ {
+  "name": "علم جزر سليمان",
+  "flag": "the Solomon Islands"
+ },
+ {
+  "name": "علم جزر مارشال",
+  "flag": "the Marshall Islands"
+ },
+ {
+  "name": "علم الدولة العثمانية",
+  "flag": "the Ottoman Empire"
+ }
+]

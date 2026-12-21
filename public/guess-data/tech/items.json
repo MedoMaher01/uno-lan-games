@@ -118,5 +118,365 @@
  {
   "name": "سام ألتمان",
   "img": "/guess-data/tech/29.jpg"
+ },
+ {
+  "name": "آيباد",
+  "img": "/guess-data/tech/30.jpg"
+ },
+ {
+  "name": "ساعة آبل",
+  "img": "/guess-data/tech/31.jpg"
+ },
+ {
+  "name": "إيربودز",
+  "img": "/guess-data/tech/32.jpg"
+ },
+ {
+  "name": "سامسونغ غالاكسي",
+  "img": "/guess-data/tech/33.jpg"
+ },
+ {
+  "name": "جوجل بكسل",
+  "img": "/guess-data/tech/34.jpg"
+ },
+ {
+  "name": "هواوي",
+  "img": "/guess-data/tech/35.jpg"
+ },
+ {
+  "name": "أوبو",
+  "img": "/guess-data/tech/36.jpg"
+ },
+ {
+  "name": "ريلمي",
+  "img": "/guess-data/tech/37.jpg"
+ },
+ {
+  "name": "بلايستيشن 4",
+  "img": "/guess-data/tech/38.jpg"
+ },
+ {
+  "name": "ستيم ديك",
+  "img": "/guess-data/tech/39.jpg"
+ },
+ {
+  "name": "وحدة معالجة الرسوميات",
+  "img": "/guess-data/tech/40.jpg"
+ },
+ {
+  "name": "المعالج المركزي",
+  "img": "/guess-data/tech/41.jpg"
+ },
+ {
+  "name": "قرص الحالة الصلبة",
+  "img": "/guess-data/tech/42.jpg"
+ },
+ {
+  "name": "القرص الصلب",
+  "img": "/guess-data/tech/43.jpg"
+ },
+ {
+  "name": "يو إس بي",
+  "img": "/guess-data/tech/44.jpg"
+ },
+ {
+  "name": "إتش دي إم آي",
+  "img": "/guess-data/tech/45.jpg"
+ },
+ {
+  "name": "الواي فاي",
+  "img": "/guess-data/tech/46.jpg"
+ },
+ {
+  "name": "الجيل الخامس 5G",
+  "img": "/guess-data/tech/47.jpg"
+ },
+ {
+  "name": "ويندوز 11",
+  "img": "/guess-data/tech/48.jpg"
+ },
+ {
+  "name": "ويندوز 10",
+  "img": "/guess-data/tech/49.jpg"
+ },
+ {
+  "name": "ديبيان",
+  "img": "/guess-data/tech/50.jpg"
+ },
+ {
+  "name": "آي أو إس",
+  "img": "/guess-data/tech/51.jpg"
+ },
+ {
+  "name": "جوجل كروم",
+  "img": "/guess-data/tech/52.jpg"
+ },
+ {
+  "name": "متصفح سفاري",
+  "img": "/guess-data/tech/53.jpg"
+ },
+ {
+  "name": "مايكروسوفت إيدج",
+  "img": "/guess-data/tech/54.jpg"
+ },
+ {
+  "name": "مايكروسوفت أوفيس",
+  "img": "/guess-data/tech/55.jpg"
+ },
+ {
+  "name": "مايكروسوفت وورد",
+  "img": "/guess-data/tech/56.jpg"
+ },
+ {
+  "name": "مايكروسوفت باوربوينت",
+  "img": "/guess-data/tech/57.jpg"
+ },
+ {
+  "name": "مستندات جوجل",
+  "img": "/guess-data/tech/58.jpg"
+ },
+ {
+  "name": "جوجل درايف",
+  "img": "/guess-data/tech/59.jpg"
+ },
+ {
+  "name": "ون درايف",
+  "img": "/guess-data/tech/60.jpg"
+ },
+ {
+  "name": "آي كلاود",
+  "img": "/guess-data/tech/61.jpg"
+ },
+ {
+  "name": "مايكروسوفت أوتلوك",
+  "img": "/guess-data/tech/62.jpg"
+ },
+ {
+  "name": "زوم",
+  "img": "/guess-data/tech/63.jpg"
+ },
+ {
+  "name": "سلاك",
+  "img": "/guess-data/tech/64.jpg"
+ },
+ {
+  "name": "نوشن",
+  "img": "/guess-data/tech/65.jpg"
+ },
+ {
+  "name": "فيجما",
+  "img": "/guess-data/tech/66.jpg"
+ },
+ {
+  "name": "فوتوشوب",
+  "img": "/guess-data/tech/67.jpg"
+ },
+ {
+  "name": "أدوبي بريمير برو",
+  "img": "/guess-data/tech/68.jpg"
+ },
+ {
+  "name": "أدوبي أفتر إفكتس",
+  "img": "/guess-data/tech/69.jpg"
+ },
+ {
+  "name": "كاب كات",
+  "img": "/guess-data/tech/70.jpg"
+ },
+ {
+  "name": "جيت هاب",
+  "img": "/guess-data/tech/71.jpg"
+ },
+ {
+  "name": "جيت",
+  "img": "/guess-data/tech/72.jpg"
+ },
+ {
+  "name": "كوبرنيتس",
+  "img": "/guess-data/tech/73.jpg"
+ },
+ {
+  "name": "بايثون",
+  "img": "/guess-data/tech/74.jpg"
+ },
+ {
+  "name": "جافا",
+  "img": "/guess-data/tech/75.jpg"
+ },
+ {
+  "name": "سي بلس بلس",
+  "img": "/guess-data/tech/76.jpg"
+ },
+ {
+  "name": "إتش تي إم إل",
+  "img": "/guess-data/tech/77.jpg"
+ },
+ {
+  "name": "سي إس إس",
+  "img": "/guess-data/tech/78.jpg"
+ },
+ {
+  "name": "نود جي إس",
+  "img": "/guess-data/tech/79.jpg"
+ },
+ {
+  "name": "شوبيفاي",
+  "img": "/guess-data/tech/80.jpg"
+ },
+ {
+  "name": "أمازون",
+  "img": "/guess-data/tech/81.jpg"
+ },
+ {
+  "name": "نتفليكس",
+  "img": "/guess-data/tech/82.jpg"
+ },
+ {
+  "name": "سبوتيفاي",
+  "img": "/guess-data/tech/83.jpg"
+ },
+ {
+  "name": "ريديت",
+  "img": "/guess-data/tech/84.jpg"
+ },
+ {
+  "name": "سناب شات",
+  "img": "/guess-data/tech/85.jpg"
+ },
+ {
+  "name": "لينكد إن",
+  "img": "/guess-data/tech/86.jpg"
+ },
+ {
+  "name": "تويتش",
+  "img": "/guess-data/tech/87.jpg"
+ },
+ {
+  "name": "فايبر",
+  "img": "/guess-data/tech/88.jpg"
+ },
+ {
+  "name": "سكايب",
+  "img": "/guess-data/tech/89.jpg"
+ },
+ {
+  "name": "خرائط جوجل",
+  "img": "/guess-data/tech/90.jpg"
+ },
+ {
+  "name": "إير بي إن بي",
+  "img": "/guess-data/tech/91.jpg"
+ },
+ {
+  "name": "باي بال",
+  "img": "/guess-data/tech/92.jpg"
+ },
+ {
+  "name": "إيثريوم",
+  "img": "/guess-data/tech/93.jpg"
+ },
+ {
+  "name": "أوبن أيه آي",
+  "img": "/guess-data/tech/94.jpg"
+ },
+ {
+  "name": "كلود",
+  "img": "/guess-data/tech/95.jpg"
+ },
+ {
+  "name": "ميدجورني",
+  "img": "/guess-data/tech/96.jpg"
+ },
+ {
+  "name": "ستيبل ديفيوجن",
+  "img": "/guess-data/tech/97.jpg"
+ },
+ {
+  "name": "سيري",
+  "img": "/guess-data/tech/98.jpg"
+ },
+ {
+  "name": "آي بي إم",
+  "img": "/guess-data/tech/99.jpg"
+ },
+ {
+  "name": "أدوبي",
+  "img": "/guess-data/tech/100.jpg"
+ },
+ {
+  "name": "سيلزفورس",
+  "img": "/guess-data/tech/101.jpg"
+ },
+ {
+  "name": "لينوفو",
+  "img": "/guess-data/tech/102.jpg"
+ },
+ {
+  "name": "أسوس",
+  "img": "/guess-data/tech/103.jpg"
+ },
+ {
+  "name": "إل جي",
+  "img": "/guess-data/tech/104.jpg"
+ },
+ {
+  "name": "باناسونيك",
+  "img": "/guess-data/tech/105.jpg"
+ },
+ {
+  "name": "نيكون",
+  "img": "/guess-data/tech/106.jpg"
+ },
+ {
+  "name": "جو برو",
+  "img": "/guess-data/tech/107.jpg"
+ },
+ {
+  "name": "بوسطن دايناميكس",
+  "img": "/guess-data/tech/108.jpg"
+ },
+ {
+  "name": "تي إس إم سي",
+  "img": "/guess-data/tech/109.jpg"
+ },
+ {
+  "name": "إيه إم دي",
+  "img": "/guess-data/tech/110.jpg"
+ },
+ {
+  "name": "سيرجي برين",
+  "img": "/guess-data/tech/111.jpg"
+ },
+ {
+  "name": "سوندار بيتشاي",
+  "img": "/guess-data/tech/112.jpg"
+ },
+ {
+  "name": "تيم كوك",
+  "img": "/guess-data/tech/113.jpg"
+ },
+ {
+  "name": "جنسن هوانغ",
+  "img": "/guess-data/tech/114.jpg"
+ },
+ {
+  "name": "جاك ما",
+  "img": "/guess-data/tech/115.jpg"
+ },
+ {
+  "name": "تيم بيرنرز لي",
+  "img": "/guess-data/tech/116.jpg"
+ },
+ {
+  "name": "آلان تورينغ",
+  "img": "/guess-data/tech/117.jpg"
+ },
+ {
+  "name": "آدا لوفلايس",
+  "img": "/guess-data/tech/118.jpg"
+ },
+ {
+  "name": "جاك دورسي",
+  "img": "/guess-data/tech/119.jpg"
  }
 ]

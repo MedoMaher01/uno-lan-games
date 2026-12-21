@@ -159,18 +159,22 @@ questions. **Solo** (1 vs 1) or **team** (team vs team), with exactly one
   referee**, and logged in the report. The same question can never be
   asked twice (exact repeats are auto-rejected, paraphrases are the
   referee's call). The other side answers أيوه/لأ.
-- **Guessing:** on your turn you may guess instead of asking. The referee
-  judges. Correct ends the round: **100 − 5 per question you asked this
-  round** (min 10). Wrong loses the turn.
+- **Guessing:** on your turn you may guess instead of asking. The host sets
+  **how many final guesses each side gets per round** (e.g. 3 or 5) before
+  the match. The referee judges. Correct ends the round: **100 − 5 per
+  question you asked this round** (min 10). Wrong burns one guess and loses
+  the turn; if both sides run out, the round ends with no winner.
 - **Special cards (once per side per whole match):** 💡 force the opponent
   to give a written hint; 🔥 ask **3 questions in a row**.
 - **Pressure timer:** if you stall, the referee starts a **5-second
-  timer**; expiry loses your question and the turn passes.
+  timer**; expiry loses your question and the turn passes. The referee can
+  **pause and resume** it (e.g. while you are typing the question).
 - **Rounds & categories:** host picks the number of rounds (scores
   accumulate, highest total wins) and one of **20 categories** (football,
-  games, movies, series, anime, manhwa, songs, politics, history, tech,
-  public figures, food, tools, cars, trends, featured, chess, flags,
-  historical figures, random) with **real pictures stored locally** in
+  games, movies, series, anime, manhwa, songs & singers, politics, history,
+  tech, public figures, food, tools, cars, trends, memes, chess, flags,
+  historical figures, random) — **100+ per category, 2723 real pictures
+  stored locally** in
   `public/guess-data/` — no internet needed at play time.
 
 ---
@@ -185,11 +189,16 @@ exactly what the room already knows).
 
 **How to open it:**
 
-1. Start the server (double-click `start.bat` in the portable build) and create a room from a phone as usual.
-2. On the laptop, open **`http://localhost:3000/host`** in Chrome
+1. Start the server (double-click `start.bat` in the portable build).
+2. On the laptop/TV, open **`http://localhost:3000/host`** in Chrome
    (or `http://<LAN-IP>:3000/host` from any other screen on the network).
-   There is also a «📺 شاشة الهوست» link on the home screen and in the lobby.
-3. Type the 4-letter **room code** and press **«اتصال بالغرفة»**.
+3. **Create the room right from the display screen**: pick the game and the
+   room opens on the big screen with QR + code; players join from phones.
+   The display is controller + display only, never a player — it sets
+   options, kicks in the lobby, starts the game, advances rounds and
+   returns to the lobby. Creating a room from a phone still works as
+   before: type the 4-letter **room code** on `/host` and press
+   **«اتصال بالغرفة»** to mirror it.
 
 **What it shows:**
 

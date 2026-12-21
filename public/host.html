@@ -175,8 +175,27 @@
 
 <main id="hostMain">
   <div class="waiting" id="waitingView">
-    اكتب كود الغرفة واضغط «اتصال بالغرفة» لعرض اللعبة هنا.<br>
-    <span style="font-size:19px">Open this page on the host laptop, enter the 4-letter room code, and this screen mirrors the game — public state only.</span>
+    <div style="font-size:30px;font-weight:900;margin-bottom:12px">🎬 افتح الغرفة من الشاشة دي على طول</div>
+    <div style="font-size:19px;margin-bottom:16px">اختار اللعبة والغرفة هتتفتح هنا كشاشة عرض بس (مش لاعب) —<br>اللاعبين يدخلوا من موبايلاتهم بالـ QR أو الكود، وانت تتحكم في البداية من هنا.</div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:26px">
+      <button class="hbtn" data-create-game="guess" style="font-size:24px;padding:16px 26px">🖼️ تخمين</button>
+      <button class="hbtn" data-create-game="uno" style="font-size:24px;padding:16px 26px">🃏 UNO</button>
+      <button class="hbtn" data-create-game="domino" style="font-size:24px;padding:16px 26px">🁢 دومينو</button>
+      <button class="hbtn" data-create-game="mafia" style="font-size:24px;padding:16px 26px">🌙 مافيا</button>
+    </div>
+    <div style="font-size:19px">أو اكتب كود غرفة اتعملت من موبايل واضغط «اتصال بالغرفة» فوق لعرضها هنا.</div>
+  </div>
+
+  <!-- Display-owner controls (only when this screen created the room) -->
+  <div id="displayControls" class="hidden" dir="rtl" lang="ar" style="max-width:1000px;margin:0 auto 18px;background:rgba(255,255,255,.06);border:2px solid rgba(255,213,79,.5);border-radius:16px;padding:14px 18px;text-align:center">
+    <div style="font-size:20px;font-weight:900;margin-bottom:10px">🎬 تحكم شاشة العرض <span id="displayRoomCode" style="color:#ffd54f"></span></div>
+    <div id="displayOptions" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center;margin-bottom:12px"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="hbtn" id="displayStartBtn" style="font-size:22px;padding:13px 30px">▶️ ابدأ اللعبة</button>
+      <button class="hbtn secondary hidden" id="displayNextBtn">⏭️ الراوند اللي بعده</button>
+      <button class="hbtn secondary hidden" id="displayLobbyBtn">↩️ رجوع للوبي</button>
+      <button class="hbtn secondary" id="displayNewBtn">🆕 غرفة جديدة</button>
+    </div>
   </div>
 
   <!-- Lobby waiting -->

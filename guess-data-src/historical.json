@@ -1,1 +1,570 @@
-[{"name":"رمسيس الثاني","wiki":"Ramesses II"},{"name":"توت عنخ آمون","wiki":"Tutankhamun"},{"name":"كليوباترا","wiki":"Cleopatra"},{"name":"خوفو","wiki":"Khufu"},{"name":"حتشبسوت","wiki":"Hatshepsut"},{"name":"يوليوس قيصر","wiki":"Julius Caesar"},{"name":"الإسكندر الأكبر","wiki":"Alexander the Great"},{"name":"نابليون بونابرت","wiki":"Napoleon"},{"name":"ليوناردو دا فينشي","wiki":"Leonardo da Vinci"},{"name":"إسحاق نيوتن","wiki":"Isaac Newton"},{"name":"جاليليو جاليلي","wiki":"Galileo Galilei"},{"name":"نيكولا تسلا","wiki":"Nikola Tesla"},{"name":"توماس إديسون","wiki":"Thomas Edison"},{"name":"ويليام شكسبير","wiki":"William Shakespeare"},{"name":"أفلاطون","wiki":"Plato"},{"name":"أرسطو","wiki":"Aristotle"},{"name":"سقراط","wiki":"Socrates"},{"name":"ابن خلدون","wiki":"Ibn Khaldun"},{"name":"الخوارزمي","wiki":"Al-Khwarizmi"},{"name":"ابن سينا","wiki":"Avicenna"},{"name":"صلاح الدين الأيوبي","wiki":"Saladin"},{"name":"عمر بن الخطاب","wiki":"Umar ibn al-Khattab"},{"name":"خالد بن الوليد","wiki":"Khalid ibn al-Walid"},{"name":"جنكيز خان","wiki":"Genghis Khan"},{"name":"جان دارك","wiki":"Joan of Arc"},{"name":"موتسارت","wiki":"Wolfgang Amadeus Mozart"},{"name":"بيتهوفن","wiki":"Ludwig van Beethoven"},{"name":"فينسنت فان جوخ","wiki":"Vincent van Gogh"},{"name":"تشارلز داروين","wiki":"Charles Darwin"},{"name":"ماري كوري","wiki":"Marie Curie"}]
+[
+ {
+  "name": "رمسيس الثاني",
+  "wiki": "Ramesses II"
+ },
+ {
+  "name": "توت عنخ آمون",
+  "wiki": "Tutankhamun"
+ },
+ {
+  "name": "كليوباترا",
+  "wiki": "Cleopatra"
+ },
+ {
+  "name": "خوفو",
+  "wiki": "Khufu"
+ },
+ {
+  "name": "حتشبسوت",
+  "wiki": "Hatshepsut"
+ },
+ {
+  "name": "يوليوس قيصر",
+  "wiki": "Julius Caesar"
+ },
+ {
+  "name": "الإسكندر الأكبر",
+  "wiki": "Alexander the Great"
+ },
+ {
+  "name": "نابليون بونابرت",
+  "wiki": "Napoleon"
+ },
+ {
+  "name": "ليوناردو دا فينشي",
+  "wiki": "Leonardo da Vinci"
+ },
+ {
+  "name": "إسحاق نيوتن",
+  "wiki": "Isaac Newton"
+ },
+ {
+  "name": "جاليليو جاليلي",
+  "wiki": "Galileo Galilei"
+ },
+ {
+  "name": "نيكولا تسلا",
+  "wiki": "Nikola Tesla"
+ },
+ {
+  "name": "توماس إديسون",
+  "wiki": "Thomas Edison"
+ },
+ {
+  "name": "ويليام شكسبير",
+  "wiki": "William Shakespeare"
+ },
+ {
+  "name": "أفلاطون",
+  "wiki": "Plato"
+ },
+ {
+  "name": "أرسطو",
+  "wiki": "Aristotle"
+ },
+ {
+  "name": "سقراط",
+  "wiki": "Socrates"
+ },
+ {
+  "name": "ابن خلدون",
+  "wiki": "Ibn Khaldun"
+ },
+ {
+  "name": "الخوارزمي",
+  "wiki": "Al-Khwarizmi"
+ },
+ {
+  "name": "ابن سينا",
+  "wiki": "Avicenna"
+ },
+ {
+  "name": "صلاح الدين الأيوبي",
+  "wiki": "Saladin"
+ },
+ {
+  "name": "عمر بن الخطاب",
+  "wiki": "Umar ibn al-Khattab"
+ },
+ {
+  "name": "خالد بن الوليد",
+  "wiki": "Khalid ibn al-Walid"
+ },
+ {
+  "name": "جنكيز خان",
+  "wiki": "Genghis Khan"
+ },
+ {
+  "name": "جان دارك",
+  "wiki": "Joan of Arc"
+ },
+ {
+  "name": "موتسارت",
+  "wiki": "Wolfgang Amadeus Mozart"
+ },
+ {
+  "name": "بيتهوفن",
+  "wiki": "Ludwig van Beethoven"
+ },
+ {
+  "name": "فينسنت فان جوخ",
+  "wiki": "Vincent van Gogh"
+ },
+ {
+  "name": "تشارلز داروين",
+  "wiki": "Charles Darwin"
+ },
+ {
+  "name": "ماري كوري",
+  "wiki": "Marie Curie"
+ },
+ {
+  "name": "الملك مينا",
+  "wiki": "Narmer"
+ },
+ {
+  "name": "سنفرو",
+  "wiki": "Sneferu"
+ },
+ {
+  "name": "خفرع",
+  "wiki": "Khafre"
+ },
+ {
+  "name": "منكاورع",
+  "wiki": "Menkaure"
+ },
+ {
+  "name": "تحتمس الثالث",
+  "wiki": "Thutmose III"
+ },
+ {
+  "name": "أمنحتب الثالث",
+  "wiki": "Amenhotep III"
+ },
+ {
+  "name": "أخناتون",
+  "wiki": "Akhenaten"
+ },
+ {
+  "name": "نفرتيتي",
+  "wiki": "Nefertiti"
+ },
+ {
+  "name": "سيتي الأول",
+  "wiki": "Seti I"
+ },
+ {
+  "name": "هوميروس",
+  "wiki": "Homer"
+ },
+ {
+  "name": "فيثاغورس",
+  "wiki": "Pythagoras"
+ },
+ {
+  "name": "أبقراط",
+  "wiki": "Hippocrates"
+ },
+ {
+  "name": "أرخميدس",
+  "wiki": "Archimedes"
+ },
+ {
+  "name": "بطليموس",
+  "wiki": "Ptolemy"
+ },
+ {
+  "name": "هانيبال",
+  "wiki": "Hannibal"
+ },
+ {
+  "name": "أغسطس قيصر",
+  "wiki": "Augustus"
+ },
+ {
+  "name": "سبارتاكوس",
+  "wiki": "Spartacus"
+ },
+ {
+  "name": "قسطنطين الأكبر",
+  "wiki": "Constantine the Great"
+ },
+ {
+  "name": "كونفوشيوس",
+  "wiki": "Confucius"
+ },
+ {
+  "name": "بوذا",
+  "wiki": "Gautama Buddha"
+ },
+ {
+  "name": "أبو بكر الصديق",
+  "wiki": "Abu Bakr"
+ },
+ {
+  "name": "عثمان بن عفان",
+  "wiki": "Uthman"
+ },
+ {
+  "name": "عمرو بن العاص",
+  "wiki": "Amr ibn al-As"
+ },
+ {
+  "name": "عقبة بن نافع",
+  "wiki": "Uqba ibn Nafi"
+ },
+ {
+  "name": "طارق بن زياد",
+  "wiki": "Tariq ibn Ziyad"
+ },
+ {
+  "name": "هارون الرشيد",
+  "wiki": "Harun al-Rashid"
+ },
+ {
+  "name": "المأمون",
+  "wiki": "Al-Ma'mun"
+ },
+ {
+  "name": "جابر بن حيان",
+  "wiki": "Jabir ibn Hayyan"
+ },
+ {
+  "name": "الرازي",
+  "wiki": "Al-Razi"
+ },
+ {
+  "name": "الفارابي",
+  "wiki": "Al-Farabi"
+ },
+ {
+  "name": "ابن الهيثم",
+  "wiki": "Ibn al-Haytham"
+ },
+ {
+  "name": "البيروني",
+  "wiki": "Al-Biruni"
+ },
+ {
+  "name": "الغزالي",
+  "wiki": "Al-Ghazali"
+ },
+ {
+  "name": "ابن رشد",
+  "wiki": "Averroes"
+ },
+ {
+  "name": "الإدريسي",
+  "wiki": "Muhammad al-Idrisi"
+ },
+ {
+  "name": "ابن بطوطة",
+  "wiki": "Ibn Battuta"
+ },
+ {
+  "name": "قطز",
+  "wiki": "Qutuz"
+ },
+ {
+  "name": "الظاهر بيبرس",
+  "wiki": "Baibars"
+ },
+ {
+  "name": "عثمان الأول",
+  "wiki": "Osman I"
+ },
+ {
+  "name": "محمد الفاتح",
+  "wiki": "Mehmed the Conqueror"
+ },
+ {
+  "name": "سليمان القانوني",
+  "wiki": "Suleiman the Magnificent"
+ },
+ {
+  "name": "المتنبي",
+  "wiki": "Al-Mutanabbi"
+ },
+ {
+  "name": "عنترة بن شداد",
+  "wiki": "Antarah ibn Shaddad"
+ },
+ {
+  "name": "امرؤ القيس",
+  "wiki": "Imru' al-Qais"
+ },
+ {
+  "name": "جلال الدين الرومي",
+  "wiki": "Rumi"
+ },
+ {
+  "name": "عمر الخيام",
+  "wiki": "Omar Khayyam"
+ },
+ {
+  "name": "جبران خليل جبران",
+  "wiki": "Kahlil Gibran"
+ },
+ {
+  "name": "محمد علي باشا",
+  "wiki": "Muhammad Ali of Egypt"
+ },
+ {
+  "name": "مصطفى كامل",
+  "wiki": "Mustafa Kamil"
+ },
+ {
+  "name": "سعد زغلول",
+  "wiki": "Saad Zaghloul"
+ },
+ {
+  "name": "طلعت حرب",
+  "wiki": "Talaat Harb"
+ },
+ {
+  "name": "هدى شعراوي",
+  "wiki": "Huda Sha'arawi"
+ },
+ {
+  "name": "طه حسين",
+  "wiki": "Taha Hussein"
+ },
+ {
+  "name": "عباس محمود العقاد",
+  "wiki": "Abbas Mahmoud al-Aqqad"
+ },
+ {
+  "name": "نجيب محفوظ",
+  "wiki": "Naguib Mahfouz"
+ },
+ {
+  "name": "جمال عبد الناصر",
+  "wiki": "Gamal Abdel Nasser"
+ },
+ {
+  "name": "أنور السادات",
+  "wiki": "Anwar Sadat"
+ },
+ {
+  "name": "سميرة موسى",
+  "wiki": "Sameera Moussa"
+ },
+ {
+  "name": "أحمد زويل",
+  "wiki": "Ahmed Zewail"
+ },
+ {
+  "name": "عمر المختار",
+  "wiki": "Omar Mukhtar"
+ },
+ {
+  "name": "الأمير عبد القادر",
+  "wiki": "Emir Abdelkader"
+ },
+ {
+  "name": "شارلمان",
+  "wiki": "Charlemagne"
+ },
+ {
+  "name": "ريتشارد قلب الأسد",
+  "wiki": "Richard the Lionheart"
+ },
+ {
+  "name": "قوبلاي خان",
+  "wiki": "Kublai Khan"
+ },
+ {
+  "name": "هولاكو",
+  "wiki": "Hulagu Khan"
+ },
+ {
+  "name": "تيمورلنك",
+  "wiki": "Timur"
+ },
+ {
+  "name": "جورج واشنطن",
+  "wiki": "George Washington"
+ },
+ {
+  "name": "أبراهام لينكولن",
+  "wiki": "Abraham Lincoln"
+ },
+ {
+  "name": "ونستون تشرشل",
+  "wiki": "Winston Churchill"
+ },
+ {
+  "name": "مهاتما غاندي",
+  "wiki": "Mahatma Gandhi"
+ },
+ {
+  "name": "نيلسون مانديلا",
+  "wiki": "Nelson Mandela"
+ },
+ {
+  "name": "مارتن لوثر كينغ",
+  "wiki": "Martin Luther King Jr."
+ },
+ {
+  "name": "تشي جيفارا",
+  "wiki": "Che Guevara"
+ },
+ {
+  "name": "فيدل كاسترو",
+  "wiki": "Fidel Castro"
+ },
+ {
+  "name": "فلاديمير لينين",
+  "wiki": "Vladimir Lenin"
+ },
+ {
+  "name": "جوزيف ستالين",
+  "wiki": "Joseph Stalin"
+ },
+ {
+  "name": "ماو تسي تونغ",
+  "wiki": "Mao Zedong"
+ },
+ {
+  "name": "أدولف هتلر",
+  "wiki": "Adolf Hitler"
+ },
+ {
+  "name": "بينيتو موسوليني",
+  "wiki": "Benito Mussolini"
+ },
+ {
+  "name": "مصطفى كمال أتاتورك",
+  "wiki": "Mustafa Kemal Atatürk"
+ },
+ {
+  "name": "ألبرت أينشتاين",
+  "wiki": "Albert Einstein"
+ },
+ {
+  "name": "ألكسندر غراهام بيل",
+  "wiki": "Alexander Graham Bell"
+ },
+ {
+  "name": "الأخوان رايت",
+  "wiki": "Wright brothers"
+ },
+ {
+  "name": "هنري فورد",
+  "wiki": "Henry Ford"
+ },
+ {
+  "name": "آلان تورينغ",
+  "wiki": "Alan Turing"
+ },
+ {
+  "name": "آدا لوفلايس",
+  "wiki": "Ada Lovelace"
+ },
+ {
+  "name": "فلورنس نايتينجيل",
+  "wiki": "Florence Nightingale"
+ },
+ {
+  "name": "الأم تريزا",
+  "wiki": "Mother Teresa"
+ },
+ {
+  "name": "ستيف جوبز",
+  "wiki": "Steve Jobs"
+ },
+ {
+  "name": "مايكل أنجلو",
+  "wiki": "Michelangelo"
+ },
+ {
+  "name": "رافائيل",
+  "wiki": "Raphael"
+ },
+ {
+  "name": "رامبرانت",
+  "wiki": "Rembrandt"
+ },
+ {
+  "name": "كلود مونيه",
+  "wiki": "Claude Monet"
+ },
+ {
+  "name": "بابلو بيكاسو",
+  "wiki": "Pablo Picasso"
+ },
+ {
+  "name": "سلفادور دالي",
+  "wiki": "Salvador Dalí"
+ },
+ {
+  "name": "تشارلز ديكنز",
+  "wiki": "Charles Dickens"
+ },
+ {
+  "name": "فيكتور هوغو",
+  "wiki": "Victor Hugo"
+ },
+ {
+  "name": "ليو تولستوي",
+  "wiki": "Leo Tolstoy"
+ },
+ {
+  "name": "فيودور دوستويفسكي",
+  "wiki": "Fyodor Dostoevsky"
+ },
+ {
+  "name": "مارك توين",
+  "wiki": "Mark Twain"
+ },
+ {
+  "name": "جين أوستن",
+  "wiki": "Jane Austen"
+ },
+ {
+  "name": "أغاثا كريستي",
+  "wiki": "Agatha Christie"
+ },
+ {
+  "name": "إرنست همنغواي",
+  "wiki": "Ernest Hemingway"
+ },
+ {
+  "name": "كريستوفر كولومبوس",
+  "wiki": "Christopher Columbus"
+ },
+ {
+  "name": "ماركو بولو",
+  "wiki": "Marco Polo"
+ },
+ {
+  "name": "فاسكو دا غاما",
+  "wiki": "Vasco da Gama"
+ },
+ {
+  "name": "فرديناند ماجلان",
+  "wiki": "Ferdinand Magellan"
+ },
+ {
+  "name": "يوري غاغارين",
+  "wiki": "Yuri Gagarin"
+ },
+ {
+  "name": "نيل أرمسترونغ",
+  "wiki": "Neil Armstrong"
+ },
+ {
+  "name": "فالنتينا تيريشكوفا",
+  "wiki": "Valentina Tereshkova"
+ },
+ {
+  "name": "الملك آرثر",
+  "wiki": "King Arthur"
+ },
+ {
+  "name": "روبن هود",
+  "wiki": "Robin Hood"
+ }
+]

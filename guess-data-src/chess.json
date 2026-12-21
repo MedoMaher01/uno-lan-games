@@ -1,1 +1,490 @@
-[{"name":"ماجنوس كارلسن","wiki":"Magnus Carlsen"},{"name":"جاري كاسباروف","wiki":"Garry Kasparov"},{"name":"بوبي فيشر","wiki":"Bobby Fischer"},{"name":"هيكارو ناكامورا","wiki":"Hikaru Nakamura"},{"name":"فيشفاناثان أناند","wiki":"Viswanathan Anand"},{"name":"أناتولي كاربوف","wiki":"Anatoly Karpov"},{"name":"خوسيه راؤول كابابلانكا","wiki":"José Raúl Capablanca"},{"name":"ألكسندر أليخين","wiki":"Alexander Alekhine"},{"name":"ميخائيل تال","wiki":"Mikhail Tal"},{"name":"جوديت بولجار","wiki":"Judit Polgár"},{"name":"الوزير","wiki":"Queen (chess)"},{"name":"الملك","wiki":"King (chess)"},{"name":"الحصان","wiki":"Knight (chess)"},{"name":"الطابية","wiki":"Rook (chess)"},{"name":"الفيل","wiki":"Bishop (chess)"},{"name":"البيدق","wiki":"Pawn (chess)"},{"name":"رقعة الشطرنج","wiki":"Chessboard"},{"name":"التبييت","wiki":"Castling"},{"name":"الأخذ بالتجاوز","wiki":"En passant"},{"name":"كش مات","wiki":"Checkmate"},{"name":"الجمود","wiki":"Stalemate"},{"name":"الدفاع الصقلي","wiki":"Sicilian Defence"},{"name":"جامبت الوزير","wiki":"Queen's Gambit"},{"name":"نظام لندن","wiki":"London System"},{"name":"دفاع كاروكان","wiki":"Caro–Kann Defence"},{"name":"اللعبة الإيطالية","wiki":"Italian Game"},{"name":"روي لوبيز","wiki":"Ruy Lopez"},{"name":"ساعة الشطرنج","wiki":"Chess clock"},{"name":"تصنيف إيلو","wiki":"Elo rating system"},{"name":"ديب بلو","wiki":"Deep Blue (chess computer)"}]
+[
+ {
+  "name": "ماجنوس كارلسن",
+  "wiki": "Magnus Carlsen"
+ },
+ {
+  "name": "جاري كاسباروف",
+  "wiki": "Garry Kasparov"
+ },
+ {
+  "name": "بوبي فيشر",
+  "wiki": "Bobby Fischer"
+ },
+ {
+  "name": "هيكارو ناكامورا",
+  "wiki": "Hikaru Nakamura"
+ },
+ {
+  "name": "فيشفاناثان أناند",
+  "wiki": "Viswanathan Anand"
+ },
+ {
+  "name": "أناتولي كاربوف",
+  "wiki": "Anatoly Karpov"
+ },
+ {
+  "name": "خوسيه راؤول كابابلانكا",
+  "wiki": "José Raúl Capablanca"
+ },
+ {
+  "name": "ألكسندر أليخين",
+  "wiki": "Alexander Alekhine"
+ },
+ {
+  "name": "ميخائيل تال",
+  "wiki": "Mikhail Tal"
+ },
+ {
+  "name": "جوديت بولجار",
+  "wiki": "Judit Polgár"
+ },
+ {
+  "name": "الوزير",
+  "wiki": "Queen (chess)"
+ },
+ {
+  "name": "الملك",
+  "wiki": "King (chess)"
+ },
+ {
+  "name": "الحصان",
+  "wiki": "Knight (chess)"
+ },
+ {
+  "name": "الطابية",
+  "wiki": "Rook (chess)"
+ },
+ {
+  "name": "الفيل",
+  "wiki": "Bishop (chess)"
+ },
+ {
+  "name": "البيدق",
+  "wiki": "Pawn (chess)"
+ },
+ {
+  "name": "رقعة الشطرنج",
+  "wiki": "Chessboard"
+ },
+ {
+  "name": "التبييت",
+  "wiki": "Castling"
+ },
+ {
+  "name": "الأخذ بالتجاوز",
+  "wiki": "En passant"
+ },
+ {
+  "name": "كش مات",
+  "wiki": "Checkmate"
+ },
+ {
+  "name": "الجمود",
+  "wiki": "Stalemate"
+ },
+ {
+  "name": "الدفاع الصقلي",
+  "wiki": "Sicilian Defence"
+ },
+ {
+  "name": "جامبت الوزير",
+  "wiki": "Queen's Gambit"
+ },
+ {
+  "name": "نظام لندن",
+  "wiki": "London System"
+ },
+ {
+  "name": "دفاع كاروكان",
+  "wiki": "Caro–Kann Defence"
+ },
+ {
+  "name": "اللعبة الإيطالية",
+  "wiki": "Italian Game"
+ },
+ {
+  "name": "روي لوبيز",
+  "wiki": "Ruy Lopez"
+ },
+ {
+  "name": "ساعة الشطرنج",
+  "wiki": "Chess clock"
+ },
+ {
+  "name": "تصنيف إيلو",
+  "wiki": "Elo rating system"
+ },
+ {
+  "name": "ديب بلو",
+  "wiki": "Deep Blue (chess computer)"
+ },
+ {
+  "name": "فابيانو كاروانا",
+  "wiki": "Fabiano Caruana"
+ },
+ {
+  "name": "دينج ليرين",
+  "wiki": "Ding Liren"
+ },
+ {
+  "name": "إيان نيبومنياتشي",
+  "wiki": "Ian Nepomniachtchi"
+ },
+ {
+  "name": "علي رضا فيروزجا",
+  "wiki": "Alireza Firouzja"
+ },
+ {
+  "name": "ويسلي سو",
+  "wiki": "Wesley So"
+ },
+ {
+  "name": "ليفون أرونيان",
+  "wiki": "Levon Aronian"
+ },
+ {
+  "name": "ماكسيم فاشييه لاغراف",
+  "wiki": "Maxime Vachier-Lagrave"
+ },
+ {
+  "name": "أنيش جيري",
+  "wiki": "Anish Giri"
+ },
+ {
+  "name": "شهريار ماميدياروف",
+  "wiki": "Shakhriyar Mamedyarov"
+ },
+ {
+  "name": "ألكسندر جريشوك",
+  "wiki": "Alexander Grischuk"
+ },
+ {
+  "name": "فلاديمير كرامنيك",
+  "wiki": "Vladimir Kramnik"
+ },
+ {
+  "name": "فيسيلين توبالوف",
+  "wiki": "Veselin Topalov"
+ },
+ {
+  "name": "فاسيلي إيفانشوك",
+  "wiki": "Vassily Ivanchuk"
+ },
+ {
+  "name": "نايجل شورت",
+  "wiki": "Nigel Short"
+ },
+ {
+  "name": "هو ييفان",
+  "wiki": "Hou Yifan"
+ },
+ {
+  "name": "جو وينجون",
+  "wiki": "Ju Wenjun"
+ },
+ {
+  "name": "كونيرو هامبي",
+  "wiki": "Koneru Humpy"
+ },
+ {
+  "name": "آنا موزيتشوك",
+  "wiki": "Anna Muzychuk"
+ },
+ {
+  "name": "جوكيش دوماراجو",
+  "wiki": "Gukesh Dommaraju"
+ },
+ {
+  "name": "براجناناندا",
+  "wiki": "Praggnanandhaa Rameshbabu"
+ },
+ {
+  "name": "أرجون إريجايسي",
+  "wiki": "Arjun Erigaisi"
+ },
+ {
+  "name": "نوديربيك عبد الستاروف",
+  "wiki": "Nodirbek Abdusattorov"
+ },
+ {
+  "name": "هانز نيمان",
+  "wiki": "Hans Niemann"
+ },
+ {
+  "name": "ليفي روزمان",
+  "wiki": "Levy Rozman"
+ },
+ {
+  "name": "باسم أمين",
+  "wiki": "Bassem Amin"
+ },
+ {
+  "name": "إيمانويل لاسكر",
+  "wiki": "Emanuel Lasker"
+ },
+ {
+  "name": "فيلهلم شتاينتز",
+  "wiki": "Wilhelm Steinitz"
+ },
+ {
+  "name": "ميخائيل بوتفينيك",
+  "wiki": "Mikhail Botvinnik"
+ },
+ {
+  "name": "فاسيلي سميسلوف",
+  "wiki": "Vasily Smyslov"
+ },
+ {
+  "name": "تيجران بتروسيان",
+  "wiki": "Tigran Petrosian"
+ },
+ {
+  "name": "بوريس سباسكي",
+  "wiki": "Boris Spassky"
+ },
+ {
+  "name": "فيكتور كورتشنوي",
+  "wiki": "Viktor Korchnoi"
+ },
+ {
+  "name": "بول مورفي",
+  "wiki": "Paul Morphy"
+ },
+ {
+  "name": "أرون نيمزوفيتش",
+  "wiki": "Aron Nimzowitsch"
+ },
+ {
+  "name": "ريتشارد ريتي",
+  "wiki": "Richard Réti"
+ },
+ {
+  "name": "ماكس إيوي",
+  "wiki": "Max Euwe"
+ },
+ {
+  "name": "دافيد برونشتاين",
+  "wiki": "David Bronstein"
+ },
+ {
+  "name": "بول كيريس",
+  "wiki": "Paul Keres"
+ },
+ {
+  "name": "بنت لارسن",
+  "wiki": "Bent Larsen"
+ },
+ {
+  "name": "سافيلي تارتاكوفر",
+  "wiki": "Savielly Tartakower"
+ },
+ {
+  "name": "الدفاع الفرنسي",
+  "wiki": "French Defence"
+ },
+ {
+  "name": "الدفاع الاسكندنافي",
+  "wiki": "Scandinavian Defence"
+ },
+ {
+  "name": "دفاع بيرك",
+  "wiki": "Pirc Defence"
+ },
+ {
+  "name": "دفاع أليخين",
+  "wiki": "Alekhine's Defence"
+ },
+ {
+  "name": "الافتتاح الإنجليزي",
+  "wiki": "English Opening"
+ },
+ {
+  "name": "افتتاح ريتي",
+  "wiki": "Réti Opening"
+ },
+ {
+  "name": "دفاع الملك الهندي",
+  "wiki": "King's Indian Defence"
+ },
+ {
+  "name": "دفاع غرونفيلد",
+  "wiki": "Grünfeld Defence"
+ },
+ {
+  "name": "دفاع نيمزو الهندي",
+  "wiki": "Nimzo-Indian Defence"
+ },
+ {
+  "name": "الافتتاح الكتالوني",
+  "wiki": "Catalan Opening"
+ },
+ {
+  "name": "الدفاع الهولندي",
+  "wiki": "Dutch Defence"
+ },
+ {
+  "name": "جامبت الملك",
+  "wiki": "King's Gambit"
+ },
+ {
+  "name": "جامبت إيفانز",
+  "wiki": "Evans Gambit"
+ },
+ {
+  "name": "اللعبة الاسكتلندية",
+  "wiki": "Scotch Game"
+ },
+ {
+  "name": "لعبة الفرسان الأربعة",
+  "wiki": "Four Knights Game"
+ },
+ {
+  "name": "لعبة فيينا",
+  "wiki": "Vienna Game"
+ },
+ {
+  "name": "افتتاح الطائر",
+  "wiki": "Bird's Opening"
+ },
+ {
+  "name": "نظام كولي",
+  "wiki": "Colle System"
+ },
+ {
+  "name": "جامبت بودابست",
+  "wiki": "Budapest Gambit"
+ },
+ {
+  "name": "جامبت ستافورد",
+  "wiki": "Stafford Gambit"
+ },
+ {
+  "name": "هجوم الكبد المقلي",
+  "wiki": "Fried Liver Attack"
+ },
+ {
+  "name": "مات الراعي",
+  "wiki": "Scholar's Mate"
+ },
+ {
+  "name": "مات الأحمق",
+  "wiki": "Fool's Mate"
+ },
+ {
+  "name": "دفاع الملكة الهندي",
+  "wiki": "Queen's Indian Defence"
+ },
+ {
+  "name": "هجوم ترومبوفسكي",
+  "wiki": "Trompowsky Attack"
+ },
+ {
+  "name": "كش",
+  "wiki": "Check (chess)"
+ },
+ {
+  "name": "الشوكة",
+  "wiki": "Fork (chess)"
+ },
+ {
+  "name": "الربط",
+  "wiki": "Pin (chess)"
+ },
+ {
+  "name": "السيخ",
+  "wiki": "Skewer (chess)"
+ },
+ {
+  "name": "الهجوم المكشوف",
+  "wiki": "Discovered attack"
+ },
+ {
+  "name": "الزوجزوانج",
+  "wiki": "Zugzwang"
+ },
+ {
+  "name": "الفيانكيتو",
+  "wiki": "Fianchetto"
+ },
+ {
+  "name": "البيدق السالك",
+  "wiki": "Passed pawn"
+ },
+ {
+  "name": "المات المخنوق",
+  "wiki": "Smothered mate"
+ },
+ {
+  "name": "مات الصف الأخير",
+  "wiki": "Back-rank mate"
+ },
+ {
+  "name": "نهاية اللعبة",
+  "wiki": "Endgame (chess)"
+ },
+ {
+  "name": "الشطرنج الخاطف",
+  "wiki": "Blitz chess"
+ },
+ {
+  "name": "الشطرنج السريع",
+  "wiki": "Fast chess"
+ },
+ {
+  "name": "شطرنج فيشر العشوائي",
+  "wiki": "Fischer random chess"
+ },
+ {
+  "name": "الشطرنج الأعمى",
+  "wiki": "Blindfold chess"
+ },
+ {
+  "name": "بطولة العالم للشطرنج",
+  "wiki": "World Chess Championship"
+ },
+ {
+  "name": "بطولة المرشحين",
+  "wiki": "Candidates Tournament"
+ },
+ {
+  "name": "أولمبياد الشطرنج",
+  "wiki": "Chess Olympiad"
+ },
+ {
+  "name": "كأس العالم للشطرنج",
+  "wiki": "Chess World Cup"
+ },
+ {
+  "name": "بطولة تاتا ستيل",
+  "wiki": "Tata Steel Chess Tournament"
+ },
+ {
+  "name": "أستاذ كبير",
+  "wiki": "Grandmaster (chess)"
+ },
+ {
+  "name": "الاتحاد الدولي للشطرنج",
+  "wiki": "FIDE"
+ },
+ {
+  "name": "ستوك فيش",
+  "wiki": "Stockfish (chess)"
+ },
+ {
+  "name": "ألفا زيرو",
+  "wiki": "AlphaZero"
+ },
+ {
+  "name": "مسلسل مناورة الملكة",
+  "wiki": "The Queen's Gambit (miniseries)"
+ },
+ {
+  "name": "تشيس دوت كوم",
+  "wiki": "Chess.com"
+ },
+ {
+  "name": "ليتشيس",
+  "wiki": "Lichess"
+ }
+]

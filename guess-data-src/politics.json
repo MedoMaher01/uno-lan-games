@@ -1,1 +1,483 @@
-[{"name":"باراك أوباما","wiki":"Barack Obama"},{"name":"دونالد ترامب","wiki":"Donald Trump"},{"name":"جو بايدن","wiki":"Joe Biden"},{"name":"فلاديمير بوتين","wiki":"Vladimir Putin"},{"name":"شي جين بينغ","wiki":"Xi Jinping"},{"name":"إيمانويل ماكرون","wiki":"Emmanuel Macron"},{"name":"أنجيلا ميركل","wiki":"Angela Merkel"},{"name":"بوريس جونسون","wiki":"Boris Johnson"},{"name":"كير ستارمر","wiki":"Keir Starmer"},{"name":"ناريندرا مودي","wiki":"Narendra Modi"},{"name":"رجب طيب أردوغان","wiki":"Recep Tayyip Erdoğan"},{"name":"عبد الفتاح السيسي","wiki":"Abdel Fattah el-Sisi"},{"name":"محمد بن سلمان","wiki":"Mohammed bin Salman"},{"name":"محمد بن زايد آل نهيان","wiki":"Mohamed bin Zayed Al Nahyan"},{"name":"بنيامين نتنياهو","wiki":"Benjamin Netanyahu"},{"name":"محمود عباس","wiki":"Mahmoud Abbas"},{"name":"صدام حسين","wiki":"Saddam Hussein"},{"name":"معمر القذافي","wiki":"Muammar Gaddafi"},{"name":"حسني مبارك","wiki":"Hosni Mubarak"},{"name":"أنور السادات","wiki":"Anwar Sadat"},{"name":"جمال عبد الناصر","wiki":"Gamal Abdel Nasser"},{"name":"ياسر عرفات","wiki":"Yasser Arafat"},{"name":"بشار الأسد","wiki":"Bashar al-Assad"},{"name":"فولوديمير زيلينسكي","wiki":"Volodymyr Zelenskyy"},{"name":"كيم جونغ أون","wiki":"Kim Jong Un"},{"name":"جاستن ترودو","wiki":"Justin Trudeau"},{"name":"لولا دا سيلفا","wiki":"Luiz Inácio Lula da Silva"},{"name":"خافيير ميلي","wiki":"Javier Milei"},{"name":"نيلسون مانديلا","wiki":"Nelson Mandela"},{"name":"فيدل كاسترو","wiki":"Fidel Castro"}]
+[
+ {
+  "name": "باراك أوباما",
+  "wiki": "Barack Obama"
+ },
+ {
+  "name": "دونالد ترامب",
+  "wiki": "Donald Trump"
+ },
+ {
+  "name": "جو بايدن",
+  "wiki": "Joe Biden"
+ },
+ {
+  "name": "فلاديمير بوتين",
+  "wiki": "Vladimir Putin"
+ },
+ {
+  "name": "شي جين بينغ",
+  "wiki": "Xi Jinping"
+ },
+ {
+  "name": "إيمانويل ماكرون",
+  "wiki": "Emmanuel Macron"
+ },
+ {
+  "name": "أنجيلا ميركل",
+  "wiki": "Angela Merkel"
+ },
+ {
+  "name": "بوريس جونسون",
+  "wiki": "Boris Johnson"
+ },
+ {
+  "name": "كير ستارمر",
+  "wiki": "Keir Starmer"
+ },
+ {
+  "name": "ناريندرا مودي",
+  "wiki": "Narendra Modi"
+ },
+ {
+  "name": "رجب طيب أردوغان",
+  "wiki": "Recep Tayyip Erdoğan"
+ },
+ {
+  "name": "عبد الفتاح السيسي",
+  "wiki": "Abdel Fattah el-Sisi"
+ },
+ {
+  "name": "محمد بن سلمان",
+  "wiki": "Mohammed bin Salman"
+ },
+ {
+  "name": "محمد بن زايد آل نهيان",
+  "wiki": "Mohamed bin Zayed Al Nahyan"
+ },
+ {
+  "name": "بنيامين نتنياهو",
+  "wiki": "Benjamin Netanyahu"
+ },
+ {
+  "name": "محمود عباس",
+  "wiki": "Mahmoud Abbas"
+ },
+ {
+  "name": "صدام حسين",
+  "wiki": "Saddam Hussein"
+ },
+ {
+  "name": "معمر القذافي",
+  "wiki": "Muammar Gaddafi"
+ },
+ {
+  "name": "حسني مبارك",
+  "wiki": "Hosni Mubarak"
+ },
+ {
+  "name": "أنور السادات",
+  "wiki": "Anwar Sadat"
+ },
+ {
+  "name": "جمال عبد الناصر",
+  "wiki": "Gamal Abdel Nasser"
+ },
+ {
+  "name": "ياسر عرفات",
+  "wiki": "Yasser Arafat"
+ },
+ {
+  "name": "بشار الأسد",
+  "wiki": "Bashar al-Assad"
+ },
+ {
+  "name": "فولوديمير زيلينسكي",
+  "wiki": "Volodymyr Zelenskyy"
+ },
+ {
+  "name": "كيم جونغ أون",
+  "wiki": "Kim Jong Un"
+ },
+ {
+  "name": "جاستن ترودو",
+  "wiki": "Justin Trudeau"
+ },
+ {
+  "name": "لولا دا سيلفا",
+  "wiki": "Luiz Inácio Lula da Silva"
+ },
+ {
+  "name": "خافيير ميلي",
+  "wiki": "Javier Milei"
+ },
+ {
+  "name": "نيلسون مانديلا",
+  "wiki": "Nelson Mandela"
+ },
+ {
+  "name": "فيدل كاسترو",
+  "wiki": "Fidel Castro"
+ },
+ {
+  "name": "محمد مرسي",
+  "wiki": "Mohamed Morsi"
+ },
+ {
+  "name": "الملك فاروق",
+  "wiki": "Farouk of Egypt"
+ },
+ {
+  "name": "عمر سليمان",
+  "wiki": "عمر سليمان",
+  "wikiLang": "ar"
+ },
+ {
+  "name": "عمرو موسى",
+  "wiki": "Amr Moussa"
+ },
+ {
+  "name": "بطرس بطرس غالي",
+  "wiki": "Boutros Boutros-Ghali"
+ },
+ {
+  "name": "الملك سلمان بن عبد العزيز",
+  "wiki": "Salman of Saudi Arabia"
+ },
+ {
+  "name": "الملك فهد بن عبد العزيز",
+  "wiki": "Fahd of Saudi Arabia"
+ },
+ {
+  "name": "خليفة بن زايد آل نهيان",
+  "wiki": "Khalifa bin Zayed Al Nahyan"
+ },
+ {
+  "name": "زايد بن سلطان آل نهيان",
+  "wiki": "Zayed bin Sultan Al Nahyan"
+ },
+ {
+  "name": "محمد بن راشد آل مكتوم",
+  "wiki": "Mohammed bin Rashid Al Maktoum"
+ },
+ {
+  "name": "الملك حسين بن طلال",
+  "wiki": "Hussein of Jordan"
+ },
+ {
+  "name": "الملك محمد السادس",
+  "wiki": "Mohammed VI of Morocco"
+ },
+ {
+  "name": "الملك الحسن الثاني",
+  "wiki": "Hassan II of Morocco"
+ },
+ {
+  "name": "حمد بن خليفة آل ثاني",
+  "wiki": "Hamad bin Khalifa Al Thani"
+ },
+ {
+  "name": "مشعل الأحمد الجابر الصباح",
+  "wiki": "Mishal Al-Ahmad Al-Jaber Al-Sabah"
+ },
+ {
+  "name": "صباح الأحمد الجابر الصباح",
+  "wiki": "Sabah Al-Ahmad Al-Jaber Al-Sabah"
+ },
+ {
+  "name": "هيثم بن طارق",
+  "wiki": "Haitham bin Tariq"
+ },
+ {
+  "name": "حسن نصر الله",
+  "wiki": "Hassan Nasrallah"
+ },
+ {
+  "name": "إسماعيل هنية",
+  "wiki": "Ismail Haniyeh"
+ },
+ {
+  "name": "رفيق الحريري",
+  "wiki": "Rafic Hariri"
+ },
+ {
+  "name": "سعد الحريري",
+  "wiki": "Saad Hariri"
+ },
+ {
+  "name": "نجيب ميقاتي",
+  "wiki": "Najib Mikati"
+ },
+ {
+  "name": "نوري المالكي",
+  "wiki": "Nouri al-Maliki"
+ },
+ {
+  "name": "حيدر العبادي",
+  "wiki": "Haider al-Abadi"
+ },
+ {
+  "name": "مصطفى الكاظمي",
+  "wiki": "Mustafa Al-Kadhimi"
+ },
+ {
+  "name": "حافظ الأسد",
+  "wiki": "Hafez al-Assad"
+ },
+ {
+  "name": "أحمد الشرع",
+  "wiki": "Ahmed al-Sharaa"
+ },
+ {
+  "name": "علي عبد الله صالح",
+  "wiki": "Ali Abdullah Saleh"
+ },
+ {
+  "name": "خليفة حفتر",
+  "wiki": "Khalifa Haftar"
+ },
+ {
+  "name": "فايز السراج",
+  "wiki": "Fayez al-Sarraj"
+ },
+ {
+  "name": "عبد المجيد تبون",
+  "wiki": "Abdelmadjid Tebboune"
+ },
+ {
+  "name": "عبد العزيز بوتفليقة",
+  "wiki": "Abdelaziz Bouteflika"
+ },
+ {
+  "name": "زين العابدين بن علي",
+  "wiki": "Zine El Abidine Ben Ali"
+ },
+ {
+  "name": "عمر البشير",
+  "wiki": "Omar al-Bashir"
+ },
+ {
+  "name": "عبد الفتاح البرهان",
+  "wiki": "Abdel Fattah al-Burhan"
+ },
+ {
+  "name": "محمد حمدان دقلو",
+  "wiki": "Mohamed Hamdan Dagalo"
+ },
+ {
+  "name": "بيل كلينتون",
+  "wiki": "Bill Clinton"
+ },
+ {
+  "name": "هيلاري كلينتون",
+  "wiki": "Hillary Clinton"
+ },
+ {
+  "name": "كامالا هاريس",
+  "wiki": "Kamala Harris"
+ },
+ {
+  "name": "توني بلير",
+  "wiki": "Tony Blair"
+ },
+ {
+  "name": "ونستون تشرشل",
+  "wiki": "Winston Churchill"
+ },
+ {
+  "name": "مارغريت تاتشر",
+  "wiki": "Margaret Thatcher"
+ },
+ {
+  "name": "الملكة إليزابيث الثانية",
+  "wiki": "Elizabeth II"
+ },
+ {
+  "name": "فريدريش ميرتس",
+  "wiki": "Friedrich Merz"
+ },
+ {
+  "name": "أولاف شولتس",
+  "wiki": "Olaf Scholz"
+ },
+ {
+  "name": "جورجا ميلوني",
+  "wiki": "Giorgia Meloni"
+ },
+ {
+  "name": "بيدرو سانشيز",
+  "wiki": "Pedro Sánchez"
+ },
+ {
+  "name": "فيكتور أوربان",
+  "wiki": "Viktor Orbán"
+ },
+ {
+  "name": "دونالد توسك",
+  "wiki": "Donald Tusk"
+ },
+ {
+  "name": "مارك كارني",
+  "wiki": "Mark Carney"
+ },
+ {
+  "name": "أنتوني ألبانيز",
+  "wiki": "Anthony Albanese"
+ },
+ {
+  "name": "شيغيرو إيشيبا",
+  "wiki": "Shigeru Ishiba"
+ },
+ {
+  "name": "يون سوك يول",
+  "wiki": "Yoon Suk Yeol"
+ },
+ {
+  "name": "لي جاي ميونغ",
+  "wiki": "Lee Jae-myung"
+ },
+ {
+  "name": "عمران خان",
+  "wiki": "Imran Khan"
+ },
+ {
+  "name": "شهباز شريف",
+  "wiki": "Shehbaz Sharif"
+ },
+ {
+  "name": "الشيخة حسينة",
+  "wiki": "Sheikh Hasina"
+ },
+ {
+  "name": "محمد يونس",
+  "wiki": "Muhammad Yunus"
+ },
+ {
+  "name": "فرديناند ماركوس الابن",
+  "wiki": "Ferdinand Marcos Jr."
+ },
+ {
+  "name": "جوكو ويدودو",
+  "wiki": "Joko Widodo"
+ },
+ {
+  "name": "برابوو سوبيانتو",
+  "wiki": "Prabowo Subianto"
+ },
+ {
+  "name": "مهاتير محمد",
+  "wiki": "Mahathir Mohamad"
+ },
+ {
+  "name": "أونغ سان سو تشي",
+  "wiki": "Aung San Suu Kyi"
+ },
+ {
+  "name": "سيريل رامافوسا",
+  "wiki": "Cyril Ramaphosa"
+ },
+ {
+  "name": "ويليام روتو",
+  "wiki": "William Ruto"
+ },
+ {
+  "name": "بول كاغامي",
+  "wiki": "Paul Kagame"
+ },
+ {
+  "name": "بولا تينوبو",
+  "wiki": "Bola Tinubu"
+ },
+ {
+  "name": "محمد بخاري",
+  "wiki": "Muhammadu Buhari"
+ },
+ {
+  "name": "نيكولاس مادورو",
+  "wiki": "Nicolás Maduro"
+ },
+ {
+  "name": "إيفو موراليس",
+  "wiki": "Evo Morales"
+ },
+ {
+  "name": "غابرييل بوريك",
+  "wiki": "Gabriel Boric"
+ },
+ {
+  "name": "كلاوديا شينباوم",
+  "wiki": "Claudia Sheinbaum"
+ },
+ {
+  "name": "أندريس مانويل لوبيز أوبرادور",
+  "wiki": "Andrés Manuel López Obrador"
+ },
+ {
+  "name": "غوستافو بيترو",
+  "wiki": "Gustavo Petro"
+ },
+ {
+  "name": "تشي جيفارا",
+  "wiki": "Che Guevara"
+ },
+ {
+  "name": "المهاتما غاندي",
+  "wiki": "Mahatma Gandhi"
+ },
+ {
+  "name": "إنديرا غاندي",
+  "wiki": "Indira Gandhi"
+ },
+ {
+  "name": "ماو تسي تونغ",
+  "wiki": "Mao Zedong"
+ },
+ {
+  "name": "دنغ شياو بينغ",
+  "wiki": "Deng Xiaoping"
+ },
+ {
+  "name": "هو تشي منه",
+  "wiki": "Ho Chi Minh"
+ },
+ {
+  "name": "كيم جونغ إل",
+  "wiki": "Kim Jong Il"
+ },
+ {
+  "name": "جوزيف ستالين",
+  "wiki": "Joseph Stalin"
+ },
+ {
+  "name": "فلاديمير لينين",
+  "wiki": "Vladimir Lenin"
+ },
+ {
+  "name": "ميخائيل غورباتشوف",
+  "wiki": "Mikhail Gorbachev"
+ },
+ {
+  "name": "شارل ديغول",
+  "wiki": "Charles de Gaulle"
+ },
+ {
+  "name": "نيكولا ساركوزي",
+  "wiki": "Nicolas Sarkozy"
+ },
+ {
+  "name": "سيلفيو برلسكوني",
+  "wiki": "Silvio Berlusconi"
+ },
+ {
+  "name": "بينيتو موسوليني",
+  "wiki": "Benito Mussolini"
+ },
+ {
+  "name": "فرانسيسكو فرانكو",
+  "wiki": "Francisco Franco"
+ },
+ {
+  "name": "مصطفى كمال أتاتورك",
+  "wiki": "Mustafa Kemal Atatürk"
+ }
+]

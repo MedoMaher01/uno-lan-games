@@ -22,6 +22,7 @@ class Client {
         if (m.type === 'state') this.lastState = m.state;
         if (m.type === 'lobby') this.lastLobby = m;
         if (m.type === 'created' || m.type === 'joined') { this.playerId = m.playerId; this.token = m.token; this.code = m.code; }
+        if (m.type === 'displayCreated') { this.code = m.code; }
       });
     });
   }
@@ -422,12 +423,16 @@ class Client {
   await sleep(250);
   check(gHost.lastLobby.guessCategories && gHost.lastLobby.guessCategories.length >= 15,
     'guess lobby lists categories with counts: ' + (gHost.lastLobby.guessCategories || []).length);
+  const catCounts = Object.fromEntries((gHost.lastLobby.guessCategories || []).map(c => [c.id, c.count]));
+  check(catCounts.memes >= 30 && !catCounts.featured, 'memes category exists (no featured): memes=' + catCounts.memes);
+  check(catCounts.songs >= 60, 'songs+singers category expanded: songs=' + catCounts.songs);
+  check(Object.values(catCounts).every(n => n >= 30), 'every category has >=30 pictures: ' + JSON.stringify(catCounts));
   check(gHost.lastLobby.players.find(p => p.id === gRef.playerId).role === 'referee', 'referee role stored in lobby');
   // host display watches from the lobby
   const gWatch = new Client('GHostScreen'); await gWatch.connect();
   gWatch.send({ type: 'watch', code: gcode });
   await gWatch.waitFor(m => m.type === 'watching', 3000, 'guess watching');
-  gHost.send({ type: 'setOptions', options: { mode: 'solo', totalRounds: 1, category: 'featured' } });
+  gHost.send({ type: 'setOptions', options: { mode: 'solo', totalRounds: 1, category: 'memes' } });
   await sleep(200);
   gHost.send({ type: 'start' });
   await gHost.waitFor(m => m.type === 'state' && m.state.game === 'guess', 3000, 'guess state');
@@ -470,6 +475,56 @@ class Client {
   check(gHost.lastState.phase === 'matchOver' && gHost.lastState.matchWinner === 'B'
     && gHost.lastState.sides.B.score > 0, 'correct guess ends match, points scored: B=' + gHost.lastState.sides.B.score);
 
+
+  // ---------- Display-created room (شاشة العرض تفتح الروم مباشرة) ----------
+  console.log('Display-created room flow:');
+  const disp = new Client('Display'); await disp.connect();
+  disp.send({ type: 'displayCreate', game: 'guess' });
+  await disp.waitFor(m => m.type === 'displayCreated', 3000, 'displayCreated');
+  await sleep(250);
+  check(!!disp.code && disp.lastLobby && disp.lastLobby.displayCreated === true
+    && disp.lastLobby.players.length === 0 && !!disp.lastLobby.joinUrl,
+    'display created an empty room with joinUrl/QR, display is not a player');
+  const dA = new Client('DA'); await dA.connect();
+  dA.send({ type: 'join', code: disp.code, name: 'أحمد', role: 'player', team: 'A' });
+  await dA.waitFor(m => m.type === 'joined', 3000, 'display-room A joined');
+  const dB = new Client('DB'); await dB.connect();
+  dB.send({ type: 'join', code: disp.code, name: 'يوسف', role: 'player', team: 'B' });
+  await dB.waitFor(m => m.type === 'joined', 3000, 'display-room B joined');
+  const dBad = new Client('DBad'); await dBad.connect();
+  dBad.send({ type: 'join', code: disp.code, name: 'مزعج', role: 'spectator' });
+  await dBad.waitFor(m => m.type === 'joined', 3000, 'display-room spectator joined');
+  await sleep(250);
+  disp.send({ type: 'displayKick', playerId: dBad.playerId });
+  await sleep(300);
+  check(disp.lastLobby.players.length === 2, 'display kicked a lobby player');
+  const dRef = new Client('DRef'); await dRef.connect();
+  dRef.send({ type: 'join', code: disp.code, name: 'حكم', role: 'referee' });
+  await dRef.waitFor(m => m.type === 'joined', 3000, 'display-room referee joined');
+  disp.send({ type: 'displaySetOptions', options: { mode: 'solo', totalRounds: 2, maxGuesses: 5, category: 'songs' } });
+  await sleep(250);
+  check(disp.lastLobby.options.category === 'songs' && disp.lastLobby.options.maxGuesses === 5, 'display set guess options (songs+singers, 5 guesses)');
+  disp.send({ type: 'displayStart' });
+  await dA.waitFor(m => m.type === 'state' && m.state.game === 'guess', 3000, 'display-started guess state');
+  await sleep(300);
+  check(!!dA.lastState.mySecret && !!dA.lastState.mySecret.img, 'display-started game: player sees secret picture');
+  const dPub = JSON.stringify(disp.lastState || {});
+  check(disp.lastState && disp.lastState.game === 'guess' && !dPub.includes('.jpg'),
+    'display screen report has no pictures');
+  check(dA.lastState.maxGuesses === 5 && dA.lastState.sides.A.guessesLeft === 5, 'host-chosen 5 guesses per side in state');
+  // referee pauses/resumes the pressure timer
+  dRef.action('refTimer'); await sleep(250);
+  check(!!dA.lastState.timerEndsAt, 'display game: pressure timer running');
+  dRef.action('refPauseTimer'); await sleep(250);
+  check(dA.lastState.timerPausedMs != null && !dA.lastState.timerEndsAt, 'referee paused the timer');
+  dRef.action('refResumeTimer'); await sleep(250);
+  check(!!dA.lastState.timerEndsAt && dA.lastState.timerPausedMs == null, 'referee resumed the timer');
+  disp.send({ type: 'displayKick', playerId: dA.playerId });
+  const dKickErr = await disp.waitFor(m => m.type === 'error' && /اللوبي/.test(m.message), 3000, 'mid-game display kick refused').catch(() => null);
+  check(!!dKickErr, 'display cannot kick mid-game');
+  disp.send({ type: 'displayBackToLobby' });
+  await sleep(350);
+  check(disp.lastLobby && disp.lastLobby.inGame === false, 'display returned room to lobby');
 
   server.kill();
   console.log(failures === 0 ? '\nSMOKE TEST PASSED' : `\nSMOKE TEST FAILED (${failures})`);

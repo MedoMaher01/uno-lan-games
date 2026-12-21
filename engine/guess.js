@@ -26,10 +26,15 @@
  *   - 'triple': ask 3 questions in a row (turn does not pass between them).
  * Scoring: a correct guess ends the round and scores
  *   max(10, 100 - 5 * questions the side asked this round).
- * A wrong guess costs the turn. Scores accumulate across rounds; after the
+ * Final guesses per side per round are host-chosen (maxGuesses, e.g. 3 or
+ * 5): a wrong guess burns one attempt and costs the turn; a side with no
+ * attempts left can only ask questions, and if BOTH sides run out the
+ * round ends with no winner. Scores accumulate across rounds; after the
  * host-chosen number of rounds the higher total wins (tie = draw).
  * Timer: the referee starts a 5s pressure timer on the asking side; if it
- * expires before a question/guess is submitted, the turn passes.
+ * expires before a question/guess is submitted, the turn passes. The
+ * referee may PAUSE it (e.g. the player is mid-typing) and resume it —
+ * the remaining time is preserved, the question is not lost.
  */
 
 const PRESSURE_MS = 5000;
@@ -65,7 +70,8 @@ class GuessGame {
     this.now = options.now || (() => Date.now());
     this.mode = options.mode === 'team' ? 'team' : 'solo';
     this.totalRounds = Math.max(1, Math.min(Math.floor(+options.totalRounds) || 3, 100));
-    this.category = options.category || 'featured';
+    this.maxGuesses = Math.max(1, Math.min(Math.floor(+options.maxGuesses) || 3, 20));
+    this.category = options.category || 'memes';
     this.categoryLabel = options.categoryLabel || this.category;
     const items = (options.items || []).filter(i => i && i.name && i.img);
     if (items.length < 2) throw new Error('مش كفاية عناصر في التصنيف ده');
@@ -125,6 +131,8 @@ class GuessGame {
     this.hintDemand = null;     // side that must write a hint now
     this.tripleLeft = 0;        // extra consecutive questions remaining for asking side
     this.timerEndsAt = null;
+    this.timerPausedMs = null;  // remaining ms while referee paused the timer
+    this.guessesLeft = { A: this.maxGuesses, B: this.maxGuesses };
     this.questionsAsked = { A: 0, B: 0 };
     this.questionLog = [];      // {side, by, text, answer:null|true|false|'rejected'|'guess-wrong'|'guess-right', round}
     this.askedNormalized = new Set();
@@ -158,7 +166,7 @@ class GuessGame {
     if (this.askedNormalized.has(normalizeQuestion(q)))
       return this._err('السؤال ده اتسأل قبل كده — الأسئلة لازم تكون فريدة 🚫');
     this.pending = { kind: 'question', side, byId: playerId, text: q, status: 'awaitingReferee' };
-    this.timerEndsAt = null;
+    this.timerEndsAt = null; this.timerPausedMs = null;
     return this._ok([{ type: 'guessQuestionPending', side, text: q }]);
   }
 
@@ -169,10 +177,11 @@ class GuessGame {
     if (!side || side !== this.asking) return this._err('مش دورك تخمن');
     if (this.pending) return this._err('فيه حاجة لسه بيتحكم فيها');
     if (this.hintDemand) return this._err('استنى التلميح الأول');
+    if (this.guessesLeft[side] <= 0) return this._err('خلصت تخميناتك في الراوند ده — اسأل بس 🎯');
     const g = String(text || '').trim().slice(0, 120);
     if (g.length < 1) return this._err('اكتب التخمين');
     this.pending = { kind: 'guess', side, byId: playerId, text: g, status: 'awaitingReferee' };
-    this.timerEndsAt = null;
+    this.timerEndsAt = null; this.timerPausedMs = null;
     return this._ok([{ type: 'guessPending', side, text: g }]);
   }
 
@@ -234,10 +243,15 @@ class GuessGame {
     const p = this.pending;
     this.pending = null;
     if (!correct) {
+      this.guessesLeft[p.side] = Math.max(0, this.guessesLeft[p.side] - 1);
       this.questionLog.push({ side: p.side, by: this.person(p.byId)?.name || '', text: `تخمين: ${p.text}`, answer: 'guess-wrong' });
-      this.log.push(`❌ ${this.sideName(p.side)} خمّن «${p.text}» — غلط`);
-      const events = [{ type: 'guessWrong', side: p.side, text: p.text }];
+      this.log.push(`❌ ${this.sideName(p.side)} خمّن «${p.text}» — غلط (باقي ${this.guessesLeft[p.side]} تخمين)`);
+      const events = [{ type: 'guessWrong', side: p.side, text: p.text, guessesLeft: this.guessesLeft[p.side] }];
       this.tripleLeft = 0; // a wrong guess burns any triple streak
+      if (this.guessesLeft.A <= 0 && this.guessesLeft.B <= 0) {
+        const end = this._endRound(null, 0, '🎯 التخمينات خلصت من الطرفين — الراوند من غير فائز');
+        return this._ok([...events, ...end.events]);
+      }
       this.asking = other(this.asking);
       events.push({ type: 'guessTurn', asking: this.asking });
       return this._ok(events);
@@ -285,13 +299,33 @@ class GuessGame {
     if (this.phase !== 'playing' || this.pending || this.hintDemand)
       return this._err('التايمر يشتغل وانت مستني سؤال بس');
     this.timerEndsAt = this.now() + PRESSURE_MS;
+    this.timerPausedMs = null;
     return this._ok([{ type: 'guessTimerStart', side: this.asking, endsAt: this.timerEndsAt, ms: PRESSURE_MS }]);
+  }
+  /** Referee pauses the pressure timer (player is writing the question). */
+  refereePauseTimer(refId) {
+    if (!this._isReferee(refId)) return this._err('الحكم بس');
+    if (!this.timerEndsAt || this.timerPausedMs != null) return this._err('مفيش تايمر شغال يتوقف');
+    this.timerPausedMs = Math.max(0, this.timerEndsAt - this.now());
+    this.timerEndsAt = null;
+    this.log.push('⏸️ الحكم وقّف التايمر');
+    return this._ok([{ type: 'guessTimerPaused', side: this.asking, remainingMs: this.timerPausedMs }]);
+  }
+  /** Referee resumes a paused timer with the preserved remaining time. */
+  refereeResumeTimer(refId) {
+    if (!this._isReferee(refId)) return this._err('الحكم بس');
+    if (this.timerPausedMs == null) return this._err('التايمر مش واقف');
+    this.timerEndsAt = this.now() + this.timerPausedMs;
+    const ms = this.timerPausedMs;
+    this.timerPausedMs = null;
+    this.log.push('▶️ الحكم كمّل التايمر');
+    return this._ok([{ type: 'guessTimerResumed', side: this.asking, endsAt: this.timerEndsAt, ms }]);
   }
   /** Server calls this when the deadline passes. Turn is lost. */
   expireTimer() {
     if (this.phase !== 'playing' || !this.timerEndsAt || this.now() < this.timerEndsAt)
       return { ok: false, error: 'no timer' };
-    this.timerEndsAt = null;
+    this.timerEndsAt = null; this.timerPausedMs = null;
     const lost = this.asking;
     this.tripleLeft = 0;
     this.asking = other(this.asking);
@@ -311,7 +345,7 @@ class GuessGame {
   }
 
   _endRound(winnerSide, pts, logLine) {
-    this.pending = null; this.hintDemand = null; this.timerEndsAt = null; this.tripleLeft = 0;
+    this.pending = null; this.hintDemand = null; this.timerEndsAt = null; this.timerPausedMs = null; this.tripleLeft = 0;
     this.roundWinner = winnerSide;
     if (winnerSide) {
       this.sides[winnerSide].score += pts;
@@ -368,12 +402,13 @@ class GuessGame {
       game: 'guess', mode: this.mode, category: this.category, categoryLabel: this.categoryLabel,
       phase: this.phase, round: this.round, totalRounds: this.totalRounds,
       asking: this.asking, tripleLeft: this.tripleLeft,
-      timerEndsAt: this.timerEndsAt, serverNow: this.now(),
+      timerEndsAt: this.timerEndsAt, timerPausedMs: this.timerPausedMs, serverNow: this.now(),
+      maxGuesses: this.maxGuesses,
       hintDemand: this.hintDemand,
       pending: this.pending ? { kind: this.pending.kind, side: this.pending.side, text: this.pending.text, status: this.pending.status } : null,
       sides: {
-        A: { name: this.sideName('A'), score: this.sides.A.score, roundsWon: this.sides.A.roundsWon, cards: { ...this.sides.A.cards }, questions: this.questionsAsked.A, players: this.sidePlayers('A').map(p => p.name) },
-        B: { name: this.sideName('B'), score: this.sides.B.score, roundsWon: this.sides.B.roundsWon, cards: { ...this.sides.B.cards }, questions: this.questionsAsked.B, players: this.sidePlayers('B').map(p => p.name) },
+        A: { name: this.sideName('A'), score: this.sides.A.score, roundsWon: this.sides.A.roundsWon, cards: { ...this.sides.A.cards }, questions: this.questionsAsked.A, guessesLeft: this.guessesLeft.A, players: this.sidePlayers('A').map(p => p.name) },
+        B: { name: this.sideName('B'), score: this.sides.B.score, roundsWon: this.sides.B.roundsWon, cards: { ...this.sides.B.cards }, questions: this.questionsAsked.B, guessesLeft: this.guessesLeft.B, players: this.sidePlayers('B').map(p => p.name) },
       },
       referee: this.person(this.refereeId)?.name || '',
       spectators: this.people.filter(p => p.role === 'spectator' && !p.removed).map(p => p.name),

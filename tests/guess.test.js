@@ -165,3 +165,53 @@ test('referee ends round manually; player leaving empties side -> match over', (
   assert.strictEqual(g2.phase, 'matchOver');
   assert.strictEqual(g2.matchWinner, 'A');
 });
+
+test('maxGuesses: host-chosen attempts per side per round, both out = no winner', () => {
+  const g = mk({ totalRounds: 1, maxGuesses: 2 });
+  assert.strictEqual(g.publicState().maxGuesses, 2);
+  assert.strictEqual(g.guessesLeft.A, 2);
+  // A wrong (1 left), B wrong (1), A wrong (0), B wrong (0) -> round over, no winner
+  for (const [pid] of [['p1'], ['p2'], ['p1'], ['p2']]) {
+    assert.strictEqual(g.submitGuess(pid, 'غلط').ok, true);
+    assert.strictEqual(g.refereeJudgeGuess('ref', false).ok, true);
+  }
+  assert.strictEqual(g.phase, 'matchOver');
+  assert.strictEqual(g.roundWinner, null);
+  assert.strictEqual(g.sides.A.score + g.sides.B.score, 0);
+  // exhausted side cannot guess but can still ask
+  const g2 = mk({ totalRounds: 1, maxGuesses: 1 });
+  g2.submitGuess('p1', 'غلط'); g2.refereeJudgeGuess('ref', false); // A out, turn B
+  g2.askQuestion('p2', 'سؤال؟'); g2.refereeConfirmQuestion('ref'); g2.answerQuestion('p1', true); // back to A
+  assert.strictEqual(g2.submitGuess('p1', 'تاني').ok, false);
+  assert.strictEqual(g2.askQuestion('p1', 'سؤال تاني؟').ok, true);
+  // clamp
+  assert.strictEqual(mk({ maxGuesses: 99 }).maxGuesses, 20);
+  assert.strictEqual(mk({}).maxGuesses, 3);
+});
+
+test('referee pauses and resumes pressure timer, remaining time preserved', () => {
+  let t = 100000;
+  const g = mk({ now: () => t });
+  assert.strictEqual(g.refereePauseTimer('ref').ok, false); // nothing running
+  g.refereeStartTimer('ref');
+  t += 2000; // 3s left
+  assert.strictEqual(g.refereePauseTimer('p1').ok, false); // referee only
+  assert.strictEqual(g.refereePauseTimer('ref').ok, true);
+  assert.strictEqual(g.timerPausedMs, 3000);
+  assert.strictEqual(g.timerEndsAt, null);
+  t += 60000; // paused: time does not run out
+  assert.strictEqual(g.expireTimer().ok, false);
+  assert.strictEqual(g.asking, 'A');
+  assert.strictEqual(g.refereeResumeTimer('ref').ok, true);
+  assert.strictEqual(g.timerEndsAt, t + 3000);
+  assert.strictEqual(g.timerPausedMs, null);
+  t += 3001;
+  assert.strictEqual(g.expireTimer().ok, true);
+  assert.strictEqual(g.asking, 'B');
+  // submitting while paused clears the paused timer
+  const g2 = mk({ now: () => t });
+  g2.refereeStartTimer('ref'); // B asking? round1 asking A in fresh game
+  g2.refereePauseTimer('ref');
+  assert.strictEqual(g2.askQuestion('p1', 'سؤال؟').ok, true);
+  assert.strictEqual(g2.timerPausedMs, null);
+});

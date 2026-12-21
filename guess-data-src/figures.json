@@ -1,122 +1,479 @@
 [
-  {
-    "name": "محمد صلاح",
-    "wiki": "Mohamed Salah"
-  },
-  {
-    "name": "كريستيانو رونالدو",
-    "wiki": "Cristiano Ronaldo"
-  },
-  {
-    "name": "ليونيل ميسي",
-    "wiki": "Lionel Messi"
-  },
-  {
-    "name": "إيلون ماسك",
-    "wiki": "Elon Musk"
-  },
-  {
-    "name": "مارك زوكربيرغ",
-    "wiki": "Mark Zuckerberg"
-  },
-  {
-    "name": "بيل غيتس",
-    "wiki": "Bill Gates"
-  },
-  {
-    "name": "جيف بيزوس",
-    "wiki": "Jeff Bezos"
-  },
-  {
-    "name": "ستيف جوبز",
-    "wiki": "Steve Jobs"
-  },
-  {
-    "name": "مستر بيست",
-    "wiki": "MrBeast"
-  },
-  {
-    "name": "بيو دي باي",
-    "wiki": "PewDiePie"
-  },
-  {
-    "name": "جاكي شان",
-    "wiki": "Jackie Chan"
-  },
-  {
-    "name": "توم كروز",
-    "wiki": "Tom Cruise"
-  },
-  {
-    "name": "ذا روك",
-    "wiki": "Dwayne Johnson"
-  },
-  {
-    "name": "ويل سميث",
-    "wiki": "Will Smith"
-  },
-  {
-    "name": "كيانو ريفز",
-    "wiki": "Keanu Reeves"
-  },
-  {
-    "name": "ليوناردو دي كابريو",
-    "wiki": "Leonardo DiCaprio"
-  },
-  {
-    "name": "روبرت داوني جونيور",
-    "wiki": "Robert Downey Jr."
-  },
-  {
-    "name": "شاه روخ خان",
-    "wiki": "Shah Rukh Khan"
-  },
-  {
-    "name": "عادل إمام",
-    "wiki": "Adel Imam"
-  },
-  {
-    "name": "أحمد السقا",
-    "wiki": "Ahmed El Sakka"
-  },
-  {
-    "name": "عمرو دياب",
-    "wiki": "Amr Diab"
-  },
-  {
-    "name": "تامر حسني",
-    "wiki": "Tamer Hosny"
-  },
-  {
-    "name": "شيرين عبد الوهاب",
-    "wiki": "Sherine"
-  },
-  {
-    "name": "نانسي عجرم",
-    "wiki": "Nancy Ajram"
-  },
-  {
-    "name": "هيفاء وهبي",
-    "wiki": "Haifa Wehbe"
-  },
-  {
-    "name": "أحمد حلمي",
-    "wiki": "Ahmed Helmy"
-  },
-  {
-    "name": "كريم عبد العزيز",
-    "wiki": "Karim Abdel Aziz"
-  },
-  {
-    "name": "منى زكي",
-    "wiki": "Mona Zaki"
-  },
-  {
-    "name": "باسم يوسف",
-    "wiki": "Bassem Youssef"
-  },
-  {
-    "name": "محمد أبو تريكة",
-    "wiki": "Mohamed Aboutrika"
-  }
+ {
+  "name": "محمد صلاح",
+  "wiki": "Mohamed Salah"
+ },
+ {
+  "name": "كريستيانو رونالدو",
+  "wiki": "Cristiano Ronaldo"
+ },
+ {
+  "name": "ليونيل ميسي",
+  "wiki": "Lionel Messi"
+ },
+ {
+  "name": "إيلون ماسك",
+  "wiki": "Elon Musk"
+ },
+ {
+  "name": "مارك زوكربيرغ",
+  "wiki": "Mark Zuckerberg"
+ },
+ {
+  "name": "بيل غيتس",
+  "wiki": "Bill Gates"
+ },
+ {
+  "name": "جيف بيزوس",
+  "wiki": "Jeff Bezos"
+ },
+ {
+  "name": "ستيف جوبز",
+  "wiki": "Steve Jobs"
+ },
+ {
+  "name": "مستر بيست",
+  "wiki": "MrBeast"
+ },
+ {
+  "name": "بيو دي باي",
+  "wiki": "PewDiePie"
+ },
+ {
+  "name": "جاكي شان",
+  "wiki": "Jackie Chan"
+ },
+ {
+  "name": "توم كروز",
+  "wiki": "Tom Cruise"
+ },
+ {
+  "name": "ذا روك",
+  "wiki": "Dwayne Johnson"
+ },
+ {
+  "name": "ويل سميث",
+  "wiki": "Will Smith"
+ },
+ {
+  "name": "كيانو ريفز",
+  "wiki": "Keanu Reeves"
+ },
+ {
+  "name": "ليوناردو دي كابريو",
+  "wiki": "Leonardo DiCaprio"
+ },
+ {
+  "name": "روبرت داوني جونيور",
+  "wiki": "Robert Downey Jr."
+ },
+ {
+  "name": "شاه روخ خان",
+  "wiki": "Shah Rukh Khan"
+ },
+ {
+  "name": "عادل إمام",
+  "wiki": "Adel Imam"
+ },
+ {
+  "name": "أحمد السقا",
+  "wiki": "Ahmed El Sakka"
+ },
+ {
+  "name": "عمرو دياب",
+  "wiki": "Amr Diab"
+ },
+ {
+  "name": "تامر حسني",
+  "wiki": "Tamer Hosny"
+ },
+ {
+  "name": "شيرين عبد الوهاب",
+  "wiki": "Sherine"
+ },
+ {
+  "name": "نانسي عجرم",
+  "wiki": "Nancy Ajram"
+ },
+ {
+  "name": "هيفاء وهبي",
+  "wiki": "Haifa Wehbe"
+ },
+ {
+  "name": "أحمد حلمي",
+  "wiki": "Ahmed Helmy"
+ },
+ {
+  "name": "كريم عبد العزيز",
+  "wiki": "Karim Abdel Aziz"
+ },
+ {
+  "name": "منى زكي",
+  "wiki": "Mona Zaki"
+ },
+ {
+  "name": "باسم يوسف",
+  "wiki": "Bassem Youssef"
+ },
+ {
+  "name": "محمد أبو تريكة",
+  "wiki": "Mohamed Aboutrika"
+ },
+ {
+  "name": "محمد رمضان",
+  "wiki": "Mohamed Ramadan (actor and singer)"
+ },
+ {
+  "name": "يوسف الشريف",
+  "wiki": "Youssef El Sherif"
+ },
+ {
+  "name": "أحمد عز",
+  "wiki": "Ahmed Ezz (actor)"
+ },
+ {
+  "name": "أحمد مكي",
+  "wiki": "Ahmed Mekky"
+ },
+ {
+  "name": "دنيا سمير غانم",
+  "wiki": "Donia Samir Ghanem"
+ },
+ {
+  "name": "نيللي كريم",
+  "wiki": "Nelly Karim"
+ },
+ {
+  "name": "عبلة كامل",
+  "wiki": "Abla Kamel"
+ },
+ {
+  "name": "يسرا",
+  "wiki": "Yousra"
+ },
+ {
+  "name": "أم كلثوم",
+  "wiki": "Umm Kulthum"
+ },
+ {
+  "name": "محمد عبد الوهاب",
+  "wiki": "Mohammed Abdel Wahab"
+ },
+ {
+  "name": "كاظم الساهر",
+  "wiki": "Kadim Al Sahir"
+ },
+ {
+  "name": "وائل كفوري",
+  "wiki": "Wael Kfoury"
+ },
+ {
+  "name": "إليسا",
+  "wiki": "إليسا",
+  "wikiLang": "ar"
+ },
+ {
+  "name": "محمد عبده",
+  "wiki": "Mohamed Abdu"
+ },
+ {
+  "name": "سعد لمجرد",
+  "wiki": "Saad Lamjarred"
+ },
+ {
+  "name": "ويجز",
+  "wiki": "Wegz"
+ },
+ {
+  "name": "محمد حماقي",
+  "wiki": "Mohamed Hamaki"
+ },
+ {
+  "name": "أصالة نصري",
+  "wiki": "Assala Nasri"
+ },
+ {
+  "name": "فاتن حمامة",
+  "wiki": "Faten Hamama"
+ },
+ {
+  "name": "إسماعيل ياسين",
+  "wiki": "Ismail Yasin"
+ },
+ {
+  "name": "ماجد الكدواني",
+  "wiki": "Maged El Kedwany"
+ },
+ {
+  "name": "رياض محرز",
+  "wiki": "Riyad Mahrez"
+ },
+ {
+  "name": "أشرف حكيمي",
+  "wiki": "Achraf Hakimi"
+ },
+ {
+  "name": "ياسين بونو",
+  "wiki": "Yassine Bounou"
+ },
+ {
+  "name": "عصام الحضري",
+  "wiki": "Essam El Hadary"
+ },
+ {
+  "name": "شيكابالا",
+  "wiki": "Shikabala"
+ },
+ {
+  "name": "سالم الدوسري",
+  "wiki": "Salem Al-Dawsari"
+ },
+ {
+  "name": "علي مبخوت",
+  "wiki": "Ali Mabkhout"
+ },
+ {
+  "name": "نيمار",
+  "wiki": "Neymar"
+ },
+ {
+  "name": "إيرلينغ هالاند",
+  "wiki": "Erling Haaland"
+ },
+ {
+  "name": "لوكا مودريتش",
+  "wiki": "Luka Modrić"
+ },
+ {
+  "name": "جود بيلينغهام",
+  "wiki": "Jude Bellingham"
+ },
+ {
+  "name": "هاري كين",
+  "wiki": "Harry Kane"
+ },
+ {
+  "name": "كريم بنزيما",
+  "wiki": "Karim Benzema"
+ },
+ {
+  "name": "بول بوغبا",
+  "wiki": "Paul Pogba"
+ },
+ {
+  "name": "مانويل نوير",
+  "wiki": "Manuel Neuer"
+ },
+ {
+  "name": "زين الدين زيدان",
+  "wiki": "Zinedine Zidane"
+ },
+ {
+  "name": "ديفيد بيكهام",
+  "wiki": "David Beckham"
+ },
+ {
+  "name": "ليبرون جيمس",
+  "wiki": "LeBron James"
+ },
+ {
+  "name": "مايكل جوردان",
+  "wiki": "Michael Jordan"
+ },
+ {
+  "name": "سيرينا ويليامز",
+  "wiki": "Serena Williams"
+ },
+ {
+  "name": "روجر فيدرر",
+  "wiki": "Roger Federer"
+ },
+ {
+  "name": "نوفاك ديوكوفيتش",
+  "wiki": "Novak Djokovic"
+ },
+ {
+  "name": "يوسين بولت",
+  "wiki": "Usain Bolt"
+ },
+ {
+  "name": "مايكل فيلبس",
+  "wiki": "Michael Phelps"
+ },
+ {
+  "name": "ماكس فيرستابن",
+  "wiki": "Max Verstappen"
+ },
+ {
+  "name": "حبيب نورمحمدوف",
+  "wiki": "Khabib Nurmagomedov"
+ },
+ {
+  "name": "مايك تايسون",
+  "wiki": "Mike Tyson"
+ },
+ {
+  "name": "براد بيت",
+  "wiki": "Brad Pitt"
+ },
+ {
+  "name": "جوني ديب",
+  "wiki": "Johnny Depp"
+ },
+ {
+  "name": "مورغان فريمان",
+  "wiki": "Morgan Freeman"
+ },
+ {
+  "name": "روبرت دي نيرو",
+  "wiki": "Robert De Niro"
+ },
+ {
+  "name": "هاريسون فورد",
+  "wiki": "Harrison Ford"
+ },
+ {
+  "name": "سيلفستر ستالون",
+  "wiki": "Sylvester Stallone"
+ },
+ {
+  "name": "جيسون ستاثام",
+  "wiki": "Jason Statham"
+ },
+ {
+  "name": "كريس هيمسورث",
+  "wiki": "Chris Hemsworth"
+ },
+ {
+  "name": "سكارليت جوهانسون",
+  "wiki": "Scarlett Johansson"
+ },
+ {
+  "name": "دانيال رادكليف",
+  "wiki": "Daniel Radcliffe"
+ },
+ {
+  "name": "مارغو روبي",
+  "wiki": "Margot Robbie"
+ },
+ {
+  "name": "هيو جاكمان",
+  "wiki": "Hugh Jackman"
+ },
+ {
+  "name": "كريستيان بيل",
+  "wiki": "Christian Bale"
+ },
+ {
+  "name": "كيليان مورفي",
+  "wiki": "Cillian Murphy"
+ },
+ {
+  "name": "زندايا",
+  "wiki": "Zendaya"
+ },
+ {
+  "name": "جيت لي",
+  "wiki": "Jet Li"
+ },
+ {
+  "name": "عامر خان",
+  "wiki": "Aamir Khan"
+ },
+ {
+  "name": "تايلور سويفت",
+  "wiki": "Taylor Swift"
+ },
+ {
+  "name": "بيونسيه",
+  "wiki": "Beyoncé"
+ },
+ {
+  "name": "أديل",
+  "wiki": "Adele"
+ },
+ {
+  "name": "جاستن بيبر",
+  "wiki": "Justin Bieber"
+ },
+ {
+  "name": "بيلي آيليش",
+  "wiki": "Billie Eilish"
+ },
+ {
+  "name": "شاكيرا",
+  "wiki": "Shakira"
+ },
+ {
+  "name": "إلفيس بريسلي",
+  "wiki": "Elvis Presley"
+ },
+ {
+  "name": "إمينيم",
+  "wiki": "Eminem"
+ },
+ {
+  "name": "دريك",
+  "wiki": "Drake (musician)"
+ },
+ {
+  "name": "برونو مارس",
+  "wiki": "Bruno Mars"
+ },
+ {
+  "name": "بلاكبينك",
+  "wiki": "Blackpink"
+ },
+ {
+  "name": "ماركيز براونلي",
+  "wiki": "Marques Brownlee"
+ },
+ {
+  "name": "لوغان بول",
+  "wiki": "Logan Paul"
+ },
+ {
+  "name": "آي شو سبيد",
+  "wiki": "IShowSpeed"
+ },
+ {
+  "name": "كاي سينات",
+  "wiki": "Kai Cenat"
+ },
+ {
+  "name": "غوردون رامزي",
+  "wiki": "Gordon Ramsay"
+ },
+ {
+  "name": "برنار أرنو",
+  "wiki": "Bernard Arnault"
+ },
+ {
+  "name": "أوبرا وينفري",
+  "wiki": "Oprah Winfrey"
+ },
+ {
+  "name": "ديفيد أتينبورو",
+  "wiki": "David Attenborough"
+ },
+ {
+  "name": "ألبرت أينشتاين",
+  "wiki": "Albert Einstein"
+ },
+ {
+  "name": "نيكولا تسلا",
+  "wiki": "Nikola Tesla"
+ },
+ {
+  "name": "ليوناردو دا فينشي",
+  "wiki": "Leonardo da Vinci"
+ },
+ {
+  "name": "نجيب محفوظ",
+  "wiki": "Naguib Mahfouz"
+ },
+ {
+  "name": "أحمد خالد توفيق",
+  "wiki": "Ahmed Khaled Tawfik"
+ }
 ]

@@ -1,122 +1,478 @@
 [
-  {
-    "name": "بريكينج باد",
-    "wiki": "Breaking Bad"
-  },
-  {
-    "name": "صراع العروش",
-    "wiki": "Game of Thrones"
-  },
-  {
-    "name": "لا كاسا دي بابيل",
-    "wiki": "Money Heist"
-  },
-  {
-    "name": "لعبة الحبار",
-    "wiki": "Squid Game"
-  },
-  {
-    "name": "سترينجر ثينجز",
-    "wiki": "Stranger Things"
-  },
-  {
-    "name": "الموتى السائرون",
-    "wiki": "The Walking Dead (TV series)"
-  },
-  {
-    "name": "فريندز",
-    "wiki": "Friends"
-  },
-  {
-    "name": "بيكي بلايندرز",
-    "wiki": "Peaky Blinders"
-  },
-  {
-    "name": "فايكنجز",
-    "wiki": "Vikings (2013 TV series)"
-  },
-  {
-    "name": "ذا ويتشر",
-    "wiki": "The Witcher (TV series)"
-  },
-  {
-    "name": "وينزداي",
-    "wiki": "Wednesday (TV series)"
-  },
-  {
-    "name": "ذا لاست أوف أس",
-    "wiki": "The Last of Us (TV series)"
-  },
-  {
-    "name": "لوكي",
-    "wiki": "Loki (TV series)"
-  },
-  {
-    "name": "ذا بويز",
-    "wiki": "The Boys (TV series)"
-  },
-  {
-    "name": "آل التنين",
-    "wiki": "House of the Dragon"
-  },
-  {
-    "name": "نظرية الانفجار العظيم",
-    "wiki": "The Big Bang Theory"
-  },
-  {
-    "name": "كيف قابلت أمكما",
-    "wiki": "How I Met Your Mother"
-  },
-  {
-    "name": "بريزون بريك",
-    "wiki": "Prison Break"
-  },
-  {
-    "name": "شيرلوك",
-    "wiki": "Sherlock (TV series)"
-  },
-  {
-    "name": "ديكستر",
-    "wiki": "Dexter (TV series)"
-  },
-  {
-    "name": "محقق فذ",
-    "wiki": "True Detective"
-  },
-  {
-    "name": "ذا أوفيس",
-    "wiki": "The Office (American TV series)"
-  },
-  {
-    "name": "بروكلين ناين ناين",
-    "wiki": "Brooklyn Nine-Nine"
-  },
-  {
-    "name": "لوسيفر",
-    "wiki": "Lucifer (TV series)"
-  },
-  {
-    "name": "يوميات مصاص الدماء",
-    "wiki": "The Vampire Diaries"
-  },
-  {
-    "name": "تين وولف",
-    "wiki": "Teen Wolf (2011 TV series)"
-  },
-  {
-    "name": "ذا 100",
-    "wiki": "The 100 (TV series)"
-  },
-  {
-    "name": "دارك",
-    "wiki": "Dark (TV series)"
-  },
-  {
-    "name": "تشيرنوبل",
-    "wiki": "Chernobyl (miniseries)"
-  },
-  {
-    "name": "يو",
-    "wiki": "You (TV series)"
-  }
+ {
+  "name": "بريكينج باد",
+  "wiki": "Breaking Bad"
+ },
+ {
+  "name": "صراع العروش",
+  "wiki": "Game of Thrones"
+ },
+ {
+  "name": "لا كاسا دي بابيل",
+  "wiki": "Money Heist"
+ },
+ {
+  "name": "لعبة الحبار",
+  "wiki": "Squid Game"
+ },
+ {
+  "name": "سترينجر ثينجز",
+  "wiki": "Stranger Things"
+ },
+ {
+  "name": "الموتى السائرون",
+  "wiki": "The Walking Dead (TV series)"
+ },
+ {
+  "name": "فريندز",
+  "wiki": "Friends"
+ },
+ {
+  "name": "بيكي بلايندرز",
+  "wiki": "Peaky Blinders"
+ },
+ {
+  "name": "فايكنجز",
+  "wiki": "Vikings (2013 TV series)"
+ },
+ {
+  "name": "ذا ويتشر",
+  "wiki": "The Witcher (TV series)"
+ },
+ {
+  "name": "وينزداي",
+  "wiki": "Wednesday (TV series)"
+ },
+ {
+  "name": "ذا لاست أوف أس",
+  "wiki": "The Last of Us (TV series)"
+ },
+ {
+  "name": "لوكي",
+  "wiki": "Loki (TV series)"
+ },
+ {
+  "name": "ذا بويز",
+  "wiki": "The Boys (TV series)"
+ },
+ {
+  "name": "آل التنين",
+  "wiki": "House of the Dragon"
+ },
+ {
+  "name": "نظرية الانفجار العظيم",
+  "wiki": "The Big Bang Theory"
+ },
+ {
+  "name": "كيف قابلت أمكما",
+  "wiki": "How I Met Your Mother"
+ },
+ {
+  "name": "بريزون بريك",
+  "wiki": "Prison Break"
+ },
+ {
+  "name": "شيرلوك",
+  "wiki": "Sherlock (TV series)"
+ },
+ {
+  "name": "ديكستر",
+  "wiki": "Dexter (TV series)"
+ },
+ {
+  "name": "محقق فذ",
+  "wiki": "True Detective"
+ },
+ {
+  "name": "ذا أوفيس",
+  "wiki": "The Office (American TV series)"
+ },
+ {
+  "name": "بروكلين ناين ناين",
+  "wiki": "Brooklyn Nine-Nine"
+ },
+ {
+  "name": "لوسيفر",
+  "wiki": "Lucifer (TV series)"
+ },
+ {
+  "name": "يوميات مصاص الدماء",
+  "wiki": "The Vampire Diaries"
+ },
+ {
+  "name": "تين وولف",
+  "wiki": "Teen Wolf (2011 TV series)"
+ },
+ {
+  "name": "ذا 100",
+  "wiki": "The 100 (TV series)"
+ },
+ {
+  "name": "دارك",
+  "wiki": "Dark (TV series)"
+ },
+ {
+  "name": "تشيرنوبل",
+  "wiki": "Chernobyl (miniseries)"
+ },
+ {
+  "name": "يو",
+  "wiki": "You (TV series)"
+ },
+ {
+  "name": "بيتر كول سول",
+  "wiki": "Better Call Saul"
+ },
+ {
+  "name": "ذا سوبرانوس",
+  "wiki": "The Sopranos"
+ },
+ {
+  "name": "ذا واير",
+  "wiki": "The Wire"
+ },
+ {
+  "name": "ذا ماندالوريان",
+  "wiki": "The Mandalorian"
+ },
+ {
+  "name": "أكاديمية المظلة",
+  "wiki": "The Umbrella Academy"
+ },
+ {
+  "name": "ذا فلاش",
+  "wiki": "The Flash (2014 TV series)"
+ },
+ {
+  "name": "آرو",
+  "wiki": "Arrow (TV series)"
+ },
+ {
+  "name": "سوبر جيرل",
+  "wiki": "Supergirl (TV series)"
+ },
+ {
+  "name": "ديرديفل",
+  "wiki": "Daredevil (TV series)"
+ },
+ {
+  "name": "ذا بانيشر",
+  "wiki": "The Punisher (TV series)"
+ },
+ {
+  "name": "جوثام",
+  "wiki": "Gotham (TV series)"
+ },
+ {
+  "name": "سمولفيل",
+  "wiki": "Smallville"
+ },
+ {
+  "name": "سوبرناتشورال",
+  "wiki": "Supernatural (American TV series)"
+ },
+ {
+  "name": "ذا أوريجينالز",
+  "wiki": "The Originals (TV series)"
+ },
+ {
+  "name": "ترو بلاد",
+  "wiki": "True Blood"
+ },
+ {
+  "name": "فير ذا ووكينج ديد",
+  "wiki": "Fear the Walking Dead"
+ },
+ {
+  "name": "ذا إكسبانس",
+  "wiki": "The Expanse"
+ },
+ {
+  "name": "ويست وورلد",
+  "wiki": "Westworld (TV series)"
+ },
+ {
+  "name": "بلاك ميرر",
+  "wiki": "Black Mirror"
+ },
+ {
+  "name": "مستر روبوت",
+  "wiki": "Mr. Robot"
+ },
+ {
+  "name": "بيرسون أوف إنترست",
+  "wiki": "Person of Interest (TV series)"
+ },
+ {
+  "name": "ذا مينتاليست",
+  "wiki": "The Mentalist"
+ },
+ {
+  "name": "هاوس",
+  "wiki": "House (TV series)"
+ },
+ {
+  "name": "غريز أناتومي",
+  "wiki": "Grey's Anatomy"
+ },
+ {
+  "name": "ذا جود دكتور",
+  "wiki": "The Good Doctor"
+ },
+ {
+  "name": "سوتس",
+  "wiki": "Suits"
+ },
+ {
+  "name": "ذا بلاك ليست",
+  "wiki": "The Blacklist (TV series)"
+ },
+ {
+  "name": "إن سي آي إس",
+  "wiki": "NCIS (TV series)"
+ },
+ {
+  "name": "كريمينال مايندز",
+  "wiki": "Criminal Minds"
+ },
+ {
+  "name": "سي إس آي",
+  "wiki": "CSI: Crime Scene Investigation"
+ },
+ {
+  "name": "القانون والنظام: وحدة الضحايا الخاصة",
+  "wiki": "Law & Order: Special Victims Unit"
+ },
+ {
+  "name": "كاسل",
+  "wiki": "Castle (TV series)"
+ },
+ {
+  "name": "بونز",
+  "wiki": "Bones (TV series)"
+ },
+ {
+  "name": "إليمنتري",
+  "wiki": "Elementary (TV series)"
+ },
+ {
+  "name": "هانيبال",
+  "wiki": "Hannibal (TV series)"
+ },
+ {
+  "name": "مايند هانتر",
+  "wiki": "Mindhunter (TV series)"
+ },
+ {
+  "name": "ناركوس",
+  "wiki": "Narcos"
+ },
+ {
+  "name": "أوزارك",
+  "wiki": "Ozark (TV series)"
+ },
+ {
+  "name": "مناورة الملكة",
+  "wiki": "The Queen's Gambit (miniseries)"
+ },
+ {
+  "name": "إميلي في باريس",
+  "wiki": "Emily in Paris"
+ },
+ {
+  "name": "بريدجرتون",
+  "wiki": "Bridgerton"
+ },
+ {
+  "name": "ذا كراون",
+  "wiki": "The Crown (TV series)"
+ },
+ {
+  "name": "داون تون آبي",
+  "wiki": "Downton Abbey"
+ },
+ {
+  "name": "آل تيودور",
+  "wiki": "The Tudors"
+ },
+ {
+  "name": "سبارتاكوس",
+  "wiki": "Spartacus (TV series)"
+ },
+ {
+  "name": "روما",
+  "wiki": "Rome (TV series)"
+ },
+ {
+  "name": "فايكنجز: فالهالا",
+  "wiki": "Vikings: Valhalla"
+ },
+ {
+  "name": "ذا لاست كينجدوم",
+  "wiki": "The Last Kingdom"
+ },
+ {
+  "name": "ماركو بولو",
+  "wiki": "Marco Polo (TV series)"
+ },
+ {
+  "name": "أوتلاندر",
+  "wiki": "Outlander (TV series)"
+ },
+ {
+  "name": "حكاية الخادمة",
+  "wiki": "The Handmaid's Tale"
+ },
+ {
+  "name": "سيفيرانس",
+  "wiki": "Severance (TV series)"
+ },
+ {
+  "name": "تيد لاسو",
+  "wiki": "Ted Lasso"
+ },
+ {
+  "name": "ذا بير",
+  "wiki": "The Bear (TV series)"
+ },
+ {
+  "name": "ساكسيشن",
+  "wiki": "Succession (TV series)"
+ },
+ {
+  "name": "ذا وايت لوتس",
+  "wiki": "The White Lotus"
+ },
+ {
+  "name": "يوفوريا",
+  "wiki": "Euphoria (American TV series)"
+ },
+ {
+  "name": "جوسيب جيرل",
+  "wiki": "Gossip Girl"
+ },
+ {
+  "name": "بريتي ليتل لايرز",
+  "wiki": "Pretty Little Liars"
+ },
+ {
+  "name": "ريفيرديل",
+  "wiki": "Riverdale (American TV series)"
+ },
+ {
+  "name": "إيليت",
+  "wiki": "Élite (TV series)"
+ },
+ {
+  "name": "13 سببا",
+  "wiki": "13 Reasons Why"
+ },
+ {
+  "name": "التربية الجنسية (سيكس إديوكيشن)",
+  "wiki": "Sex Education (TV series)"
+ },
+ {
+  "name": "الصيف الذي أصبحت فيه جميلة",
+  "wiki": "The Summer I Turned Pretty (TV series)"
+ },
+ {
+  "name": "ذا ساندمان",
+  "wiki": "The Sandman (TV series)"
+ },
+ {
+  "name": "مواد مظلمة",
+  "wiki": "His Dark Materials (TV series)"
+ },
+ {
+  "name": "شادو آند بون",
+  "wiki": "Shadow and Bone (TV series)"
+ },
+ {
+  "name": "عجلة الزمن",
+  "wiki": "The Wheel of Time (TV series)"
+ },
+ {
+  "name": "سيد الخواتم: خواتم القوة",
+  "wiki": "The Lord of the Rings: The Rings of Power"
+ },
+ {
+  "name": "فول أوت",
+  "wiki": "Fallout (TV series)"
+ },
+ {
+  "name": "أركين",
+  "wiki": "Arcane (TV series)"
+ },
+ {
+  "name": "ريك ومورتي",
+  "wiki": "Rick and Morty"
+ },
+ {
+  "name": "آل سيمبسون",
+  "wiki": "The Simpsons"
+ },
+ {
+  "name": "فاميلي جاي",
+  "wiki": "Family Guy"
+ },
+ {
+  "name": "ساوث بارك",
+  "wiki": "South Park"
+ },
+ {
+  "name": "سبونج بوب",
+  "wiki": "SpongeBob SquarePants"
+ },
+ {
+  "name": "وقت المغامرة",
+  "wiki": "Adventure Time"
+ },
+ {
+  "name": "أفاتار: أسطورة أنج",
+  "wiki": "Avatar: The Last Airbender"
+ },
+ {
+  "name": "أسطورة كورا",
+  "wiki": "The Legend of Korra"
+ },
+ {
+  "name": "بن تن",
+  "wiki": "Ben 10 (2005 TV series)"
+ },
+ {
+  "name": "توم وجيري",
+  "wiki": "Tom and Jerry"
+ },
+ {
+  "name": "مستر بين",
+  "wiki": "Mr. Bean (TV series)"
+ },
+ {
+  "name": "مودرن فاميلي",
+  "wiki": "Modern Family"
+ },
+ {
+  "name": "تو آند أ هاف مين",
+  "wiki": "Two and a Half Men"
+ },
+ {
+  "name": "ذات سيفنتيز شو",
+  "wiki": "That '70s Show"
+ },
+ {
+  "name": "أمير بل إير",
+  "wiki": "The Fresh Prince of Bel-Air"
+ },
+ {
+  "name": "ساينفيلد",
+  "wiki": "Seinfeld"
+ },
+ {
+  "name": "باركس آند ريكريشن",
+  "wiki": "Parks and Recreation"
+ },
+ {
+  "name": "إتس أولويز صني إن فيلادلفيا",
+  "wiki": "It's Always Sunny in Philadelphia"
+ }
 ]

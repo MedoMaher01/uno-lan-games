@@ -1,1 +1,1002 @@
-[{"anilist":"Solo Leveling","name":"سولو ليفيلينج"},{"anilist":"Tower of God","name":"برج الإله"},{"anilist":"Omniscient Reader","name":"وجهة نظر القارئ كلي العلم"},{"anilist":"The God of High School","name":"إله المدرسة الثانوية"},{"anilist":"Noblesse","name":"نوبليس"},{"anilist":"Lookism","name":"لوكيزم"},{"anilist":"True Beauty","name":"الجمال الحقيقي"},{"anilist":"Wind Breaker","name":"ويند بريكر"},{"anilist":"Weak Hero","name":"البطل الضعيف"},{"anilist":"Sweet Home","name":"سويت هوم"},{"anilist":"Bastard","name":"باسترد"},{"anilist":"Eleceed","name":"إليسيد"},{"anilist":"Return of the Mount Hua Sect","name":"عودة طائفة جبل هوا"},{"anilist":"Nano Machine","name":"نانو ماشين"},{"anilist":"Legend of the Northern Blade","name":"أسطورة النصل الشمالي"},{"anilist":"SSS-Class Suicide Hunter","name":"صياد الانتحار من الفئة SSS"},{"anilist":"Pick Me Up, Infinite Gacha","name":"اخترني، أيها الجاتشا اللانهائية"},{"anilist":"The Greatest Estate Developer","name":"أعظم مطوّر عقارات"},{"anilist":"A Returner's Magic Should Be Special","name":"يجب أن يكون سحر العائد مميزًا"},{"anilist":"The Remarried Empress","name":"الإمبراطورة المتزوجة مجددًا"},{"anilist":"Villains Are Destined to Die","name":"الأشرار مقدّر لهم الموت"},{"anilist":"Who Made Me a Princess","name":"من جعلني أميرة"},{"anilist":"Under the Oak Tree","name":"تحت شجرة البلوط"},{"anilist":"Semantic Error","name":"خطأ دلالي"},{"anilist":"Cheese in the Trap","name":"جبن في المصيدة"},{"anilist":"Viral Hit","name":"الضربة الفيروسية"},{"anilist":"Study Group","name":"مجموعة الدراسة"},{"anilist":"Mercenary Enrollment","name":"المرتزق المراهق"},{"anilist":"The Boxer","name":"الملاكم"},{"anilist":"The Beginning After the End","name":"البداية بعد النهاية"}]
+[
+ {
+  "anilist": "Solo Leveling",
+  "name": "سولو ليفيلينج"
+ },
+ {
+  "anilist": "Tower of God",
+  "name": "برج الإله"
+ },
+ {
+  "anilist": "Omniscient Reader",
+  "name": "وجهة نظر القارئ كلي العلم"
+ },
+ {
+  "anilist": "The God of High School",
+  "name": "إله المدرسة الثانوية"
+ },
+ {
+  "anilist": "Noblesse",
+  "name": "نوبليس"
+ },
+ {
+  "anilist": "Lookism",
+  "name": "لوكيزم"
+ },
+ {
+  "anilist": "True Beauty",
+  "name": "الجمال الحقيقي"
+ },
+ {
+  "anilist": "Wind Breaker",
+  "name": "ويند بريكر"
+ },
+ {
+  "anilist": "Weak Hero",
+  "name": "البطل الضعيف"
+ },
+ {
+  "anilist": "Sweet Home",
+  "name": "سويت هوم"
+ },
+ {
+  "anilist": "Bastard",
+  "name": "باسترد"
+ },
+ {
+  "anilist": "Eleceed",
+  "name": "إليسيد"
+ },
+ {
+  "anilist": "Return of the Mount Hua Sect",
+  "name": "عودة طائفة جبل هوا"
+ },
+ {
+  "anilist": "Nano Machine",
+  "name": "نانو ماشين"
+ },
+ {
+  "anilist": "Legend of the Northern Blade",
+  "name": "أسطورة النصل الشمالي"
+ },
+ {
+  "anilist": "SSS-Class Suicide Hunter",
+  "name": "صياد الانتحار من الفئة SSS"
+ },
+ {
+  "anilist": "Pick Me Up, Infinite Gacha",
+  "name": "اخترني، أيها الجاتشا اللانهائية"
+ },
+ {
+  "anilist": "The Greatest Estate Developer",
+  "name": "أعظم مطوّر عقارات"
+ },
+ {
+  "anilist": "A Returner's Magic Should Be Special",
+  "name": "يجب أن يكون سحر العائد مميزًا"
+ },
+ {
+  "anilist": "The Remarried Empress",
+  "name": "الإمبراطورة المتزوجة مجددًا"
+ },
+ {
+  "anilist": "Villains Are Destined to Die",
+  "name": "الأشرار مقدّر لهم الموت"
+ },
+ {
+  "anilist": "Who Made Me a Princess",
+  "name": "من جعلني أميرة"
+ },
+ {
+  "anilist": "Under the Oak Tree",
+  "name": "تحت شجرة البلوط"
+ },
+ {
+  "anilist": "Semantic Error",
+  "name": "خطأ دلالي"
+ },
+ {
+  "anilist": "Cheese in the Trap",
+  "name": "جبن في المصيدة"
+ },
+ {
+  "anilist": "Viral Hit",
+  "name": "الضربة الفيروسية"
+ },
+ {
+  "anilist": "Study Group",
+  "name": "مجموعة الدراسة"
+ },
+ {
+  "anilist": "Mercenary Enrollment",
+  "name": "المرتزق المراهق"
+ },
+ {
+  "anilist": "The Boxer",
+  "name": "الملاكم"
+ },
+ {
+  "anilist": "The Beginning After the End",
+  "name": "البداية بعد النهاية"
+ },
+ {
+  "name": "عالم ما بعد السقوط",
+  "anilist": "The World After the Fall"
+ },
+ {
+  "name": "رانكر الحياة الثانية",
+  "anilist": "Second Life Ranker"
+ },
+ {
+  "name": "برج تعليم اللاعب المتقدم",
+  "anilist": "The Tutorial Tower of the Advanced Player"
+ },
+ {
+  "name": "عودة بطل فئة الكارثة",
+  "anilist": "Return of the Disaster-Class Hero"
+ },
+ {
+  "name": "اللاعب الذي لا يستطيع رفع المستوى",
+  "anilist": "The Player Who Can't Level Up"
+ },
+ {
+  "name": "رفع المستوى مع الآلهة",
+  "anilist": "Leveling with the Gods"
+ },
+ {
+  "name": "عودة البطل ذي المستوى الأقصى",
+  "anilist": "The Max Level Hero Has Returned"
+ },
+ {
+  "name": "أنا ملك السحرة",
+  "anilist": "I Am the Sorcerer King"
+ },
+ {
+  "name": "ساحر التعويذة المنفرد",
+  "anilist": "Solo Spell Caster"
+ },
+ {
+  "name": "محارب رفع المستوى المتشدد",
+  "anilist": "Hardcore Leveling Warrior"
+ },
+ {
+  "name": "النرد: المكعب الذي يغير كل شيء",
+  "anilist": "DICE"
+ },
+ {
+  "name": "فتيات البرية",
+  "anilist": "Girls of the Wild's"
+ },
+ {
+  "name": "الكاسر",
+  "anilist": "The Breaker"
+ },
+ {
+  "name": "الكاسر: موجات جديدة",
+  "anilist": "The Breaker: New Waves"
+ },
+ {
+  "name": "فيريتاس",
+  "anilist": "Veritas"
+ },
+ {
+  "name": "سجلات السيف الملعون",
+  "anilist": "Chronicles of the Cursed Sword"
+ },
+ {
+  "name": "راغناروك",
+  "anilist": "Ragnarok"
+ },
+ {
+  "name": "القس",
+  "anilist": "Priest"
+ },
+ {
+  "name": "ملك الجحيم",
+  "anilist": "King of Hell"
+ },
+ {
+  "name": "مذكرات شيطان",
+  "anilist": "Demon Diary"
+ },
+ {
+  "name": "عروس إله الماء",
+  "anilist": "Bride of the Water God"
+ },
+ {
+  "name": "القصر",
+  "anilist": "Goong"
+ },
+ {
+  "name": "البيت الكامل",
+  "anilist": "Full House"
+ },
+ {
+  "name": "فتى البندقية",
+  "anilist": "Shotgun Boy"
+ },
+ {
+  "name": "حظيرة الخنازير",
+  "anilist": "Pigpen"
+ },
+ {
+  "name": "حكايات غير عادية",
+  "anilist": "Tales of the Unusual"
+ },
+ {
+  "name": "السماء البعيدة",
+  "anilist": "Distant Sky"
+ },
+ {
+  "name": "علاج ميلفينا",
+  "anilist": "Melvina's Therapy"
+ },
+ {
+  "name": "غريموري لاند",
+  "anilist": "GremoryLand"
+ },
+ {
+  "name": "سري الأعمق",
+  "anilist": "My Deepest Secret"
+ },
+ {
+  "name": "أراك في حياتي التاسعة عشرة",
+  "anilist": "See You in My 19th Life"
+ },
+ {
+  "name": "عرشك",
+  "anilist": "Your Throne"
+ },
+ {
+  "name": "الإمبراطورة المهجورة",
+  "anilist": "The Abandoned Empress"
+ },
+ {
+  "name": "الدكتورة إليز",
+  "anilist": "Doctor Elise"
+ },
+ {
+  "name": "سبب انتهاء رايليانا في قصر الدوق",
+  "anilist": "The Reason Why Raeliana Ended Up at the Duke's Mansion"
+ },
+ {
+  "name": "السيدة الصغيرة",
+  "anilist": "Lady Baby"
+ },
+ {
+  "name": "احذري الشريرة",
+  "anilist": "Beware of the Villainess!"
+ },
+ {
+  "name": "الشريرة دمية",
+  "anilist": "The Villainess Is a Marionette"
+ },
+ {
+  "name": "كيف أكسب زوجي",
+  "anilist": "How to Win My Husband Over"
+ },
+ {
+  "name": "سأتقن هذه العائلة",
+  "anilist": "I Shall Master This Family"
+ },
+ {
+  "name": "الحلقة المكسورة",
+  "anilist": "The Broken Ring: This Marriage Will Fail Anyway"
+ },
+ {
+  "name": "زواج مصلحة",
+  "anilist": "Marriage of Convenience"
+ },
+ {
+  "name": "ابكِ أو توسل",
+  "anilist": "Cry, or Better Yet, Beg"
+ },
+ {
+  "name": "عملية الحب الحقيقي",
+  "anilist": "Operation: True Love"
+ },
+ {
+  "name": "مواسم الإزهار",
+  "anilist": "Seasons of Blossom"
+ },
+ {
+  "name": "خلايا يومي",
+  "anilist": "Yumi's Cells"
+ },
+ {
+  "name": "هويتي جميلة غانغنام",
+  "anilist": "My ID Is Gangnam Beauty"
+ },
+ {
+  "name": "ما خطب السكرتيرة كيم",
+  "anilist": "What's Wrong with Secretary Kim"
+ },
+ {
+  "name": "اقتراح عمل",
+  "anilist": "A Business Proposal"
+ },
+ {
+  "name": "حياتها الخاصة",
+  "anilist": "Her Private Life"
+ },
+ {
+  "name": "أنت الاستثنائي",
+  "anilist": "Extraordinary You"
+ },
+ {
+  "name": "رغم ذلك",
+  "anilist": "Nevertheless"
+ },
+ {
+  "name": "إنذار الحب",
+  "anilist": "Love Alarm"
+ },
+ {
+  "name": "شيء عنا",
+  "anilist": "Something About Us"
+ },
+ {
+  "name": "يوم جيد لأكون كلباً",
+  "anilist": "A Good Day to Be a Dog"
+ },
+ {
+  "name": "مطاردة القتل",
+  "anilist": "Killing Stalking"
+ },
+ {
+  "name": "رسام الليل",
+  "anilist": "Painter of the Night"
+ },
+ {
+  "name": "فتى اللؤلؤ",
+  "anilist": "Pearl Boy"
+ },
+ {
+  "name": "جينكس",
+  "anilist": "Jinx"
+ },
+ {
+  "name": "مد منخفض في الشفق",
+  "anilist": "Low Tide in Twilight"
+ },
+ {
+  "name": "ورود وشمبانيا",
+  "anilist": "Roses and Champagne"
+ },
+ {
+  "name": "الاسم الرمزي أناستازيا",
+  "anilist": "Codename Anastasia"
+ },
+ {
+  "name": "بي جي أليكس",
+  "anilist": "BJ Alex"
+ },
+ {
+  "name": "الحب وهم",
+  "anilist": "Love Is an Illusion"
+ },
+ {
+  "name": "أزهار الكرز بعد الشتاء",
+  "anilist": "Cherry Blossoms After Winter"
+ },
+ {
+  "name": "المدير كيم",
+  "anilist": "Manager Kim"
+ },
+ {
+  "name": "سيادة المهمة",
+  "anilist": "Quest Supremacy"
+ },
+ {
+  "name": "صالة هانليم",
+  "anilist": "Hanlim Gym"
+ },
+ {
+  "name": "مهمة الواقع",
+  "anilist": "Reality Quest"
+ },
+ {
+  "name": "لكي لا أموت",
+  "anilist": "To Not Die"
+ },
+ {
+  "name": "العالم مال وسلطة",
+  "anilist": "The World Is Money and Power"
+ },
+ {
+  "name": "حياتي كخاسر",
+  "anilist": "Loser Life"
+ },
+ {
+  "name": "سيد سيف السطح",
+  "anilist": "Rooftop Sword Master"
+ },
+ {
+  "name": "الأب الذي لا مثيل له",
+  "anilist": "Peerless Dad"
+ },
+ {
+  "name": "سجلات عودة إله الفنون القتالية",
+  "anilist": "Chronicles of the Martial God's Return"
+ },
+ {
+  "name": "محارب وودانغ المتجول",
+  "anilist": "Wandering Warrior of Wudang"
+ },
+ {
+  "name": "طفل غمد السيف",
+  "anilist": "Sword Sheath's Child"
+ },
+ {
+  "name": "أسطورة أسورا: التنين السام",
+  "anilist": "Legend of the Asura - The Venom Dragon"
+ },
+ {
+  "name": "ولادة الطبيب من جديد",
+  "anilist": "Doctor's Rebirth"
+ },
+ {
+  "name": "حاصد القمر المنساب",
+  "anilist": "Reaper of the Drifting Moon"
+ },
+ {
+  "name": "حكايات سيف لامع",
+  "anilist": "Tales of a Shining Sword"
+ },
+ {
+  "name": "الشيطان السماوي لا يستطيع عيش حياة طبيعية",
+  "anilist": "The Heavenly Demon Can't Live a Normal Life"
+ },
+ {
+  "name": "محاكاة زراعة الشيطان السماوي",
+  "anilist": "Heavenly Demon Cultivation Simulation"
+ },
+ {
+  "name": "الجراح الإلهي",
+  "anilist": "The Divine Surgeon"
+ },
+ {
+  "name": "الطبيب العبقري لي مو جين",
+  "anilist": "Genius Doctor Lee Moo-jin"
+ },
+ {
+  "name": "طبيب حقيقي",
+  "anilist": "A True Doctor"
+ },
+ {
+  "name": "مركز الصدمات: الساعة الذهبية",
+  "anilist": "Trauma Center: Golden Hour"
+ },
+ {
+  "name": "الطبيب اللاعب",
+  "anilist": "Doctor Player"
+ },
+ {
+  "name": "القاتل بيتر",
+  "anilist": "Killer Peter"
+ },
+ {
+  "name": "عصير الأدغال",
+  "anilist": "Jungle Juice"
+ },
+ {
+  "name": "فارس الجمر",
+  "anilist": "Ember Knight"
+ },
+ {
+  "name": "المحنة",
+  "anilist": "Ordeal"
+ },
+ {
+  "name": "إله الحقل الأسود",
+  "anilist": "God of Blackfield"
+ },
+ {
+  "name": "إعادة ضبط الزنزانة",
+  "anilist": "Dungeon Reset"
+ },
+ {
+  "name": "لاعب الحشرة المنفرد",
+  "anilist": "Solo Bug Player"
+ },
+ {
+  "name": "الصيد التلقائي مع نسخي",
+  "anilist": "Auto Hunting With My Clones"
+ },
+ {
+  "name": "اقتل البطل",
+  "anilist": "Kill the Hero"
+ },
+ {
+  "name": "عودة ساحر الفئة الثامنة",
+  "anilist": "Return of the 8th Class Magician"
+ },
+ {
+  "name": "عودة الساحر العظيم بعد 4000 عام",
+  "anilist": "The Great Mage Returns After 4000 Years"
+ },
+ {
+  "name": "بث رئيس السحرة",
+  "anilist": "Archmage Stream"
+ },
+ {
+  "name": "إضافي الرواية",
+  "anilist": "The Novel's Extra"
+ },
+ {
+  "name": "وجهة نظر المؤلف",
+  "anilist": "The Author's POV"
+ },
+ {
+  "name": "قمامة عائلة الكونت",
+  "anilist": "Trash of the Count's Family"
+ },
+ {
+  "name": "الفئات S التي ربيتها",
+  "anilist": "The S-Classes That I Raised"
+ },
+ {
+  "name": "مستدعي أكاديمية مستحضر الأرواح العبقري",
+  "anilist": "Necromancer Academy's Genius Summoner"
+ },
+ {
+  "name": "مكائد المرتزق العائد",
+  "anilist": "The Regressed Mercenary's Machinations"
+ },
+ {
+  "name": "دليل تعليمات العائد",
+  "anilist": "Regressor Instruction Manual"
+ },
+ {
+  "name": "العودة بقوة الملك",
+  "anilist": "Regressing with the King's Power"
+ },
+ {
+  "name": "القاتل المتجسد سياف عبقري",
+  "anilist": "The Reincarnated Assassin Is a Genius Swordsman"
+ },
+ {
+  "name": "وُلدت من جديد كأمير العدو",
+  "anilist": "Reborn as the Enemy Prince"
+ },
+ {
+  "name": "تسجيل دخول موريم",
+  "anilist": "Murim Login"
+ },
+ {
+  "name": "رفع مستوى لا نهائي: موريم",
+  "anilist": "Infinite Leveling: Murim"
+ },
+ {
+  "name": "سجلات فصيل الشيطان",
+  "anilist": "Chronicles of the Demon Faction"
+ },
+ {
+  "name": "غموض قوة فوضى",
+  "anilist": "Myst, Might, Mayhem"
+ },
+ {
+  "name": "حس السيف المطلق",
+  "anilist": "Absolute Sword Sense"
+ },
+ {
+  "name": "مهووس السيف يتجول في الليل",
+  "anilist": "Sword Fanatic Wanders Through the Night"
+ },
+ {
+  "name": "طاغية لعبة دفاع البرج",
+  "anilist": "Tyrant of the Tower Defense Game"
+ },
+ {
+  "name": "الفارس يعيش اليوم فقط",
+  "anilist": "The Knight Only Lives Today"
+ },
+ {
+  "name": "أستاذ الأكاديمية المتخفي",
+  "anilist": "The Academy's Undercover Professor"
+ },
+ {
+  "name": "دليل نجاة الإضافي في الأكاديمية",
+  "anilist": "The Extra's Academy Survival Guide"
+ },
+ {
+  "name": "أمير الشيطان يذهب للأكاديمية",
+  "anilist": "The Demon Prince Goes to the Academy"
+ },
+ {
+  "name": "عودة إله الحرب",
+  "anilist": "Return of the War God"
+ },
+ {
+  "name": "عصر البركان",
+  "anilist": "Volcanic Age"
+ },
+ {
+  "name": "درجة البرق",
+  "anilist": "Lightning Degree"
+ },
+ {
+  "name": "سيد سكاكين البرق",
+  "anilist": "Master of Lightning Knives"
+ },
+ {
+  "name": "نزل العاصفة",
+  "anilist": "Storm Inn"
+ },
+ {
+  "name": "شيطان قبضة جبل هوا",
+  "anilist": "Fist Demon of Mount Hua"
+ },
+ {
+  "name": "عودة الشيطان المجنون",
+  "anilist": "The Return of the Crazy Demon"
+ },
+ {
+  "name": "اللاعب يخفي ماضيه",
+  "anilist": "The Player Hides His Past"
+ },
+ {
+  "name": "اللورد الكسول يتقن السيف",
+  "anilist": "The Lazy Lord Masters the Sword"
+ },
+ {
+  "name": "تجسدت كوريث مجنون",
+  "anilist": "I Reincarnated as the Crazed Heir"
+ },
+ {
+  "name": "الابن الأصغر لسياف",
+  "anilist": "Swordmaster's Youngest Son"
+ },
+ {
+  "name": "أعظم طائفة على الإطلاق",
+  "anilist": "The Greatest Sect of All Time"
+ },
+ {
+  "name": "صياد جاتشا SSS",
+  "anilist": "SSS-Class Gacha Hunter"
+ },
+ {
+  "name": "البرنامج التعليمي صعب جداً",
+  "anilist": "The Tutorial Is Too Hard"
+ },
+ {
+  "name": "كوبيرا",
+  "anilist": "Kubera"
+ },
+ {
+  "name": "دينما",
+  "anilist": "Denma"
+ },
+ {
+  "name": "دكتور فروست",
+  "anilist": "Dr. Frost"
+ },
+ {
+  "name": "الأثر",
+  "anilist": "Trace"
+ },
+ {
+  "name": "القدرة",
+  "anilist": "Ability"
+ },
+ {
+  "name": "مدينة الساحر الميت",
+  "anilist": "City of Dead Sorcerer"
+ },
+ {
+  "name": "هايف",
+  "anilist": "Hive"
+ },
+ {
+  "name": "أيام ميتة",
+  "anilist": "Dead Days"
+ },
+ {
+  "name": "الأفق",
+  "anilist": "The Horizon"
+ },
+ {
+  "name": "ابنتي هي الزعيم الأخير",
+  "anilist": "My Daughter Is the Final Boss"
+ },
+ {
+  "name": "ابنة ملك العناصر",
+  "anilist": "The Daughter of the Elemental King"
+ },
+ {
+  "name": "الليلة الأولى مع الدوق",
+  "anilist": "The First Night With the Duke"
+ },
+ {
+  "name": "إغواء والد الشرير",
+  "anilist": "Seduce the Villain's Father"
+ },
+ {
+  "name": "الشريرة تعيش مرتين",
+  "anilist": "The Villainess Lives Twice"
+ },
+ {
+  "name": "السيدة والوحش",
+  "anilist": "The Lady and the Beast"
+ },
+ {
+  "name": "لوسيا",
+  "anilist": "Lucia"
+ },
+ {
+  "name": "زواج مفترس",
+  "anilist": "Predatory Marriage"
+ },
+ {
+  "name": "خادمة قادرة",
+  "anilist": "A Capable Maid"
+ },
+ {
+  "name": "كيف تحمي أخ البطلة الأكبر",
+  "anilist": "How to Protect the Heroine's Older Brother"
+ },
+ {
+  "name": "هذه الشريرة تريد الطلاق",
+  "anilist": "This Villainess Wants a Divorce"
+ },
+ {
+  "name": "روضت كلب زوجي السابق المجنون",
+  "anilist": "I Tamed My Ex-Husband's Mad Dog"
+ },
+ {
+  "name": "الابنة الحقيقية عادت",
+  "anilist": "The Real Daughter Is Back"
+ },
+ {
+  "name": "أكاذيبك الأبدية",
+  "anilist": "Your Eternal Lies"
+ },
+ {
+  "name": "الآنسة ليست جانبية",
+  "anilist": "Miss Not-So Sidekick"
+ },
+ {
+  "name": "النجاة كخادمة",
+  "anilist": "Surviving as a Maid"
+ },
+ {
+  "name": "حكاية زوجة الأب",
+  "anilist": "A Stepmother's Märchen"
+ },
+ {
+  "name": "أصهاري مهووسون بي",
+  "anilist": "My In-Laws Are Obsessed With Me"
+ },
+ {
+  "name": "فشلت في الإطاحة بالشرير",
+  "anilist": "I Failed to Oust the Villain"
+ },
+ {
+  "name": "زوجة أب ليست شريرة",
+  "anilist": "Not-Sew-Wicked Stepmom"
+ },
+ {
+  "name": "الطاغية الصغيرة",
+  "anilist": "Baby Tyrant"
+ },
+ {
+  "name": "حياة التوأم الجديدة",
+  "anilist": "The Twin Siblings' New Life"
+ },
+ {
+  "name": "أنا طفلة هذا المنزل",
+  "anilist": "I Am a Child of This House"
+ },
+ {
+  "name": "روكسانا",
+  "anilist": "Roxana"
+ },
+ {
+  "name": "شارلوت وتلاميذها الخمسة",
+  "anilist": "Charlotte and Her 5 Disciples"
+ },
+ {
+  "name": "القمر الذي يشرق في النهار",
+  "anilist": "The Moon That Rises in the Day"
+ },
+ {
+  "name": "لك بإيجابية",
+  "anilist": "Positively Yours"
+ },
+ {
+  "name": "لعبة الهرم",
+  "anilist": "Pyramid Game"
+ },
+ {
+  "name": "التعليم الحقيقي",
+  "anilist": "Get Schooled"
+ },
+ {
+  "name": "رجل الرعب",
+  "anilist": "Terror Man"
+ },
+ {
+  "name": "العداد الخارق",
+  "anilist": "The Uncanny Counter"
+ },
+ {
+  "name": "غرباء من الجحيم",
+  "anilist": "Strangers From Hell"
+ },
+ {
+  "name": "فصل إيتايون",
+  "anilist": "Itaewon Class"
+ },
+ {
+  "name": "ميساينغ",
+  "anilist": "Misaeng"
+ },
+ {
+  "name": "موفينغ",
+  "anilist": "Moving"
+ },
+ {
+  "name": "المنتقم",
+  "anilist": "Vigilante"
+ },
+ {
+  "name": "فارس التوصيل",
+  "anilist": "Delivery Knight"
+ },
+ {
+  "name": "الجزيرة",
+  "anilist": "Island"
+ },
+ {
+  "name": "نصل سيد الوهم",
+  "anilist": "Blade of the Phantom Master"
+ },
+ {
+  "name": "يوريكا",
+  "anilist": "Yureka"
+ },
+ {
+  "name": "فارس الهاوية",
+  "anilist": "Cavalier of the Abyss"
+ },
+ {
+  "name": "ريجيس الخالد",
+  "anilist": "Immortal Regis"
+ },
+ {
+  "name": "صياد الساحرات",
+  "anilist": "Witch Hunter"
+ },
+ {
+  "name": "أسطورة مايان",
+  "anilist": "The Legend of Maian"
+ },
+ {
+  "name": "بانيا",
+  "anilist": "Banya"
+ },
+ {
+  "name": "جاك فروست",
+  "anilist": "Jack Frost"
+ },
+ {
+  "name": "الهواء المظلم",
+  "anilist": "Dark Air"
+ },
+ {
+  "name": "مقهى التاروت",
+  "anilist": "Tarot Café"
+ },
+ {
+  "name": "متجر الهدايا العتيقة",
+  "anilist": "Antique Gift Shop"
+ },
+ {
+  "name": "زهور الشر",
+  "anilist": "Flowers of Evil"
+ },
+ {
+  "name": "مفتون تماماً",
+  "anilist": "Totally Captivated"
+ },
+ {
+  "name": "القمة",
+  "anilist": "The Summit"
+ },
+ {
+  "name": "بنك الدم",
+  "anilist": "Blood Bank"
+ },
+ {
+  "name": "المستودع",
+  "anilist": "Warehouse"
+ },
+ {
+  "name": "في نهاية الطريق",
+  "anilist": "At the End of the Road"
+ },
+ {
+  "name": "مكوك الحب",
+  "anilist": "Love Shuttle"
+ },
+ {
+  "name": "عرّف العلاقة",
+  "anilist": "Define the Relationship"
+ },
+ {
+  "name": "متجر الراحة الخطير",
+  "anilist": "The Dangerous Convenience Store"
+ },
+ {
+  "name": "الموظف الجديد",
+  "anilist": "The New Employee"
+ },
+ {
+  "name": "قصة حب غير مقصودة",
+  "anilist": "Unintentional Love Story"
+ },
+ {
+  "name": "أيامنا المشمسة",
+  "anilist": "Our Sunny Days"
+ },
+ {
+  "name": "الحب في المدينة الكبيرة",
+  "anilist": "Love in the Big City"
+ },
+ {
+  "name": "الرمال الرطبة",
+  "anilist": "Wet Sand"
+ },
+ {
+  "name": "انتقام البيدق",
+  "anilist": "The Pawn's Revenge"
+ },
+ {
+  "name": "غبار الماس",
+  "anilist": "Diamond Dust"
+ },
+ {
+  "name": "كش ملك",
+  "anilist": "Checkmate"
+ },
+ {
+  "name": "فتى الصدفة",
+  "anilist": "Shell Boy"
+ },
+ {
+  "name": "الشغف",
+  "anilist": "Passion"
+ },
+ {
+  "name": "امشِ على الماء",
+  "anilist": "Walk on Water"
+ },
+ {
+  "name": "ليلة بجانب البحر",
+  "anilist": "Night by the Sea"
+ },
+ {
+  "name": "تحت الضوء الأخضر",
+  "anilist": "Under the Green Light"
+ },
+ {
+  "name": "النهاية الثالثة",
+  "anilist": "The Third Ending"
+ },
+ {
+  "name": "الحمقى",
+  "anilist": "Fools"
+ },
+ {
+  "name": "رجل مثلك",
+  "anilist": "A Guy Like You"
+ },
+ {
+  "name": "خارج السيطرة",
+  "anilist": "Out of Control"
+ },
+ {
+  "name": "أمسكني بإحكام",
+  "anilist": "Hold Me Tight"
+ }
+]

@@ -1,1 +1,482 @@
-[{"name":"آيفون","wiki":"IPhone"},{"name":"أندرويد","wiki":"Android (operating system)"},{"name":"ويندوز","wiki":"Microsoft Windows"},{"name":"ماك أو إس","wiki":"MacOS"},{"name":"لينكس","wiki":"Linux"},{"name":"بلايستيشن 5","wiki":"PlayStation 5"},{"name":"نينتندو سويتش","wiki":"Nintendo Switch"},{"name":"تشات جي بي تي","wiki":"ChatGPT"},{"name":"جوجل","wiki":"Google"},{"name":"يوتيوب","wiki":"YouTube"},{"name":"فيسبوك","wiki":"Facebook"},{"name":"إنستغرام","wiki":"Instagram"},{"name":"تيك توك","wiki":"TikTok"},{"name":"واتساب","wiki":"WhatsApp"},{"name":"تيليجرام","wiki":"Telegram (software)"},{"name":"تويتر","wiki":"Twitter"},{"name":"ويكيبيديا","wiki":"Wikipedia"},{"name":"آبل","wiki":"Apple Inc."},{"name":"مايكروسوفت","wiki":"Microsoft"},{"name":"سامسونغ","wiki":"Samsung"},{"name":"تسلا","wiki":"Tesla, Inc."},{"name":"سبيس إكس","wiki":"SpaceX"},{"name":"إنفيديا","wiki":"Nvidia"},{"name":"إنتل","wiki":"Intel"},{"name":"ستيف جوبز","wiki":"Steve Jobs"},{"name":"بيل غيتس","wiki":"Bill Gates"},{"name":"إيلون ماسك","wiki":"Elon Musk"},{"name":"مارك زوكربيرغ","wiki":"Mark Zuckerberg"},{"name":"جيف بيزوس","wiki":"Jeff Bezos"},{"name":"سام ألتمان","wiki":"Sam Altman"}]
+[
+ {
+  "name": "آيفون",
+  "wiki": "IPhone"
+ },
+ {
+  "name": "أندرويد",
+  "wiki": "Android (operating system)"
+ },
+ {
+  "name": "ويندوز",
+  "wiki": "Microsoft Windows"
+ },
+ {
+  "name": "ماك أو إس",
+  "wiki": "MacOS"
+ },
+ {
+  "name": "لينكس",
+  "wiki": "Linux"
+ },
+ {
+  "name": "بلايستيشن 5",
+  "wiki": "PlayStation 5"
+ },
+ {
+  "name": "نينتندو سويتش",
+  "wiki": "Nintendo Switch"
+ },
+ {
+  "name": "تشات جي بي تي",
+  "wiki": "ChatGPT"
+ },
+ {
+  "name": "جوجل",
+  "wiki": "Google"
+ },
+ {
+  "name": "يوتيوب",
+  "wiki": "YouTube"
+ },
+ {
+  "name": "فيسبوك",
+  "wiki": "Facebook"
+ },
+ {
+  "name": "إنستغرام",
+  "wiki": "Instagram"
+ },
+ {
+  "name": "تيك توك",
+  "wiki": "TikTok"
+ },
+ {
+  "name": "واتساب",
+  "wiki": "WhatsApp"
+ },
+ {
+  "name": "تيليجرام",
+  "wiki": "Telegram (software)"
+ },
+ {
+  "name": "تويتر",
+  "wiki": "Twitter"
+ },
+ {
+  "name": "ويكيبيديا",
+  "wiki": "Wikipedia"
+ },
+ {
+  "name": "آبل",
+  "wiki": "Apple Inc."
+ },
+ {
+  "name": "مايكروسوفت",
+  "wiki": "Microsoft"
+ },
+ {
+  "name": "سامسونغ",
+  "wiki": "Samsung"
+ },
+ {
+  "name": "تسلا",
+  "wiki": "Tesla, Inc."
+ },
+ {
+  "name": "سبيس إكس",
+  "wiki": "SpaceX"
+ },
+ {
+  "name": "إنفيديا",
+  "wiki": "Nvidia"
+ },
+ {
+  "name": "إنتل",
+  "wiki": "Intel"
+ },
+ {
+  "name": "ستيف جوبز",
+  "wiki": "Steve Jobs"
+ },
+ {
+  "name": "بيل غيتس",
+  "wiki": "Bill Gates"
+ },
+ {
+  "name": "إيلون ماسك",
+  "wiki": "Elon Musk"
+ },
+ {
+  "name": "مارك زوكربيرغ",
+  "wiki": "Mark Zuckerberg"
+ },
+ {
+  "name": "جيف بيزوس",
+  "wiki": "Jeff Bezos"
+ },
+ {
+  "name": "سام ألتمان",
+  "wiki": "Sam Altman"
+ },
+ {
+  "name": "آيباد",
+  "wiki": "IPad"
+ },
+ {
+  "name": "ساعة آبل",
+  "wiki": "Apple Watch"
+ },
+ {
+  "name": "إيربودز",
+  "wiki": "AirPods"
+ },
+ {
+  "name": "سامسونغ غالاكسي",
+  "wiki": "Samsung Galaxy"
+ },
+ {
+  "name": "جوجل بكسل",
+  "wiki": "Google Pixel"
+ },
+ {
+  "name": "هواوي",
+  "wiki": "Huawei"
+ },
+ {
+  "name": "أوبو",
+  "wiki": "Oppo"
+ },
+ {
+  "name": "ريلمي",
+  "wiki": "Realme"
+ },
+ {
+  "name": "بلايستيشن 4",
+  "wiki": "PlayStation 4"
+ },
+ {
+  "name": "ستيم ديك",
+  "wiki": "Steam Deck"
+ },
+ {
+  "name": "وحدة معالجة الرسوميات",
+  "wiki": "Graphics processing unit"
+ },
+ {
+  "name": "المعالج المركزي",
+  "wiki": "Central processing unit"
+ },
+ {
+  "name": "قرص الحالة الصلبة",
+  "wiki": "Solid-state drive"
+ },
+ {
+  "name": "القرص الصلب",
+  "wiki": "Hard disk drive"
+ },
+ {
+  "name": "يو إس بي",
+  "wiki": "USB"
+ },
+ {
+  "name": "إتش دي إم آي",
+  "wiki": "HDMI"
+ },
+ {
+  "name": "الواي فاي",
+  "wiki": "Wi-Fi"
+ },
+ {
+  "name": "الجيل الخامس 5G",
+  "wiki": "5G"
+ },
+ {
+  "name": "ويندوز 11",
+  "wiki": "Windows 11"
+ },
+ {
+  "name": "ويندوز 10",
+  "wiki": "Windows 10"
+ },
+ {
+  "name": "ديبيان",
+  "wiki": "Debian"
+ },
+ {
+  "name": "آي أو إس",
+  "wiki": "IOS"
+ },
+ {
+  "name": "جوجل كروم",
+  "wiki": "Google Chrome"
+ },
+ {
+  "name": "متصفح سفاري",
+  "wiki": "Safari (web browser)"
+ },
+ {
+  "name": "مايكروسوفت إيدج",
+  "wiki": "Microsoft Edge"
+ },
+ {
+  "name": "مايكروسوفت أوفيس",
+  "wiki": "Microsoft Office"
+ },
+ {
+  "name": "مايكروسوفت وورد",
+  "wiki": "Microsoft Word"
+ },
+ {
+  "name": "مايكروسوفت باوربوينت",
+  "wiki": "Microsoft PowerPoint"
+ },
+ {
+  "name": "مستندات جوجل",
+  "wiki": "Google Docs"
+ },
+ {
+  "name": "جوجل درايف",
+  "wiki": "Google Drive"
+ },
+ {
+  "name": "ون درايف",
+  "wiki": "OneDrive"
+ },
+ {
+  "name": "آي كلاود",
+  "wiki": "ICloud"
+ },
+ {
+  "name": "مايكروسوفت أوتلوك",
+  "wiki": "Microsoft Outlook"
+ },
+ {
+  "name": "زوم",
+  "wiki": "Zoom (software)"
+ },
+ {
+  "name": "سلاك",
+  "wiki": "Slack (software)"
+ },
+ {
+  "name": "نوشن",
+  "wiki": "Notion (productivity software)"
+ },
+ {
+  "name": "فيجما",
+  "wiki": "Figma"
+ },
+ {
+  "name": "فوتوشوب",
+  "wiki": "Adobe Photoshop"
+ },
+ {
+  "name": "أدوبي بريمير برو",
+  "wiki": "Adobe Premiere Pro"
+ },
+ {
+  "name": "أدوبي أفتر إفكتس",
+  "wiki": "Adobe After Effects"
+ },
+ {
+  "name": "كاب كات",
+  "wiki": "CapCut"
+ },
+ {
+  "name": "جيت هاب",
+  "wiki": "GitHub"
+ },
+ {
+  "name": "جيت",
+  "wiki": "Git"
+ },
+ {
+  "name": "كوبرنيتس",
+  "wiki": "Kubernetes"
+ },
+ {
+  "name": "بايثون",
+  "wiki": "Python (programming language)"
+ },
+ {
+  "name": "جافا",
+  "wiki": "Java (programming language)"
+ },
+ {
+  "name": "سي بلس بلس",
+  "wiki": "C++"
+ },
+ {
+  "name": "إتش تي إم إل",
+  "wiki": "HTML"
+ },
+ {
+  "name": "سي إس إس",
+  "wiki": "CSS"
+ },
+ {
+  "name": "نود جي إس",
+  "wiki": "Node.js"
+ },
+ {
+  "name": "شوبيفاي",
+  "wiki": "Shopify"
+ },
+ {
+  "name": "أمازون",
+  "wiki": "Amazon (company)"
+ },
+ {
+  "name": "نتفليكس",
+  "wiki": "Netflix"
+ },
+ {
+  "name": "سبوتيفاي",
+  "wiki": "Spotify"
+ },
+ {
+  "name": "ريديت",
+  "wiki": "Reddit"
+ },
+ {
+  "name": "سناب شات",
+  "wiki": "Snapchat"
+ },
+ {
+  "name": "لينكد إن",
+  "wiki": "LinkedIn"
+ },
+ {
+  "name": "تويتش",
+  "wiki": "Twitch (service)"
+ },
+ {
+  "name": "فايبر",
+  "wiki": "Viber"
+ },
+ {
+  "name": "سكايب",
+  "wiki": "Skype"
+ },
+ {
+  "name": "خرائط جوجل",
+  "wiki": "Google Maps"
+ },
+ {
+  "name": "إير بي إن بي",
+  "wiki": "Airbnb"
+ },
+ {
+  "name": "باي بال",
+  "wiki": "PayPal"
+ },
+ {
+  "name": "إيثريوم",
+  "wiki": "Ethereum"
+ },
+ {
+  "name": "أوبن أيه آي",
+  "wiki": "OpenAI"
+ },
+ {
+  "name": "كلود",
+  "wiki": "Claude (language model)"
+ },
+ {
+  "name": "ميدجورني",
+  "wiki": "Midjourney"
+ },
+ {
+  "name": "ستيبل ديفيوجن",
+  "wiki": "Stable Diffusion"
+ },
+ {
+  "name": "سيري",
+  "wiki": "Siri"
+ },
+ {
+  "name": "آي بي إم",
+  "wiki": "IBM"
+ },
+ {
+  "name": "أدوبي",
+  "wiki": "Adobe Inc."
+ },
+ {
+  "name": "سيلزفورس",
+  "wiki": "Salesforce"
+ },
+ {
+  "name": "لينوفو",
+  "wiki": "Lenovo"
+ },
+ {
+  "name": "أسوس",
+  "wiki": "Asus"
+ },
+ {
+  "name": "إل جي",
+  "wiki": "LG Electronics"
+ },
+ {
+  "name": "باناسونيك",
+  "wiki": "Panasonic"
+ },
+ {
+  "name": "نيكون",
+  "wiki": "Nikon"
+ },
+ {
+  "name": "جو برو",
+  "wiki": "GoPro"
+ },
+ {
+  "name": "بوسطن دايناميكس",
+  "wiki": "Boston Dynamics"
+ },
+ {
+  "name": "تي إس إم سي",
+  "wiki": "TSMC"
+ },
+ {
+  "name": "إيه إم دي",
+  "wiki": "AMD"
+ },
+ {
+  "name": "سيرجي برين",
+  "wiki": "Sergey Brin"
+ },
+ {
+  "name": "سوندار بيتشاي",
+  "wiki": "Sundar Pichai"
+ },
+ {
+  "name": "تيم كوك",
+  "wiki": "Tim Cook"
+ },
+ {
+  "name": "جنسن هوانغ",
+  "wiki": "Jensen Huang"
+ },
+ {
+  "name": "جاك ما",
+  "wiki": "Jack Ma"
+ },
+ {
+  "name": "تيم بيرنرز لي",
+  "wiki": "Tim Berners-Lee"
+ },
+ {
+  "name": "آلان تورينغ",
+  "wiki": "Alan Turing"
+ },
+ {
+  "name": "آدا لوفلايس",
+  "wiki": "Ada Lovelace"
+ },
+ {
+  "name": "جاك دورسي",
+  "wiki": "Jack Dorsey"
+ }
+]

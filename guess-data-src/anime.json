@@ -1,122 +1,482 @@
 [
-  {
-    "name": "ناروتو",
-    "anilist": "Naruto"
-  },
-  {
-    "name": "ون بيس",
-    "anilist": "One Piece"
-  },
-  {
-    "name": "هجوم العمالقة",
-    "anilist": "Shingeki no Kyojin"
-  },
-  {
-    "name": "قاتل الشياطين",
-    "anilist": "Kimetsu no Yaiba"
-  },
-  {
-    "name": "مذكرة الموت",
-    "anilist": "Death Note"
-  },
-  {
-    "name": "دراجون بول زد",
-    "anilist": "Dragon Ball Z"
-  },
-  {
-    "name": "جوجوتسو كايسن",
-    "anilist": "Jujutsu Kaisen"
-  },
-  {
-    "name": "أكاديمية بطلي",
-    "anilist": "Boku no Hero Academia"
-  },
-  {
-    "name": "هانتر × هانتر",
-    "anilist": "Hunter x Hunter (2011)"
-  },
-  {
-    "name": "الخيميائي المعدني الكامل",
-    "anilist": "Fullmetal Alchemist: Brotherhood"
-  },
-  {
-    "name": "بليتش",
-    "anilist": "Bleach"
-  },
-  {
-    "name": "طوكيو غول",
-    "anilist": "Tokyo Ghoul"
-  },
-  {
-    "name": "رجل المنشار",
-    "anilist": "Chainsaw Man"
-  },
-  {
-    "name": "سباي × فاميلي",
-    "anilist": "Spy x Family"
-  },
-  {
-    "name": "ون بانش مان",
-    "anilist": "One Punch Man"
-  },
-  {
-    "name": "سولو ليفلينج",
-    "anilist": "Solo Leveling"
-  },
-  {
-    "name": "فريرين",
-    "anilist": "Sousou no Frieren"
-  },
-  {
-    "name": "فينلاند ساجا",
-    "anilist": "Vinland Saga"
-  },
-  {
-    "name": "بيرسيرك",
-    "anilist": "Berserk"
-  },
-  {
-    "name": "كاوبوي بيبوب",
-    "anilist": "Cowboy Bebop"
-  },
-  {
-    "name": "إيفانجيليون",
-    "anilist": "Neon Genesis Evangelion"
-  },
-  {
-    "name": "كود جياس",
-    "anilist": "Code Geass"
-  },
-  {
-    "name": "شتاينز جيت",
-    "anilist": "Steins;Gate"
-  },
-  {
-    "name": "المحقق كونان",
-    "anilist": "Meitantei Conan"
-  },
-  {
-    "name": "بوكيمون",
-    "anilist": "Pocket Monsters"
-  },
-  {
-    "name": "يوغي يو",
-    "anilist": "Yu-Gi-Oh! Duel Monsters"
-  },
-  {
-    "name": "أبطال الديجيتال",
-    "anilist": "Digimon Adventure"
-  },
-  {
-    "name": "كابتن ماجد",
-    "anilist": "Captain Tsubasa"
-  },
-  {
-    "name": "سلام دانك",
-    "anilist": "Slam Dunk"
-  },
-  {
-    "name": "هايكيو",
-    "anilist": "Haikyuu!!"
-  }
+ {
+  "name": "ناروتو",
+  "anilist": "Naruto"
+ },
+ {
+  "name": "ون بيس",
+  "anilist": "One Piece"
+ },
+ {
+  "name": "هجوم العمالقة",
+  "anilist": "Shingeki no Kyojin"
+ },
+ {
+  "name": "قاتل الشياطين",
+  "anilist": "Kimetsu no Yaiba"
+ },
+ {
+  "name": "مذكرة الموت",
+  "anilist": "Death Note"
+ },
+ {
+  "name": "دراجون بول زد",
+  "anilist": "Dragon Ball Z"
+ },
+ {
+  "name": "جوجوتسو كايسن",
+  "anilist": "Jujutsu Kaisen"
+ },
+ {
+  "name": "أكاديمية بطلي",
+  "anilist": "Boku no Hero Academia"
+ },
+ {
+  "name": "هانتر × هانتر",
+  "anilist": "Hunter x Hunter (2011)"
+ },
+ {
+  "name": "الخيميائي المعدني الكامل",
+  "anilist": "Fullmetal Alchemist: Brotherhood"
+ },
+ {
+  "name": "بليتش",
+  "anilist": "Bleach"
+ },
+ {
+  "name": "طوكيو غول",
+  "anilist": "Tokyo Ghoul"
+ },
+ {
+  "name": "رجل المنشار",
+  "anilist": "Chainsaw Man"
+ },
+ {
+  "name": "سباي × فاميلي",
+  "anilist": "Spy x Family"
+ },
+ {
+  "name": "ون بانش مان",
+  "anilist": "One Punch Man"
+ },
+ {
+  "name": "سولو ليفلينج",
+  "anilist": "Solo Leveling"
+ },
+ {
+  "name": "فريرين",
+  "anilist": "Sousou no Frieren"
+ },
+ {
+  "name": "فينلاند ساجا",
+  "anilist": "Vinland Saga"
+ },
+ {
+  "name": "بيرسيرك",
+  "anilist": "Berserk"
+ },
+ {
+  "name": "كاوبوي بيبوب",
+  "anilist": "Cowboy Bebop"
+ },
+ {
+  "name": "إيفانجيليون",
+  "anilist": "Neon Genesis Evangelion"
+ },
+ {
+  "name": "كود جياس",
+  "anilist": "Code Geass"
+ },
+ {
+  "name": "شتاينز جيت",
+  "anilist": "Steins;Gate"
+ },
+ {
+  "name": "المحقق كونان",
+  "anilist": "Meitantei Conan"
+ },
+ {
+  "name": "بوكيمون",
+  "anilist": "Pocket Monsters"
+ },
+ {
+  "name": "يوغي يو",
+  "anilist": "Yu-Gi-Oh! Duel Monsters"
+ },
+ {
+  "name": "أبطال الديجيتال",
+  "anilist": "Digimon Adventure"
+ },
+ {
+  "name": "كابتن ماجد",
+  "anilist": "Captain Tsubasa"
+ },
+ {
+  "name": "سلام دانك",
+  "anilist": "Slam Dunk"
+ },
+ {
+  "name": "هايكيو",
+  "anilist": "Haikyuu!!"
+ },
+ {
+  "anilist": "Naruto: Shippuuden",
+  "name": "ناروتو شيبودن"
+ },
+ {
+  "anilist": "Dragon Ball",
+  "name": "دراجون بول"
+ },
+ {
+  "anilist": "Dragon Ball Super",
+  "name": "دراجون بول سوبر"
+ },
+ {
+  "anilist": "Boruto: Naruto Next Generations",
+  "name": "بوروتو"
+ },
+ {
+  "anilist": "Black Clover",
+  "name": "بلاك كلوفر"
+ },
+ {
+  "anilist": "Fairy Tail",
+  "name": "فيري تيل"
+ },
+ {
+  "anilist": "Nanatsu no Taizai",
+  "name": "الخطايا السبع المميتة"
+ },
+ {
+  "anilist": "Mob Psycho 100",
+  "name": "موب سايكو 100"
+ },
+ {
+  "anilist": "Kaijuu 8-gou",
+  "name": "كايجو رقم 8"
+ },
+ {
+  "anilist": "Dandadan",
+  "name": "داندادان"
+ },
+ {
+  "anilist": "Kusuriya no Hitorigoto",
+  "name": "مذكرات الصيدلانية"
+ },
+ {
+  "anilist": "Re:Zero kara Hajimeru Isekai Seikatsu",
+  "name": "ري:زيرو"
+ },
+ {
+  "anilist": "Sword Art Online",
+  "name": "سورد آرت أونلاين"
+ },
+ {
+  "anilist": "Kono Subarashii Sekai ni Shukufuku wo!",
+  "name": "كونوسوبا"
+ },
+ {
+  "anilist": "Overlord",
+  "name": "أوفرلورد"
+ },
+ {
+  "anilist": "Tensei shitara Slime Datta Ken",
+  "name": "ذلك الوقت الذي تجسدت فيه كسلايم"
+ },
+ {
+  "anilist": "Mushoku Tensei: Isekai Ittara Honki Dasu",
+  "name": "موشوكو تنسي"
+ },
+ {
+  "anilist": "Tate no Yuusha no Nariagari",
+  "name": "بطل الدرع"
+ },
+ {
+  "anilist": "No Game No Life",
+  "name": "نو جيم نو لايف"
+ },
+ {
+  "anilist": "Log Horizon",
+  "name": "لوج هورايزن"
+ },
+ {
+  "anilist": "Dr. Stone",
+  "name": "دكتور ستون"
+ },
+ {
+  "anilist": "Yakusoku no Neverland",
+  "name": "نيفرلاند الموعودة"
+ },
+ {
+  "anilist": "Made in Abyss",
+  "name": "ميد إن أبيس"
+ },
+ {
+  "anilist": "Violet Evergarden",
+  "name": "فايوليت إيفرجاردن"
+ },
+ {
+  "anilist": "Koe no Katachi",
+  "name": "صوت صامت"
+ },
+ {
+  "anilist": "Kimi no Na wa",
+  "name": "اسمك (يور نيم)"
+ },
+ {
+  "anilist": "Tenki no Ko",
+  "name": "طقس معك"
+ },
+ {
+  "anilist": "Suzume no Tojimari",
+  "name": "سوزومي"
+ },
+ {
+  "anilist": "Sen to Chihiro no Kamikakushi",
+  "name": "المخطوفة (سبيريتد أواي)"
+ },
+ {
+  "anilist": "Mononoke Hime",
+  "name": "الأميرة مونونوكي"
+ },
+ {
+  "anilist": "Tonari no Totoro",
+  "name": "جاري توتورو"
+ },
+ {
+  "anilist": "Howl no Ugoku Shiro",
+  "name": "قلعة هاول المتحركة"
+ },
+ {
+  "anilist": "Akira",
+  "name": "أكيرا"
+ },
+ {
+  "anilist": "Koukaku Kidoutai",
+  "name": "الشبح في الصدفة"
+ },
+ {
+  "anilist": "Psycho-Pass",
+  "name": "سايكو باس"
+ },
+ {
+  "anilist": "Kiseijuu: Sei no Kakuritsu",
+  "name": "الطفيلي"
+ },
+ {
+  "anilist": "Mirai Nikki",
+  "name": "مذكرة المستقبل"
+ },
+ {
+  "anilist": "Another",
+  "name": "أناذر"
+ },
+ {
+  "anilist": "Elfen Lied",
+  "name": "إلفن ليد"
+ },
+ {
+  "anilist": "Hellsing Ultimate",
+  "name": "هيلسينج ألتميت"
+ },
+ {
+  "anilist": "Trigun",
+  "name": "ترايجن"
+ },
+ {
+  "anilist": "Samurai Champloo",
+  "name": "ساموراي تشامبلو"
+ },
+ {
+  "anilist": "Rurouni Kenshin: Meiji Kenkaku Romantan",
+  "name": "روروني كنشين"
+ },
+ {
+  "anilist": "Gintama",
+  "name": "جينتاما"
+ },
+ {
+  "anilist": "Katekyo Hitman Reborn!",
+  "name": "ريبورن"
+ },
+ {
+  "anilist": "D.Gray-man",
+  "name": "دي جراي مان"
+ },
+ {
+  "anilist": "Soul Eater",
+  "name": "سول إيتر"
+ },
+ {
+  "anilist": "Ao no Exorcist",
+  "name": "طارد الأرواح الأزرق"
+ },
+ {
+  "anilist": "Noragami",
+  "name": "نوراجامي"
+ },
+ {
+  "anilist": "Durarara!!",
+  "name": "دورارارا"
+ },
+ {
+  "anilist": "Baccano!",
+  "name": "باكانو"
+ },
+ {
+  "anilist": "Black Lagoon",
+  "name": "بلاك لاجون"
+ },
+ {
+  "anilist": "Great Teacher Onizuka",
+  "name": "أونيزوكا المعلم العظيم"
+ },
+ {
+  "anilist": "Kuroko no Basket",
+  "name": "كوروكو نو باسكت"
+ },
+ {
+  "anilist": "Blue Lock",
+  "name": "بلو لوك"
+ },
+ {
+  "anilist": "Ao Ashi",
+  "name": "آو آشي"
+ },
+ {
+  "anilist": "Inazuma Eleven",
+  "name": "إينازوما إليفن"
+ },
+ {
+  "anilist": "Hajime no Ippo",
+  "name": "هاجيمي نو إيبو"
+ },
+ {
+  "anilist": "JoJo no Kimyou na Bouken (TV)",
+  "name": "جوجو: مغامرات غريبة"
+ },
+ {
+  "anilist": "Yuri!!! on Ice",
+  "name": "يوري أون آيس"
+ },
+ {
+  "anilist": "Kidou Senshi Gundam",
+  "name": "جاندام"
+ },
+ {
+  "anilist": "Bakuman",
+  "name": "باكومان"
+ },
+ {
+  "anilist": "Shokugeki no Souma",
+  "name": "حروب الطعام"
+ },
+ {
+  "anilist": "Toriko",
+  "name": "توريكو"
+ },
+ {
+  "anilist": "Ansatsu Kyoushitsu",
+  "name": "فصل الاغتيال"
+ },
+ {
+  "anilist": "Saiki Kusuo no Psi-nan",
+  "name": "سايكي كوسو"
+ },
+ {
+  "anilist": "Gekkan Shoujo Nozaki-kun",
+  "name": "نوزاكي كون"
+ },
+ {
+  "anilist": "Kaguya-sama wa Kokurasetai",
+  "name": "كاجويا ساما"
+ },
+ {
+  "anilist": "Horimiya",
+  "name": "هوريميا"
+ },
+ {
+  "anilist": "Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e",
+  "name": "فصل النخبة"
+ },
+ {
+  "anilist": "Fruits Basket (2019)",
+  "name": "فروتس باسكت"
+ },
+ {
+  "anilist": "Ouran Koukou Host Club",
+  "name": "نادي مضيفي أوران"
+ },
+ {
+  "anilist": "Toradora!",
+  "name": "تورادورا"
+ },
+ {
+  "anilist": "Clannad",
+  "name": "كلاناد"
+ },
+ {
+  "anilist": "Ano Hi Mita Hana no Namae wo Bokutachi wa Mada Shiranai",
+  "name": "أنوهانا"
+ },
+ {
+  "anilist": "Shigatsu wa Kimi no Uso",
+  "name": "كذبتك في أبريل"
+ },
+ {
+  "anilist": "Angel Beats!",
+  "name": "أنجل بيتس"
+ },
+ {
+  "anilist": "Charlotte",
+  "name": "شارلوت"
+ },
+ {
+  "anilist": "Boku dake ga Inai Machi",
+  "name": "إيريسد"
+ },
+ {
+  "anilist": "Death Parade",
+  "name": "ديث باريد"
+ },
+ {
+  "anilist": "Zankyou no Terror",
+  "name": "صدى الرعب"
+ },
+ {
+  "anilist": "91 Days",
+  "name": "91 يوم"
+ },
+ {
+  "anilist": "Banana Fish",
+  "name": "بانانا فيش"
+ },
+ {
+  "anilist": "Dororo (2019)",
+  "name": "دورورو"
+ },
+ {
+  "anilist": "Pluto",
+  "name": "بلوتو"
+ },
+ {
+  "anilist": "Cyberpunk: Edgerunners",
+  "name": "سايبربانك: إدج رانرز"
+ },
+ {
+  "anilist": "Devilman: Crybaby",
+  "name": "ديفل مان كراي بيبي"
+ },
+ {
+  "anilist": "Doraemon",
+  "name": "دورايمون"
+ },
+ {
+  "anilist": "Tokyo Revengers",
+  "name": "طوكيو ريفنجرز"
+ },
+ {
+  "anilist": "Oshi no Ko",
+  "name": "أوشي نو كو"
+ }
 ]

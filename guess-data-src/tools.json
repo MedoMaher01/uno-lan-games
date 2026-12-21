@@ -1,122 +1,490 @@
 [
-  {
-    "name": "مفك",
-    "wiki": "Screwdriver"
-  },
-  {
-    "name": "مثقاب",
-    "wiki": "Drill (tool)"
-  },
-  {
-    "name": "شاكوش",
-    "wiki": "Hammer"
-  },
-  {
-    "name": "كماشة",
-    "wiki": "Pliers"
-  },
-  {
-    "name": "مفتاح ربط",
-    "wiki": "Wrench"
-  },
-  {
-    "name": "منشار",
-    "wiki": "Saw"
-  },
-  {
-    "name": "شريط قياس",
-    "wiki": "Tape measure"
-  },
-  {
-    "name": "ميزان مية",
-    "wiki": "Spirit level"
-  },
-  {
-    "name": "مقص",
-    "wiki": "Scissors"
-  },
-  {
-    "name": "سكين",
-    "wiki": "Knife"
-  },
-  {
-    "name": "غسالة",
-    "wiki": "Washing machine"
-  },
-  {
-    "name": "ثلاجة",
-    "wiki": "Refrigerator"
-  },
-  {
-    "name": "ميكروويف",
-    "wiki": "Microwave oven"
-  },
-  {
-    "name": "فرن",
-    "wiki": "Oven"
-  },
-  {
-    "name": "خلاط",
-    "wiki": "Blender"
-  },
-  {
-    "name": "مكنسة كهربائية",
-    "wiki": "Vacuum cleaner"
-  },
-  {
-    "name": "مكواة",
-    "wiki": "Clothes iron"
-  },
-  {
-    "name": "مكيف هواء",
-    "wiki": "Air conditioner"
-  },
-  {
-    "name": "مروحة",
-    "wiki": "Fan (machine)"
-  },
-  {
-    "name": "سخان مياه",
-    "wiki": "Water heater"
-  },
-  {
-    "name": "تلفزيون",
-    "wiki": "Television"
-  },
-  {
-    "name": "لابتوب",
-    "wiki": "Laptop"
-  },
-  {
-    "name": "موبايل",
-    "wiki": "Smartphone"
-  },
-  {
-    "name": "سماعات",
-    "wiki": "Headphones"
-  },
-  {
-    "name": "كاميرا",
-    "wiki": "Camera"
-  },
-  {
-    "name": "طابعة",
-    "wiki": "Printer (computing)"
-  },
-  {
-    "name": "مسدس شمع",
-    "wiki": "Glue gun"
-  },
-  {
-    "name": "كاوية لحام",
-    "wiki": "Soldering iron"
-  },
-  {
-    "name": "شريط لاصق",
-    "wiki": "Adhesive tape"
-  },
-  {
-    "name": "كشاف",
-    "wiki": "Flashlight"
-  }
+ {
+  "name": "مفك",
+  "wiki": "Screwdriver"
+ },
+ {
+  "name": "مثقاب",
+  "wiki": "Drill (tool)"
+ },
+ {
+  "name": "شاكوش",
+  "wiki": "Hammer"
+ },
+ {
+  "name": "كماشة",
+  "wiki": "Pliers"
+ },
+ {
+  "name": "مفتاح ربط",
+  "wiki": "Wrench"
+ },
+ {
+  "name": "منشار",
+  "wiki": "Saw"
+ },
+ {
+  "name": "شريط قياس",
+  "wiki": "Tape measure"
+ },
+ {
+  "name": "ميزان مية",
+  "wiki": "Spirit level"
+ },
+ {
+  "name": "مقص",
+  "wiki": "Scissors"
+ },
+ {
+  "name": "سكين",
+  "wiki": "Knife"
+ },
+ {
+  "name": "غسالة",
+  "wiki": "Washing machine"
+ },
+ {
+  "name": "ثلاجة",
+  "wiki": "Refrigerator"
+ },
+ {
+  "name": "ميكروويف",
+  "wiki": "Microwave oven"
+ },
+ {
+  "name": "فرن",
+  "wiki": "Oven"
+ },
+ {
+  "name": "خلاط",
+  "wiki": "Blender"
+ },
+ {
+  "name": "مكنسة كهربائية",
+  "wiki": "Vacuum cleaner"
+ },
+ {
+  "name": "مكواة",
+  "wiki": "Clothes iron"
+ },
+ {
+  "name": "مكيف هواء",
+  "wiki": "Air conditioner"
+ },
+ {
+  "name": "مروحة",
+  "wiki": "Fan (machine)"
+ },
+ {
+  "name": "سخان مياه",
+  "wiki": "Water heater"
+ },
+ {
+  "name": "تلفزيون",
+  "wiki": "Television"
+ },
+ {
+  "name": "لابتوب",
+  "wiki": "Laptop"
+ },
+ {
+  "name": "موبايل",
+  "wiki": "Smartphone"
+ },
+ {
+  "name": "سماعات",
+  "wiki": "Headphones"
+ },
+ {
+  "name": "كاميرا",
+  "wiki": "Camera"
+ },
+ {
+  "name": "طابعة",
+  "wiki": "Printer (computing)"
+ },
+ {
+  "name": "مسدس شمع",
+  "wiki": "Glue gun"
+ },
+ {
+  "name": "كاوية لحام",
+  "wiki": "Soldering iron"
+ },
+ {
+  "name": "شريط لاصق",
+  "wiki": "Adhesive tape"
+ },
+ {
+  "name": "كشاف",
+  "wiki": "Flashlight"
+ },
+ {
+  "name": "مفتاح ألنكي",
+  "wiki": "Hex key"
+ },
+ {
+  "name": "مفتاح إنجليزي",
+  "wiki": "Adjustable spanner"
+ },
+ {
+  "name": "مفتاح عزم",
+  "wiki": "Torque wrench"
+ },
+ {
+  "name": "مفتاح ماسورة",
+  "wiki": "Pipe wrench"
+ },
+ {
+  "name": "قطاعة أسلاك",
+  "wiki": "Diagonal pliers"
+ },
+ {
+  "name": "مقص صاج",
+  "wiki": "Tin snips"
+ },
+ {
+  "name": "منشار دائري",
+  "wiki": "Circular saw"
+ },
+ {
+  "name": "منشار أركت",
+  "wiki": "Jigsaw (tool)"
+ },
+ {
+  "name": "صاروخ جلخ",
+  "wiki": "Angle grinder"
+ },
+ {
+  "name": "شنيور دقاق",
+  "wiki": "Hammer drill"
+ },
+ {
+  "name": "مسدس مسامير",
+  "wiki": "Nail gun"
+ },
+ {
+  "name": "دباسة",
+  "wiki": "Stapler"
+ },
+ {
+  "name": "مسدس هواء ساخن",
+  "wiki": "Heat gun"
+ },
+ {
+  "name": "ملتيميتر",
+  "wiki": "Multimeter"
+ },
+ {
+  "name": "إزميل",
+  "wiki": "Chisel"
+ },
+ {
+  "name": "مبرد",
+  "wiki": "File (tool)"
+ },
+ {
+  "name": "ورق صنفرة",
+  "wiki": "Sandpaper"
+ },
+ {
+  "name": "فرشاة دهان",
+  "wiki": "Paintbrush"
+ },
+ {
+  "name": "رول دهان",
+  "wiki": "Paint roller"
+ },
+ {
+  "name": "مسدس رش دهان",
+  "wiki": "Spray gun"
+ },
+ {
+  "name": "ملزمة",
+  "wiki": "Vise"
+ },
+ {
+  "name": "كوريك",
+  "wiki": "Jack (device)"
+ },
+ {
+  "name": "ضاغط هواء",
+  "wiki": "Air compressor"
+ },
+ {
+  "name": "مولد كهرباء",
+  "wiki": "Electric generator"
+ },
+ {
+  "name": "ماكينة لحام",
+  "wiki": "Arc welder"
+ },
+ {
+  "name": "مخرطة",
+  "wiki": "Lathe"
+ },
+ {
+  "name": "منشار طاولة",
+  "wiki": "Table saw"
+ },
+ {
+  "name": "فارة نجارة",
+  "wiki": "Plane (tool)"
+ },
+ {
+  "name": "صنفرة كهربائية",
+  "wiki": "Sander"
+ },
+ {
+  "name": "منفاخ أوراق",
+  "wiki": "Leaf blower"
+ },
+ {
+  "name": "مسطرة",
+  "wiki": "Ruler"
+ },
+ {
+  "name": "فرجار",
+  "wiki": "Calipers"
+ },
+ {
+  "name": "ميكرومتر",
+  "wiki": "Micrometer (device)"
+ },
+ {
+  "name": "منقلة",
+  "wiki": "Protractor"
+ },
+ {
+  "name": "برجل",
+  "wiki": "Compass (drawing tool)"
+ },
+ {
+  "name": "ترمومتر",
+  "wiki": "Thermometer"
+ },
+ {
+  "name": "مجرفة",
+  "wiki": "Shovel"
+ },
+ {
+  "name": "فأس",
+  "wiki": "Axe"
+ },
+ {
+  "name": "منجل",
+  "wiki": "Sickle"
+ },
+ {
+  "name": "مقص تقليم",
+  "wiki": "Pruning shears"
+ },
+ {
+  "name": "جزازة عشب",
+  "wiki": "Lawn mower"
+ },
+ {
+  "name": "خرطوم حديقة",
+  "wiki": "Garden hose"
+ },
+ {
+  "name": "عربية يدوية",
+  "wiki": "Wheelbarrow"
+ },
+ {
+  "name": "محراث",
+  "wiki": "Plough"
+ },
+ {
+  "name": "جرار زراعي",
+  "wiki": "Tractor"
+ },
+ {
+  "name": "سلم",
+  "wiki": "Ladder"
+ },
+ {
+  "name": "سقالة",
+  "wiki": "Scaffolding"
+ },
+ {
+  "name": "خلاطة خرسانة",
+  "wiki": "Concrete mixer"
+ },
+ {
+  "name": "مسطرين",
+  "wiki": "Trowel"
+ },
+ {
+  "name": "شاقول",
+  "wiki": "Plumb bob"
+ },
+ {
+  "name": "مقشرة",
+  "wiki": "Peeler"
+ },
+ {
+  "name": "مبشرة",
+  "wiki": "Grater"
+ },
+ {
+  "name": "مفتاح علب",
+  "wiki": "Can opener"
+ },
+ {
+  "name": "مضرب بيض",
+  "wiki": "Whisk"
+ },
+ {
+  "name": "مغرفة",
+  "wiki": "Ladle"
+ },
+ {
+  "name": "مصفاة",
+  "wiki": "Colander"
+ },
+ {
+  "name": "لوح تقطيع",
+  "wiki": "Cutting board"
+ },
+ {
+  "name": "مقلاة",
+  "wiki": "Frying pan"
+ },
+ {
+  "name": "حلة ضغط",
+  "wiki": "Pressure cooker"
+ },
+ {
+  "name": "مقلاة هوائية",
+  "wiki": "Air fryer"
+ },
+ {
+  "name": "محمصة خبز",
+  "wiki": "Toaster"
+ },
+ {
+  "name": "غلاية كهربائية",
+  "wiki": "Electric kettle"
+ },
+ {
+  "name": "ماكينة إسبريسو",
+  "wiki": "Espresso machine"
+ },
+ {
+  "name": "عصارة",
+  "wiki": "Juicer"
+ },
+ {
+  "name": "محضر طعام",
+  "wiki": "Food processor"
+ },
+ {
+  "name": "عجانة",
+  "wiki": "Mixer (appliance)"
+ },
+ {
+  "name": "مفرمة لحم",
+  "wiki": "Meat grinder"
+ },
+ {
+  "name": "غسالة أطباق",
+  "wiki": "Dishwasher"
+ },
+ {
+  "name": "مجفف ملابس",
+  "wiki": "Clothes dryer"
+ },
+ {
+  "name": "روبوت مكنسة",
+  "wiki": "Robotic vacuum cleaner"
+ },
+ {
+  "name": "منقي هواء",
+  "wiki": "Air purifier"
+ },
+ {
+  "name": "دفاية",
+  "wiki": "Space heater"
+ },
+ {
+  "name": "ماكينة خياطة",
+  "wiki": "Sewing machine"
+ },
+ {
+  "name": "إبرة خياطة",
+  "wiki": "Sewing needle"
+ },
+ {
+  "name": "مجفف شعر",
+  "wiki": "Hair dryer"
+ },
+ {
+  "name": "كمبيوتر مكتبي",
+  "wiki": "Desktop computer"
+ },
+ {
+  "name": "كيبورد",
+  "wiki": "Computer keyboard"
+ },
+ {
+  "name": "ماوس",
+  "wiki": "Computer mouse"
+ },
+ {
+  "name": "شاشة كمبيوتر",
+  "wiki": "Computer monitor"
+ },
+ {
+  "name": "راوتر",
+  "wiki": "Router (computing)"
+ },
+ {
+  "name": "هارد ديسك",
+  "wiki": "Hard disk drive"
+ },
+ {
+  "name": "فلاشة",
+  "wiki": "USB flash drive"
+ },
+ {
+  "name": "مايكروفون",
+  "wiki": "Microphone"
+ },
+ {
+  "name": "مكبر صوت",
+  "wiki": "Loudspeaker"
+ },
+ {
+  "name": "راديو",
+  "wiki": "Radio"
+ },
+ {
+  "name": "ساعة ذكية",
+  "wiki": "Smartwatch"
+ },
+ {
+  "name": "نظارة واقع افتراضي",
+  "wiki": "Virtual reality headset"
+ },
+ {
+  "name": "درون",
+  "wiki": "Unmanned aerial vehicle"
+ },
+ {
+  "name": "يد تحكم ألعاب",
+  "wiki": "Game controller"
+ },
+ {
+  "name": "آلة حاسبة",
+  "wiki": "Calculator"
+ },
+ {
+  "name": "باور بانك",
+  "wiki": "Power bank"
+ },
+ {
+  "name": "خوذة أمان",
+  "wiki": "Hard hat"
+ }
 ]

@@ -51,11 +51,13 @@ const App = {
     const sendGuess = () => this.send({ type: 'setOptions', options: {
       mode: $('guessModeSelect').value,
       totalRounds: +$('guessRoundsInput').value || 3,
+      maxGuesses: +$('guessMaxGuessesInput').value || 3,
       category: $('guessCategorySelect').value,
     } });
     $('guessModeSelect').onchange = sendGuess;
     $('guessRoundsInput').onchange = sendGuess;
     $('guessCategorySelect').onchange = sendGuess;
+    $('guessMaxGuessesInput').onchange = sendGuess;
     $('dominoModeSelect').onchange = sendDomino;
     $('dominoRoundsInput').onchange = sendDomino;
     $('dominoPointsInput').onchange = sendDomino;
@@ -187,6 +189,7 @@ const App = {
       const o = L.options;
       $('guessModeSelect').value = o.mode || 'solo';
       if (document.activeElement !== $('guessRoundsInput')) $('guessRoundsInput').value = o.totalRounds || 3;
+      if (document.activeElement !== $('guessMaxGuessesInput')) $('guessMaxGuessesInput').value = o.maxGuesses || 3;
       const sel = $('guessCategorySelect');
       const cats = L.guessCategories || [];
       if (sel.options.length !== cats.length)
@@ -194,7 +197,7 @@ const App = {
       sel.value = o.category;
       const refs = L.players.filter(p => p.role === 'referee').length;
       const pls = L.players.filter(p => p.role === 'player');
-      $('lobbyDeckInfo').textContent = `🖼️ ${o.mode === 'team' ? 'تيم ضد تيم' : 'فردي 2 ضد بعض'} · ${o.totalRounds || 3} راوندات · الحكم: ${refs === 1 ? '✅' : '⚠️ لازم حكم واحد'} · لاعبين: 🅰️${pls.filter(p => p.team === 'A').length} 🅱️${pls.filter(p => p.team === 'B').length} · مشاهدين: ${L.players.filter(p => p.role === 'spectator').length} — اختار دورك من الأزرار جنب اسمك`;
+      $('lobbyDeckInfo').textContent = `🖼️ ${o.mode === 'team' ? 'تيم ضد تيم' : 'فردي 2 ضد بعض'} · ${o.totalRounds || 3} راوندات · 🎯 ${o.maxGuesses || 3} تخمينات لكل طرف · الحكم: ${refs === 1 ? '✅' : '⚠️ لازم حكم واحد'} · لاعبين: 🅰️${pls.filter(p => p.team === 'A').length} 🅱️${pls.filter(p => p.team === 'B').length} · مشاهدين: ${L.players.filter(p => p.role === 'spectator').length} — اختار دورك من الأزرار جنب اسمك`;
     }
     if (L.game === 'mafia') $('discussSelect').value = String(L.options.discussionSeconds || 60);
     // Seat order = play order. Host can reorder (▲▼), rename bots (✏️),

@@ -118,5 +118,453 @@
  {
   "name": "ماري كوري",
   "img": "/guess-data/historical/29.jpg"
+ },
+ {
+  "name": "الملك مينا",
+  "img": "/guess-data/historical/30.jpg"
+ },
+ {
+  "name": "سنفرو",
+  "img": "/guess-data/historical/31.jpg"
+ },
+ {
+  "name": "خفرع",
+  "img": "/guess-data/historical/32.jpg"
+ },
+ {
+  "name": "منكاورع",
+  "img": "/guess-data/historical/33.jpg"
+ },
+ {
+  "name": "تحتمس الثالث",
+  "img": "/guess-data/historical/34.jpg"
+ },
+ {
+  "name": "أمنحتب الثالث",
+  "img": "/guess-data/historical/35.jpg"
+ },
+ {
+  "name": "أخناتون",
+  "img": "/guess-data/historical/36.jpg"
+ },
+ {
+  "name": "نفرتيتي",
+  "img": "/guess-data/historical/37.jpg"
+ },
+ {
+  "name": "سيتي الأول",
+  "img": "/guess-data/historical/38.jpg"
+ },
+ {
+  "name": "هوميروس",
+  "img": "/guess-data/historical/39.jpg"
+ },
+ {
+  "name": "فيثاغورس",
+  "img": "/guess-data/historical/40.jpg"
+ },
+ {
+  "name": "أبقراط",
+  "img": "/guess-data/historical/41.jpg"
+ },
+ {
+  "name": "أرخميدس",
+  "img": "/guess-data/historical/42.jpg"
+ },
+ {
+  "name": "بطليموس",
+  "img": "/guess-data/historical/43.jpg"
+ },
+ {
+  "name": "هانيبال",
+  "img": "/guess-data/historical/44.jpg"
+ },
+ {
+  "name": "أغسطس قيصر",
+  "img": "/guess-data/historical/45.jpg"
+ },
+ {
+  "name": "سبارتاكوس",
+  "img": "/guess-data/historical/46.jpg"
+ },
+ {
+  "name": "قسطنطين الأكبر",
+  "img": "/guess-data/historical/47.jpg"
+ },
+ {
+  "name": "كونفوشيوس",
+  "img": "/guess-data/historical/48.jpg"
+ },
+ {
+  "name": "بوذا",
+  "img": "/guess-data/historical/49.jpg"
+ },
+ {
+  "name": "أبو بكر الصديق",
+  "img": "/guess-data/historical/50.jpg"
+ },
+ {
+  "name": "عثمان بن عفان",
+  "img": "/guess-data/historical/51.jpg"
+ },
+ {
+  "name": "عمرو بن العاص",
+  "img": "/guess-data/historical/52.jpg"
+ },
+ {
+  "name": "عقبة بن نافع",
+  "img": "/guess-data/historical/53.jpg"
+ },
+ {
+  "name": "طارق بن زياد",
+  "img": "/guess-data/historical/54.jpg"
+ },
+ {
+  "name": "هارون الرشيد",
+  "img": "/guess-data/historical/55.jpg"
+ },
+ {
+  "name": "المأمون",
+  "img": "/guess-data/historical/56.jpg"
+ },
+ {
+  "name": "جابر بن حيان",
+  "img": "/guess-data/historical/57.jpg"
+ },
+ {
+  "name": "الرازي",
+  "img": "/guess-data/historical/58.jpg"
+ },
+ {
+  "name": "الفارابي",
+  "img": "/guess-data/historical/59.jpg"
+ },
+ {
+  "name": "ابن الهيثم",
+  "img": "/guess-data/historical/60.jpg"
+ },
+ {
+  "name": "البيروني",
+  "img": "/guess-data/historical/61.jpg"
+ },
+ {
+  "name": "الغزالي",
+  "img": "/guess-data/historical/62.jpg"
+ },
+ {
+  "name": "ابن رشد",
+  "img": "/guess-data/historical/63.jpg"
+ },
+ {
+  "name": "الإدريسي",
+  "img": "/guess-data/historical/64.jpg"
+ },
+ {
+  "name": "ابن بطوطة",
+  "img": "/guess-data/historical/65.jpg"
+ },
+ {
+  "name": "قطز",
+  "img": "/guess-data/historical/66.jpg"
+ },
+ {
+  "name": "الظاهر بيبرس",
+  "img": "/guess-data/historical/67.jpg"
+ },
+ {
+  "name": "عثمان الأول",
+  "img": "/guess-data/historical/68.jpg"
+ },
+ {
+  "name": "محمد الفاتح",
+  "img": "/guess-data/historical/69.jpg"
+ },
+ {
+  "name": "سليمان القانوني",
+  "img": "/guess-data/historical/70.jpg"
+ },
+ {
+  "name": "المتنبي",
+  "img": "/guess-data/historical/71.jpg"
+ },
+ {
+  "name": "عنترة بن شداد",
+  "img": "/guess-data/historical/72.jpg"
+ },
+ {
+  "name": "امرؤ القيس",
+  "img": "/guess-data/historical/73.jpg"
+ },
+ {
+  "name": "جلال الدين الرومي",
+  "img": "/guess-data/historical/74.jpg"
+ },
+ {
+  "name": "عمر الخيام",
+  "img": "/guess-data/historical/75.jpg"
+ },
+ {
+  "name": "جبران خليل جبران",
+  "img": "/guess-data/historical/76.jpg"
+ },
+ {
+  "name": "محمد علي باشا",
+  "img": "/guess-data/historical/77.jpg"
+ },
+ {
+  "name": "مصطفى كامل",
+  "img": "/guess-data/historical/78.jpg"
+ },
+ {
+  "name": "سعد زغلول",
+  "img": "/guess-data/historical/79.jpg"
+ },
+ {
+  "name": "طلعت حرب",
+  "img": "/guess-data/historical/80.jpg"
+ },
+ {
+  "name": "هدى شعراوي",
+  "img": "/guess-data/historical/81.jpg"
+ },
+ {
+  "name": "طه حسين",
+  "img": "/guess-data/historical/82.jpg"
+ },
+ {
+  "name": "عباس محمود العقاد",
+  "img": "/guess-data/historical/83.jpg"
+ },
+ {
+  "name": "نجيب محفوظ",
+  "img": "/guess-data/historical/84.jpg"
+ },
+ {
+  "name": "جمال عبد الناصر",
+  "img": "/guess-data/historical/85.jpg"
+ },
+ {
+  "name": "أنور السادات",
+  "img": "/guess-data/historical/86.jpg"
+ },
+ {
+  "name": "سميرة موسى",
+  "img": "/guess-data/historical/87.jpg"
+ },
+ {
+  "name": "أحمد زويل",
+  "img": "/guess-data/historical/88.jpg"
+ },
+ {
+  "name": "عمر المختار",
+  "img": "/guess-data/historical/89.jpg"
+ },
+ {
+  "name": "الأمير عبد القادر",
+  "img": "/guess-data/historical/90.jpg"
+ },
+ {
+  "name": "شارلمان",
+  "img": "/guess-data/historical/91.jpg"
+ },
+ {
+  "name": "ريتشارد قلب الأسد",
+  "img": "/guess-data/historical/92.jpg"
+ },
+ {
+  "name": "قوبلاي خان",
+  "img": "/guess-data/historical/93.jpg"
+ },
+ {
+  "name": "هولاكو",
+  "img": "/guess-data/historical/94.jpg"
+ },
+ {
+  "name": "تيمورلنك",
+  "img": "/guess-data/historical/95.jpg"
+ },
+ {
+  "name": "جورج واشنطن",
+  "img": "/guess-data/historical/96.jpg"
+ },
+ {
+  "name": "أبراهام لينكولن",
+  "img": "/guess-data/historical/97.jpg"
+ },
+ {
+  "name": "ونستون تشرشل",
+  "img": "/guess-data/historical/98.jpg"
+ },
+ {
+  "name": "مهاتما غاندي",
+  "img": "/guess-data/historical/99.jpg"
+ },
+ {
+  "name": "نيلسون مانديلا",
+  "img": "/guess-data/historical/100.jpg"
+ },
+ {
+  "name": "مارتن لوثر كينغ",
+  "img": "/guess-data/historical/101.jpg"
+ },
+ {
+  "name": "تشي جيفارا",
+  "img": "/guess-data/historical/102.jpg"
+ },
+ {
+  "name": "فيدل كاسترو",
+  "img": "/guess-data/historical/103.jpg"
+ },
+ {
+  "name": "فلاديمير لينين",
+  "img": "/guess-data/historical/104.jpg"
+ },
+ {
+  "name": "جوزيف ستالين",
+  "img": "/guess-data/historical/105.jpg"
+ },
+ {
+  "name": "ماو تسي تونغ",
+  "img": "/guess-data/historical/106.jpg"
+ },
+ {
+  "name": "أدولف هتلر",
+  "img": "/guess-data/historical/107.jpg"
+ },
+ {
+  "name": "بينيتو موسوليني",
+  "img": "/guess-data/historical/108.jpg"
+ },
+ {
+  "name": "مصطفى كمال أتاتورك",
+  "img": "/guess-data/historical/109.jpg"
+ },
+ {
+  "name": "ألبرت أينشتاين",
+  "img": "/guess-data/historical/110.jpg"
+ },
+ {
+  "name": "ألكسندر غراهام بيل",
+  "img": "/guess-data/historical/111.jpg"
+ },
+ {
+  "name": "الأخوان رايت",
+  "img": "/guess-data/historical/112.jpg"
+ },
+ {
+  "name": "هنري فورد",
+  "img": "/guess-data/historical/113.jpg"
+ },
+ {
+  "name": "آلان تورينغ",
+  "img": "/guess-data/historical/114.jpg"
+ },
+ {
+  "name": "آدا لوفلايس",
+  "img": "/guess-data/historical/115.jpg"
+ },
+ {
+  "name": "فلورنس نايتينجيل",
+  "img": "/guess-data/historical/116.jpg"
+ },
+ {
+  "name": "الأم تريزا",
+  "img": "/guess-data/historical/117.jpg"
+ },
+ {
+  "name": "ستيف جوبز",
+  "img": "/guess-data/historical/118.jpg"
+ },
+ {
+  "name": "مايكل أنجلو",
+  "img": "/guess-data/historical/119.jpg"
+ },
+ {
+  "name": "رافائيل",
+  "img": "/guess-data/historical/120.jpg"
+ },
+ {
+  "name": "رامبرانت",
+  "img": "/guess-data/historical/121.jpg"
+ },
+ {
+  "name": "كلود مونيه",
+  "img": "/guess-data/historical/122.jpg"
+ },
+ {
+  "name": "بابلو بيكاسو",
+  "img": "/guess-data/historical/123.jpg"
+ },
+ {
+  "name": "سلفادور دالي",
+  "img": "/guess-data/historical/124.jpg"
+ },
+ {
+  "name": "تشارلز ديكنز",
+  "img": "/guess-data/historical/125.jpg"
+ },
+ {
+  "name": "فيكتور هوغو",
+  "img": "/guess-data/historical/126.jpg"
+ },
+ {
+  "name": "ليو تولستوي",
+  "img": "/guess-data/historical/127.jpg"
+ },
+ {
+  "name": "فيودور دوستويفسكي",
+  "img": "/guess-data/historical/128.jpg"
+ },
+ {
+  "name": "مارك توين",
+  "img": "/guess-data/historical/129.jpg"
+ },
+ {
+  "name": "جين أوستن",
+  "img": "/guess-data/historical/130.jpg"
+ },
+ {
+  "name": "أغاثا كريستي",
+  "img": "/guess-data/historical/131.jpg"
+ },
+ {
+  "name": "إرنست همنغواي",
+  "img": "/guess-data/historical/132.jpg"
+ },
+ {
+  "name": "كريستوفر كولومبوس",
+  "img": "/guess-data/historical/133.jpg"
+ },
+ {
+  "name": "ماركو بولو",
+  "img": "/guess-data/historical/134.jpg"
+ },
+ {
+  "name": "فاسكو دا غاما",
+  "img": "/guess-data/historical/135.jpg"
+ },
+ {
+  "name": "فرديناند ماجلان",
+  "img": "/guess-data/historical/136.jpg"
+ },
+ {
+  "name": "يوري غاغارين",
+  "img": "/guess-data/historical/137.jpg"
+ },
+ {
+  "name": "نيل أرمسترونغ",
+  "img": "/guess-data/historical/138.jpg"
+ },
+ {
+  "name": "فالنتينا تيريشكوفا",
+  "img": "/guess-data/historical/139.jpg"
+ },
+ {
+  "name": "الملك آرثر",
+  "img": "/guess-data/historical/140.jpg"
+ },
+ {
+  "name": "روبن هود",
+  "img": "/guess-data/historical/141.jpg"
  }
 ]

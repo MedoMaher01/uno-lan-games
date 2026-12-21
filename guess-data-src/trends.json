@@ -1,122 +1,478 @@
 [
-  {
-    "name": "تيك توك",
-    "wiki": "TikTok"
-  },
-  {
-    "name": "شات جي بي تي",
-    "wiki": "ChatGPT"
-  },
-  {
-    "name": "لعبة الحبار",
-    "wiki": "Squid Game"
-  },
-  {
-    "name": "إنستغرام",
-    "wiki": "Instagram"
-  },
-  {
-    "name": "يوتيوب",
-    "wiki": "YouTube"
-  },
-  {
-    "name": "واتساب",
-    "wiki": "WhatsApp"
-  },
-  {
-    "name": "سناب شات",
-    "wiki": "Snapchat"
-  },
-  {
-    "name": "ديسكورد",
-    "wiki": "Discord"
-  },
-  {
-    "name": "نتفليكس",
-    "wiki": "Netflix"
-  },
-  {
-    "name": "سبوتيفاي",
-    "wiki": "Spotify"
-  },
-  {
-    "name": "بيتكوين",
-    "wiki": "Bitcoin"
-  },
-  {
-    "name": "إن إف تي",
-    "wiki": "Non-fungible token"
-  },
-  {
-    "name": "الميتافيرس",
-    "wiki": "Metaverse"
-  },
-  {
-    "name": "الذكاء الاصطناعي",
-    "wiki": "Artificial intelligence"
-  },
-  {
-    "name": "سيلفي",
-    "wiki": "Selfie"
-  },
-  {
-    "name": "ميم",
-    "wiki": "Internet meme"
-  },
-  {
-    "name": "تحدي دلو الثلج",
-    "wiki": "Ice Bucket Challenge"
-  },
-  {
-    "name": "تحدي المانيكان",
-    "wiki": "Mannequin Challenge"
-  },
-  {
-    "name": "غانغنام ستايل",
-    "wiki": "Gangnam Style"
-  },
-  {
-    "name": "بيبي شارك",
-    "wiki": "Baby Shark"
-  },
-  {
-    "name": "ديسباسيتو",
-    "wiki": "Despacito"
-  },
-  {
-    "name": "فورتنايت",
-    "wiki": "Fortnite"
-  },
-  {
-    "name": "ببجي",
-    "wiki": "PUBG: Battlegrounds"
-  },
-  {
-    "name": "ماينكرافت",
-    "wiki": "Minecraft"
-  },
-  {
-    "name": "أمونغ أس",
-    "wiki": "Among Us"
-  },
-  {
-    "name": "روبلوكس",
-    "wiki": "Roblox"
-  },
-  {
-    "name": "كاندي كراش",
-    "wiki": "Candy Crush Saga"
-  },
-  {
-    "name": "بوكيمون غو",
-    "wiki": "Pokémon Go"
-  },
-  {
-    "name": "تحدي كيكي",
-    "wiki": "Kiki Challenge"
-  },
-  {
-    "name": "تيليغرام",
-    "wiki": "Telegram (software)"
-  }
+ {
+  "name": "تيك توك",
+  "wiki": "TikTok"
+ },
+ {
+  "name": "شات جي بي تي",
+  "wiki": "ChatGPT"
+ },
+ {
+  "name": "لعبة الحبار",
+  "wiki": "Squid Game"
+ },
+ {
+  "name": "إنستغرام",
+  "wiki": "Instagram"
+ },
+ {
+  "name": "يوتيوب",
+  "wiki": "YouTube"
+ },
+ {
+  "name": "واتساب",
+  "wiki": "WhatsApp"
+ },
+ {
+  "name": "سناب شات",
+  "wiki": "Snapchat"
+ },
+ {
+  "name": "ديسكورد",
+  "wiki": "Discord"
+ },
+ {
+  "name": "نتفليكس",
+  "wiki": "Netflix"
+ },
+ {
+  "name": "سبوتيفاي",
+  "wiki": "Spotify"
+ },
+ {
+  "name": "بيتكوين",
+  "wiki": "Bitcoin"
+ },
+ {
+  "name": "إن إف تي",
+  "wiki": "Non-fungible token"
+ },
+ {
+  "name": "الميتافيرس",
+  "wiki": "Metaverse"
+ },
+ {
+  "name": "الذكاء الاصطناعي",
+  "wiki": "Artificial intelligence"
+ },
+ {
+  "name": "سيلفي",
+  "wiki": "Selfie"
+ },
+ {
+  "name": "ميم",
+  "wiki": "Internet meme"
+ },
+ {
+  "name": "تحدي دلو الثلج",
+  "wiki": "Ice Bucket Challenge"
+ },
+ {
+  "name": "تحدي المانيكان",
+  "wiki": "Mannequin Challenge"
+ },
+ {
+  "name": "غانغنام ستايل",
+  "wiki": "Gangnam Style"
+ },
+ {
+  "name": "بيبي شارك",
+  "wiki": "Baby Shark"
+ },
+ {
+  "name": "ديسباسيتو",
+  "wiki": "Despacito"
+ },
+ {
+  "name": "فورتنايت",
+  "wiki": "Fortnite"
+ },
+ {
+  "name": "ببجي",
+  "wiki": "PUBG: Battlegrounds"
+ },
+ {
+  "name": "ماينكرافت",
+  "wiki": "Minecraft"
+ },
+ {
+  "name": "أمونغ أس",
+  "wiki": "Among Us"
+ },
+ {
+  "name": "روبلوكس",
+  "wiki": "Roblox"
+ },
+ {
+  "name": "كاندي كراش",
+  "wiki": "Candy Crush Saga"
+ },
+ {
+  "name": "بوكيمون غو",
+  "wiki": "Pokémon Go"
+ },
+ {
+  "name": "تحدي كيكي",
+  "wiki": "Kiki Challenge"
+ },
+ {
+  "name": "تيليغرام",
+  "wiki": "Telegram (software)"
+ },
+ {
+  "name": "فيسبوك",
+  "wiki": "Facebook"
+ },
+ {
+  "name": "تويتر",
+  "wiki": "Twitter"
+ },
+ {
+  "name": "ثريدز",
+  "wiki": "Threads (social network)"
+ },
+ {
+  "name": "ريديت",
+  "wiki": "Reddit"
+ },
+ {
+  "name": "بنترست",
+  "wiki": "Pinterest"
+ },
+ {
+  "name": "لينكدإن",
+  "wiki": "LinkedIn"
+ },
+ {
+  "name": "ماسنجر",
+  "wiki": "Facebook Messenger"
+ },
+ {
+  "name": "سيجنال",
+  "wiki": "Signal (software)"
+ },
+ {
+  "name": "زوم",
+  "wiki": "Zoom Communications"
+ },
+ {
+  "name": "جوجل ميت",
+  "wiki": "Google Meet"
+ },
+ {
+  "name": "تويتش",
+  "wiki": "Twitch (service)"
+ },
+ {
+  "name": "كلوب هاوس",
+  "wiki": "Clubhouse (app)"
+ },
+ {
+  "name": "بي ريل",
+  "wiki": "BeReal"
+ },
+ {
+  "name": "فايبر",
+  "wiki": "Viber"
+ },
+ {
+  "name": "وي شات",
+  "wiki": "WeChat"
+ },
+ {
+  "name": "جوجل",
+  "wiki": "Google"
+ },
+ {
+  "name": "جيميل",
+  "wiki": "Gmail"
+ },
+ {
+  "name": "جوجل مابس",
+  "wiki": "Google Maps"
+ },
+ {
+  "name": "أوبر",
+  "wiki": "Uber"
+ },
+ {
+  "name": "كريم",
+  "wiki": "Careem"
+ },
+ {
+  "name": "طلبات",
+  "wiki": "Talabat"
+ },
+ {
+  "name": "أمازون",
+  "wiki": "Amazon (company)"
+ },
+ {
+  "name": "علي إكسبريس",
+  "wiki": "AliExpress"
+ },
+ {
+  "name": "شي إن",
+  "wiki": "Shein"
+ },
+ {
+  "name": "إير بي إن بي",
+  "wiki": "Airbnb"
+ },
+ {
+  "name": "أنغامي",
+  "wiki": "Anghami"
+ },
+ {
+  "name": "ديزني بلس",
+  "wiki": "Disney+"
+ },
+ {
+  "name": "ساوند كلاود",
+  "wiki": "SoundCloud"
+ },
+ {
+  "name": "كرانشي رول",
+  "wiki": "Crunchyroll"
+ },
+ {
+  "name": "ستيم",
+  "wiki": "Steam (service)"
+ },
+ {
+  "name": "جيميني",
+  "wiki": "Gemini (chatbot)"
+ },
+ {
+  "name": "مايكروسوفت كوبايلوت",
+  "wiki": "Microsoft Copilot"
+ },
+ {
+  "name": "ميدجورني",
+  "wiki": "Midjourney"
+ },
+ {
+  "name": "دال إي",
+  "wiki": "DALL-E"
+ },
+ {
+  "name": "ديب سيك",
+  "wiki": "DeepSeek"
+ },
+ {
+  "name": "الواقع الافتراضي",
+  "wiki": "Virtual reality"
+ },
+ {
+  "name": "الواقع المعزز",
+  "wiki": "Augmented reality"
+ },
+ {
+  "name": "آيفون",
+  "wiki": "IPhone"
+ },
+ {
+  "name": "بلايستيشن 5",
+  "wiki": "PlayStation 5"
+ },
+ {
+  "name": "نينتندو سويتش",
+  "wiki": "Nintendo Switch"
+ },
+ {
+  "name": "إيثريوم",
+  "wiki": "Ethereum"
+ },
+ {
+  "name": "دوج كوين",
+  "wiki": "Dogecoin"
+ },
+ {
+  "name": "لابوبو",
+  "wiki": "Labubu"
+ },
+ {
+  "name": "فيدجت سبينر",
+  "wiki": "Fidget spinner"
+ },
+ {
+  "name": "كروكس",
+  "wiki": "Crocs"
+ },
+ {
+  "name": "فالورانت",
+  "wiki": "Valorant"
+ },
+ {
+  "name": "ليج أوف ليجندز",
+  "wiki": "League of Legends"
+ },
+ {
+  "name": "دوتا 2",
+  "wiki": "Dota 2"
+ },
+ {
+  "name": "كاونتر سترايك",
+  "wiki": "Counter-Strike"
+ },
+ {
+  "name": "روكيت ليج",
+  "wiki": "Rocket League"
+ },
+ {
+  "name": "أبيكس ليجندز",
+  "wiki": "Apex Legends"
+ },
+ {
+  "name": "كول أوف ديوتي",
+  "wiki": "Call of Duty"
+ },
+ {
+  "name": "جي تي إيه 5",
+  "wiki": "Grand Theft Auto V"
+ },
+ {
+  "name": "إلدن رينج",
+  "wiki": "Elden Ring"
+ },
+ {
+  "name": "سايبر بانك 2077",
+  "wiki": "Cyberpunk 2077"
+ },
+ {
+  "name": "ريد ديد ريدمبشن 2",
+  "wiki": "Red Dead Redemption 2"
+ },
+ {
+  "name": "جينشن إمباكت",
+  "wiki": "Genshin Impact"
+ },
+ {
+  "name": "موبايل ليجندز",
+  "wiki": "Mobile Legends: Bang Bang"
+ },
+ {
+  "name": "فري فاير",
+  "wiki": "Garena Free Fire"
+ },
+ {
+  "name": "كلاش أوف كلانس",
+  "wiki": "Clash of Clans"
+ },
+ {
+  "name": "صب واي سيرفرز",
+  "wiki": "Subway Surfers"
+ },
+ {
+  "name": "أنجري بيردز",
+  "wiki": "Angry Birds"
+ },
+ {
+  "name": "فلابي بيرد",
+  "wiki": "Flappy Bird"
+ },
+ {
+  "name": "هارلم شيك",
+  "wiki": "Harlem Shake (meme)"
+ },
+ {
+  "name": "داب",
+  "wiki": "Dab (dance)"
+ },
+ {
+  "name": "بوتل فليب",
+  "wiki": "Bottle flipping"
+ },
+ {
+  "name": "سكبيدي تواليت",
+  "wiki": "Skibidi Toilet"
+ },
+ {
+  "name": "برين روت",
+  "wiki": "Brain rot"
+ },
+ {
+  "name": "جيل زد",
+  "wiki": "Generation Z"
+ },
+ {
+  "name": "هاشتاغ",
+  "wiki": "Hashtag"
+ },
+ {
+  "name": "بث مباشر",
+  "wiki": "Livestreaming"
+ },
+ {
+  "name": "بودكاست",
+  "wiki": "Podcast"
+ },
+ {
+  "name": "فلوغ",
+  "wiki": "Vlog"
+ },
+ {
+  "name": "موكبانج",
+  "wiki": "Mukbang"
+ },
+ {
+  "name": "إيه إس إم آر",
+  "wiki": "ASMR"
+ },
+ {
+  "name": "ريلز",
+  "wiki": "Instagram Reels"
+ },
+ {
+  "name": "يوتيوب شورتس",
+  "wiki": "YouTube Shorts"
+ },
+ {
+  "name": "مستر بيست",
+  "wiki": "MrBeast"
+ },
+ {
+  "name": "إيلون ماسك",
+  "wiki": "Elon Musk"
+ },
+ {
+  "name": "أندرو تيت",
+  "wiki": "Andrew Tate"
+ },
+ {
+  "name": "آي شو سبيد",
+  "wiki": "IShowSpeed"
+ },
+ {
+  "name": "خابي لام",
+  "wiki": "Khaby Lame"
+ },
+ {
+  "name": "أبو فلة",
+  "wiki": "AboFlah"
+ },
+ {
+  "name": "الشيف بوراك",
+  "wiki": "CZN Burak"
+ },
+ {
+  "name": "نصرت",
+  "wiki": "Nusret Gökçe"
+ },
+ {
+  "name": "محمد رمضان",
+  "wiki": "Mohamed Ramadan (actor and singer)"
+ },
+ {
+  "name": "عمرو دياب",
+  "wiki": "Amr Diab"
+ },
+ {
+  "name": "ويجز",
+  "wiki": "Wegz"
+ },
+ {
+  "name": "فانوس رمضان",
+  "wiki": "Fanous"
+ }
 ]
