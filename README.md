@@ -203,6 +203,32 @@ allowed** — the hot seat answers أيوه / لأ / مراوغة 🌀.
 
 ---
 
+## 🃏 Game 6 — Drop a Card (نزّل كارت لو عليك — دسوت جانج)
+
+Every player starts with **5 cards** (host can change it). Each round the
+turn player calls **«نزّل كارت لو انت…»** + a personal situation — picked
+from a ready-made bank of **300+ Egyptian-Arabic prompts** or typed by hand.
+Every other player must declare:
+
+- **«أنا»** — it applies to me: drop one card, then tell the story.
+- **«مش عليّا»** — locked for the round, cannot be changed afterwards.
+
+After each story the other players **vote**: convincing or not?
+**Majority yes → the dropped card comes back. Otherwise (majority no, tie,
+or no votes) → the card stays dropped.** Cards are the score: the game
+ends when a player runs out of cards (checked after the round resolves, so
+a convincing story can still save you), and **whoever is left with the most
+cards wins** (tie at the top = draw).
+
+- **Roles:** player / spectator (3+ players).
+- **Timers:** optional story and vote timers (host-chosen, 0 = off);
+  expiry advances to the vote / resolves with the votes cast. The host can
+  pause/resume and force-advance a stuck phase.
+- **Screens:** no secrets — phones and the host display all show the same
+  report: prompt, declarations, stories, votes, cards left, round history.
+
+---
+
 ## 📺 شاشة الهوست — Host Screen (with Mafia voice narration)
 
 The laptop that runs the server can also act as the room's **big display** —

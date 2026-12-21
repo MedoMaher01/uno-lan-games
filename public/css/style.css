@@ -330,3 +330,8 @@ h1 { font-size: 30px; line-height: 1.15; margin: 8px 0 18px; }
 #hotBoard { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
 #hotBoard .guess-side { flex: 1 1 30%; }
 #hotActions .btn { margin: 4px 2px; }
+
+.dropcard-btn { background: linear-gradient(135deg, #00695c, #1b5e20); }
+#dropBoard { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+#dropBoard .guess-side { flex: 1 1 30%; }
+#dropActions .btn { margin: 4px 2px; }

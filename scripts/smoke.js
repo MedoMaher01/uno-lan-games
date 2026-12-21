@@ -605,6 +605,73 @@ class Client {
   await sleep(350);
   check(hDisp.lastLobby && hDisp.lastLobby.inGame === false, 'display returned hotseat room to lobby');
 
+  // ---------- Drop a Card flow (نزّل كارت لو عليك) ----------
+  console.log('Drop a Card flow:');
+  check(indexHtml.includes('createDropcardBtn') && indexHtml.includes('screen-dropcard'),
+    'home has Drop a Card create button + screen');
+  check(hostHtml.includes('data-create-game="dropcard"') && hostHtml.includes('hostDropcard'),
+    'host display can create a Drop a Card room + has its report view');
+  const dcDisp = new Client('DCDisplay'); await dcDisp.connect();
+  dcDisp.send({ type: 'displayCreate', game: 'dropcard' });
+  await dcDisp.waitFor(m => m.type === 'displayCreated', 3000, 'dropcard displayCreated');
+  const dcPlayers = [];
+  for (const nm of ['مارو', 'يوسف', 'عمر', 'كريم']) {
+    const c = new Client(nm); await c.connect();
+    c.send({ type: 'join', code: dcDisp.code, name: nm, role: 'player' });
+    await c.waitFor(m => m.type === 'joined', 3000, 'dropcard join ' + nm);
+    dcPlayers.push(c);
+  }
+  const dcSpec = new Client('DCSpec'); await dcSpec.connect();
+  dcSpec.send({ type: 'join', code: dcDisp.code, name: 'مشاهد', role: 'spectator' });
+  await dcSpec.waitFor(m => m.type === 'joined', 3000, 'dropcard spectator joined');
+  dcDisp.send({ type: 'displaySetOptions', options: { startCards: 2, storySeconds: 0, voteSeconds: 0 } });
+  await sleep(250);
+  check(dcDisp.lastLobby.options.startCards === 2, 'display set dropcard options (2 start cards)');
+  dcDisp.send({ type: 'displayStart' });
+  await dcPlayers[0].waitFor(m => m.type === 'state' && m.state.game === 'dropcard', 3000, 'dropcard state');
+  await sleep(300);
+  const dcTurn = dcPlayers.find(c => c.playerId === dcPlayers[0].lastState.turnId);
+  check(dcTurn.lastState.suggestions.length === 3 && dcTurn.lastState.players.every(p => p.cards === 2),
+    'turn player gets 3 bank suggestions, everyone starts with 2 cards');
+  check(dcDisp.lastState && dcDisp.lastState.game === 'dropcard' && dcDisp.lastState.phase === 'prompt',
+    'host screen shows dropcard report');
+  dcTurn.action('setPrompt', { text: 'اتخانقت مع دكتور في الكلية قبل كده' });
+  await sleep(250);
+  check(dcTurn.lastState.phase === 'claim' && dcDisp.lastState.prompt.includes('دكتور'),
+    'prompt set, claim phase, visible on host screen');
+  const dcOthers = dcPlayers.filter(c => c !== dcTurn);
+  dcOthers[0].action('declare', { me: false });
+  await sleep(200);
+  dcOthers[0].action('declare', { me: true }); // locked: مش عليّا cannot change
+  const dcLockErr = await dcOthers[0].waitFor(m => m.type === 'error' && /مينفعش يتغير/.test(m.message), 3000, 'declaration locked').catch(() => null);
+  check(!!dcLockErr, 'مش عليّا declaration is locked');
+  dcOthers[1].action('declare', { me: true });
+  await sleep(200);
+  check(dcTurn.lastState.players.find(p => p.id === dcOthers[1].playerId).cards === 1,
+    'أنا drops a card (2 -> 1)');
+  dcOthers[2].action('declare', { me: false });
+  await sleep(300);
+  check(dcTurn.lastState.phase === 'story' && dcTurn.lastState.storytellerId === dcOthers[1].playerId,
+    'story phase for the claimant');
+  dcOthers[1].action('finishStory', { text: 'خناقة على الدرجات' });
+  await sleep(250);
+  check(dcTurn.lastState.phase === 'vote', 'vote phase after story');
+  dcTurn.action('vote', { convincing: true });
+  dcOthers[0].action('vote', { convincing: true });
+  await sleep(200);
+  check(dcTurn.lastState.phase === 'vote', 'waiting for last vote');
+  dcOthers[2].action('vote', { convincing: false });
+  await sleep(350);
+  check(dcTurn.lastState.players.find(p => p.id === dcOthers[1].playerId).cards === 2
+    && dcTurn.lastState.phase === 'prompt' && dcTurn.lastState.round === 2,
+    'majority yes: card returned, next round, turn rotated');
+  check(dcDisp.lastState.history.length === 1 && dcDisp.lastState.history[0].results[0].convincing === true,
+    'round + vote recorded in host-screen report');
+  dcDisp.send({ type: 'displayBackToLobby' });
+  await sleep(350);
+  check(dcDisp.lastLobby && dcDisp.lastLobby.inGame === false, 'display returned dropcard room to lobby');
+
+
   server.kill();
   console.log(failures === 0 ? '\nSMOKE TEST PASSED' : `\nSMOKE TEST FAILED (${failures})`);
   process.exit(failures ? 1 : 0);
