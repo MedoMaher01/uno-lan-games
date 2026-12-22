@@ -393,6 +393,7 @@ const Host = {
       if (e.type === 'imposterStroke') this.drawImposterSegment(e.color, e.points);
       if (this.game === 'mafia' || (this.state && this.state.game === 'mafia')) this.narrate(e);
       switch (e.type) {
+        case 'drawStack': this.pushFeed(`🃏 ${this.nameOf(e.playerId)} سحب +${e.count}`); break;
         case 'knockout': this.pushFeed(`💀 ${this.nameOf(e.playerId)} خرج بقاعدة الرحمة!`); break;
         case 'playerRemoved': this.pushFeed(`🚪 ${this.nameOf(e.playerId)} خرج من اللعبة`); break;
         case 'playerBecameBot': this.pushFeed(`🤖 ${this.nameOf(e.playerId)} فصل — بوت كمّل مكانه`); break;
@@ -413,9 +414,12 @@ const Host = {
     }
   },
   pushFeed(text) {
-    this.feed.unshift(text);
-    this.feed = this.feed.slice(0, 5);
-    $('unoFeed').innerHTML = this.feed.map(f => `<li>${esc(f)}</li>`).join('');
+    const item = { text, id: Date.now() + Math.random() };
+    this.feed.unshift(item);
+    this.feed = this.feed.slice(0, 4);
+    const render = () => { $('unoFeed').innerHTML = this.feed.map(f => `<li>${esc(f.text)}</li>`).join(''); };
+    render();
+    setTimeout(() => { this.feed = this.feed.filter(f => f.id !== item.id); render(); }, 3400);
   },
   narrate(e) {
     switch (e.type) {

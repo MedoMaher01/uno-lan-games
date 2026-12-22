@@ -67,7 +67,7 @@ test('stacking: equal-or-higher only, totals accumulate', () => {
   const g2 = game(2);
   const w6 = C(null, 'wild6'), low = C('red', 'draw2'), w10 = C(null, 'wild10');
   setup(g2, { hands: [[w6, ...nums('red', 2)], [low, w10, ...nums('blue', 2)]], top: C('red', 'num', 4), color: 'red', turn: 0 });
-  assert.ok(g2.playCard('p0', w6.id, {}).ok);
+  assert.ok(g2.playCard('p0', w6.id, { chosenColor: 'green' }).ok);
   assert.equal(g2.pendingStack.total, 6);
   const bad = g2.playCard('p1', low.id, {});
   assert.equal(bad.ok, false, '+2 cannot stack on +6');
@@ -496,4 +496,48 @@ test('rounds mode: totalRounds clamped, single/match modes unaffected', () => {
   assert.equal(new UnoGame(players, { mode: 'rounds', totalRounds: 9999 }).totalRounds, 100);
   assert.equal(new UnoGame(players, { mode: 'single' }).totalRounds, null);
   assert.equal(new UnoGame(players, { mode: 'match' }).totalRounds, null);
+});
+
+test('color choice: every wild and the +4 require a chosen color and apply it', () => {
+  for (const [kind, cardColor] of [['wildRev4', null], ['roulette', null], ['wild6', null], ['wild10', null], ['draw4c', 'red']]) {
+    const g = game(3);
+    const card = C(cardColor, kind);
+    setup(g, { hands: [[card, ...nums('red', 2)], nums('blue', 3), nums('green', 3)], top: C('red', 'num', 4), color: 'red', turn: 0 });
+    assert.equal(g.playCard('p0', card.id, {}).ok, false, kind + ' without a color is rejected');
+    assert.equal(g.playCard('p0', card.id, { chosenColor: 'purple' }).ok, false, kind + ' with a bogus color is rejected');
+    assert.ok(g.players[0].hand.includes(card), kind + ' stays in hand until a color is chosen');
+    const r = g.playCard('p0', card.id, { chosenColor: 'yellow' });
+    assert.ok(r.ok, kind + ' plays once a color is chosen');
+    assert.equal(g.currentColor, 'yellow', kind + ' applies the chosen color');
+    assert.notEqual(g.currentPlayer().id, 'p0', kind + ' passes the turn on');
+  }
+});
+
+test('color choice: stacking a +10 on a stack still asks for and applies the color', () => {
+  const g = game(3);
+  const w10 = C(null, 'wild10');
+  setup(g, { hands: [nums('red', 3), [w10, ...nums('blue', 2)], nums('green', 3)], top: C('red', 'draw2'), color: 'red', turn: 1 });
+  g.pendingStack = { total: 6, minValue: 6, fromId: 'p0' };
+  assert.equal(g.playCard('p1', w10.id, {}).ok, false);
+  assert.ok(g.playCard('p1', w10.id, { chosenColor: 'blue' }).ok);
+  assert.equal(g.currentColor, 'blue');
+  assert.equal(g.pendingStack.total, 16);
+  assert.equal(g.currentPlayer().id, 'p2');
+});
+
+test('color choice: a drawn +6/+10/+4 awaits the color choice before resolving', () => {
+  for (const [kind, cardColor] of [['wild6', null], ['wild10', null], ['draw4c', 'red']]) {
+    const g = game(3);
+    const drawn = C(cardColor, kind);
+    // drawPile pops from the end; p0 holds only unplayable blue numbers on red
+    setup(g, { hands: [nums('blue', 2), nums('green', 3), nums('yellow', 3)], top: C('red', 'num', 4), color: 'red', turn: 0, draw: [...nums('blue', 10), drawn] });
+    const r = g.drawForTurn('p0', {});
+    assert.ok(r.ok, kind);
+    assert.ok(g.awaiting && g.awaiting.needsColor, kind + ' drawn card awaits a color');
+    assert.equal(g.chooseOption('p0', {}).ok, false, kind + ' cannot resolve without a color');
+    assert.ok(g.chooseOption('p0', { chosenColor: 'green' }).ok, kind);
+    assert.equal(g.currentColor, 'green', kind + ' applies the chosen color');
+    assert.equal(g.awaiting, null);
+    assert.equal(g.currentPlayer().id, 'p1', kind + ' turn continues to the next player');
+  }
 });

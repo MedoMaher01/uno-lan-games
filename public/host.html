@@ -96,8 +96,15 @@
   .p-chip.danger .pcount { color: #ff8a80; }
   @keyframes dangerpulse { from { box-shadow: 0 0 4px rgba(255,23,68,.3); } to { box-shadow: 0 0 26px rgba(255,23,68,.8); } }
   .p-chip.dead { filter: grayscale(.85); }
-  .feed { max-width: 900px; margin: 20px auto 0; font-size: 19px; font-weight: 700; }
-  .feed li { list-style: none; padding: 7px 14px; margin-bottom: 6px; background: rgba(255,255,255,.05); border-radius: 10px; text-align: center; }
+  /* Kill feed (PUBG/CS:GO style): small slanted rectangles top side. */
+  .feed { position: fixed; top: 76px; right: 14px; z-index: 60; margin: 0; padding: 0;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 7px;
+    font-size: 17px; font-weight: 700; pointer-events: none; max-width: min(430px, 44vw); }
+  .feed li { list-style: none; padding: 8px 16px 8px 13px; text-align: start; overflow-wrap: anywhere;
+    background: linear-gradient(90deg, rgba(20,26,46,.92), rgba(60,16,24,.92));
+    border-inline-start: 4px solid #ff1744; border-radius: 6px 14px 14px 6px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.45); transform: skewX(-7deg); animation: kf-in .22s ease both; }
+  @keyframes kf-in { from { opacity: 0; transform: skewX(-7deg) translateX(26px); } to { opacity: 1; transform: skewX(-7deg) translateX(0); } }
   .score-table { margin: 10px auto; border-collapse: collapse; font-size: 21px; }
   .score-table td { padding: 6px 22px; border-bottom: 1px solid rgba(255,255,255,.15); text-align: center; }
 

@@ -17,6 +17,9 @@
 const COLORS = ['red', 'yellow', 'green', 'blue'];
 const DRAW_VALUES = { draw2: 2, draw4c: 4, wildRev4: 4, wild6: 6, wild10: 10 };
 const WILD_KINDS = ['wildRev4', 'roulette', 'wild6', 'wild10'];
+// Every wild — and the +4 (draw4c) — lets the player choose the color
+// that play continues with (طلب مارو: +4/+6/+10 لازم اختيار لون).
+const COLOR_CHOICE_KINDS = [...WILD_KINDS, 'draw4c'];
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -352,7 +355,7 @@ class UnoGame {
     if (cardIdx < 0) return { ok: false, error: 'Card not in hand' };
     const card = player.hand[cardIdx];
     if (!this.isPlayable(card, player)) return { ok: false, error: 'Card is not playable now' };
-    if (WILD_KINDS.includes(card.kind) && card.kind !== 'wild6' && card.kind !== 'wild10' && !opts.chosenColor) {
+    if (COLOR_CHOICE_KINDS.includes(card.kind) && !COLORS.includes(opts.chosenColor)) {
       return { ok: false, error: 'Choose a color' };
     }
     if (card.kind === 'num' && card.value === 7 && !opts.targetId) return { ok: false, error: 'Choose a swap target' };
@@ -372,7 +375,7 @@ class UnoGame {
       this.pendingStack = { total: DRAW_VALUES[card.kind], minValue: DRAW_VALUES[card.kind], fromId: player.id };
     }
     this.discardPile.push(card);
-    this.currentColor = card.color || opts.chosenColor || this.currentColor;
+    this.currentColor = opts.chosenColor || card.color || this.currentColor;
     events.push({ type: 'play', playerId: player.id, card, stackTotal: this.pendingStack ? this.pendingStack.total : 0 });
     // A new action by the next player closes the UNO-catch window of the previous one;
     // vulnerability is (re)computed at the end of this resolution.
@@ -563,7 +566,7 @@ class UnoGame {
       if (this.isPlayableIgnoringTurn(c)) {
         // must be played immediately
         player.hand.splice(player.hand.indexOf(c), 1);
-        const needsColor = c.kind === 'wildRev4' || c.kind === 'roulette';
+        const needsColor = COLOR_CHOICE_KINDS.includes(c.kind);
         const needsTarget = c.kind === 'num' && c.value === 7;
         if (needsColor || needsTarget) {
           this.awaiting = { playerId, card: c, needsColor, needsTarget, calledUno: !!opts.calledUno };
@@ -593,7 +596,7 @@ class UnoGame {
     const events = [];
     if (!this.awaiting || this.awaiting.playerId !== playerId) return { ok: false, error: 'No pending choice for you' };
     const { card, needsColor, needsTarget, calledUno } = this.awaiting;
-    if (needsColor && !opts.chosenColor) return { ok: false, error: 'Choose a color' };
+    if (needsColor && !COLORS.includes(opts.chosenColor)) return { ok: false, error: 'Choose a color' };
     if (needsTarget && !opts.targetId) return { ok: false, error: 'Choose a swap target' };
     const player = this.playerById(playerId);
     this.awaiting = null;
@@ -726,4 +729,4 @@ class UnoGame {
   }
 }
 
-module.exports = { UnoGame, buildDeck, cardPoints, COLORS, DRAW_VALUES, WILD_KINDS, mulberry32, MAX_DECK_COPIES };
+module.exports = { UnoGame, buildDeck, cardPoints, COLORS, DRAW_VALUES, WILD_KINDS, COLOR_CHOICE_KINDS, mulberry32, MAX_DECK_COPIES };

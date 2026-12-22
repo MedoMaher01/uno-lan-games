@@ -547,10 +547,18 @@ const App = {
     if (confirm(`تشيل ${p ? p.name : 'اللاعب'} من الغرفة؟`)) this.send({ type: 'kick', playerId });
   },
 
-  toast(text, ms = 2600) {
-    const t = $('toast');
-    t.textContent = text; t.classList.remove('hidden');
-    clearTimeout(t._h); t._h = setTimeout(() => t.classList.add('hidden'), ms);
+  // Kill feed (زي PUBG/CS:GO): small slanted rectangles stacked at the
+  // top side of the screen — never over the cards, never blocking play.
+  toast(text, ms = 2400) {
+    const feed = $('toast');
+    if (!feed) return;
+    const item = document.createElement('div');
+    item.className = 'kf-item';
+    item.textContent = text;
+    feed.appendChild(item);
+    while (feed.children.length > 4) feed.firstChild.remove();
+    const life = Math.min(ms, 3000);
+    setTimeout(() => { item.classList.add('kf-out'); setTimeout(() => item.remove(), 260); }, life);
   },
 };
 

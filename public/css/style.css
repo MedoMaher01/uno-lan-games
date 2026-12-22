@@ -172,11 +172,30 @@ h1 { font-size: 30px; line-height: 1.15; margin: 8px 0 18px; }
 .big-emoji { font-size: 54px; }
 .score-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px; }
 .score-table td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.12); text-align: start; }
+/* Kill feed: small slanted rectangles at the top side (PUBG/CS:GO style).
+   Fixed to the physical right, below the topbar, pointer-events off so it
+   can never cover the hand or block a tap. */
 #toast {
-  position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #d50000; color: #fff;
-  padding: 11px 18px; border-radius: 999px; font-weight: 700; z-index: 99; box-shadow: 0 8px 24px rgba(0,0,0,.5);
-  max-width: 92vw; text-align: center;
+  position: fixed; top: calc(64px + env(safe-area-inset-top)); right: 10px; z-index: 99;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+  pointer-events: none; max-width: min(340px, 68vw);
 }
+.kf-item {
+  background: linear-gradient(90deg, rgba(20,26,46,.92), rgba(60,16,24,.92));
+  color: #fff; font-weight: 700; font-size: 13.5px; line-height: 1.35;
+  padding: 7px 14px 7px 12px; border-radius: 6px 14px 14px 6px;
+  border-inline-start: 4px solid #ff1744;
+  box-shadow: 0 6px 18px rgba(0,0,0,.45);
+  transform: skewX(-7deg); transform-origin: right center;
+  animation: kf-in .22s ease both; overflow-wrap: anywhere; text-align: start;
+}
+.kf-item.kf-out { opacity: 0; transform: skewX(-7deg) translateX(18px); transition: opacity .25s ease, transform .25s ease; }
+@keyframes kf-in { from { opacity: 0; transform: skewX(-7deg) translateX(26px); } to { opacity: 1; transform: skewX(-7deg) translateX(0); } }
+@media (max-width: 480px) {
+  #toast { top: calc(58px + env(safe-area-inset-top)); right: 6px; max-width: 62vw; }
+  .kf-item { font-size: 12px; padding: 6px 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .kf-item { animation: none; } }
 
 /* ---------- MAFIA ---------- */
 #screen-mafia { direction: rtl; }
@@ -408,7 +427,7 @@ input, select, textarea { font-size: max(16px, 1em); } /* no iOS focus zoom */
 .screen:not(.hidden) { animation: screen-in .28s ease both; }
 @keyframes modal-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
 .overlay:not(.hidden) .panel, .overlay:not(.hidden) .modal-box { animation: modal-in .25s ease both; }
-#toast:not(.hidden) { animation: modal-in .22s ease both; }
+
 
 /* ---------- topbar: safe-area, bigger taps, Leave beside sound ---------- */
 #topbar { padding: calc(8px + env(safe-area-inset-top)) 14px 8px; border-bottom: 1px solid var(--card-border); }
@@ -538,6 +557,6 @@ input, select, textarea { font-size: max(16px, 1em); } /* no iOS focus zoom */
 }
 @media (prefers-reduced-motion: reduce) {
   .screen:not(.hidden), .overlay:not(.hidden) .panel,
-  .overlay:not(.hidden) .modal-box, #toast:not(.hidden) { animation: none; }
+  .overlay:not(.hidden) .modal-box { animation: none; }
   .game-card, .btn, #muteBtn, #topbarLeaveBtn { transition: none; }
 }

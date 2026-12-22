@@ -51,7 +51,8 @@ const UnoUI = {
           SoundFX.play();
           if (['wild6', 'wild10', 'draw4c', 'wildRev4'].includes(e.card.kind)) SoundFX.slam();
           break;
-        case 'drawOne': case 'drawStack': SoundFX.draw(); break;
+        case 'drawOne': SoundFX.draw(); break;
+        case 'drawStack': SoundFX.draw(); App.toast(`🃏 ${this.nameOf(e.playerId)} سحب +${e.count}`, 2400); break;
         case 'knockout': SoundFX.buzzer(); App.toast(`💀 ${this.nameOf(e.playerId)} is KNOCKED OUT by the Mercy Rule!`, 3800); break;
         case 'roulette': {
           let i = 0; const iv = setInterval(() => { SoundFX.tick(); if (++i > 7) clearInterval(iv); }, 110);
@@ -200,7 +201,7 @@ const UnoUI = {
     if (!isLegal) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); SoundFX.draw(); return; }
     const sendPlay = extra => App.action('play', { cardId: card.id, calledUno: this.unoArmed, ...extra });
     this.unoArmed = false;
-    if (card.kind === 'wildRev4' || card.kind === 'roulette') {
+    if (['wildRev4', 'roulette', 'wild6', 'wild10', 'draw4c'].includes(card.kind)) {
       this.pickColor(color => sendPlay({ chosenColor: color }));
     } else if (card.kind === 'num' && card.value === 7) {
       this.pickTarget('Choose whose hand to swap with', t => sendPlay({ targetId: t }));
