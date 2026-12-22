@@ -162,7 +162,7 @@ const Host = {
       $('displayRoomCode').textContent = '· غرفة ' + msg.code;
     } else if (msg.type === 'watching') {
       this.game = msg.game;
-      $('connStatus').textContent = `👀 بتعرض غرفة ${msg.code} — ${msg.game === 'uno' ? 'UNO' : msg.game === 'domino' ? 'الدومينو' : msg.game === 'guess' ? 'التخمين' : msg.game === 'hotseat' ? 'الكرسي السخن' : msg.game === 'dropcard' ? 'نزّل كارت لو عليك' : msg.game === 'hidden' ? 'لا تنكشف' : 'المافيا'}`;
+      $('connStatus').textContent = `👀 بتعرض غرفة ${msg.code} — ${msg.game === 'uno' ? 'UNO' : msg.game === 'domino' ? 'الدومينو' : msg.game === 'guess' ? 'التخمين' : msg.game === 'hotseat' ? 'الكرسي السخن' : msg.game === 'dropcard' ? 'نزّل كارت لو عليك' : msg.game === 'hidden' ? 'لا تنكشف' : msg.game === 'insight' ? 'إنسايت' : msg.game === 'wink' ? 'غمزة' : msg.game === 'imposter' ? 'الرسام الدخيل' : msg.game === 'arena' ? 'الكل ضد الكل' : msg.game === 'forbidden' ? 'ممنوع تجاوب متلي' : msg.game === 'pretend' ? 'عامل حالك' : msg.game === 'bus' ? 'أتوبيس كومبليت' : 'المافيا'}`;
     } else if (msg.type === 'lobby') {
       this.lobby = msg;
       for (const p of msg.players) this.names[p.id] = p.name;
@@ -176,8 +176,8 @@ const Host = {
       if (this.displayOwner) {
         $('displayStartBtn').classList.toggle('hidden', !(msg.state.game === 'mafia' && msg.state.phase === 'roleReveal'));
         $('displayStartBtn').textContent = '▶️ ابدأ الليل';
-        $('displayNextBtn').classList.toggle('hidden', !(msg.state.phase === 'roundOver' || ((msg.state.game === 'dropcard' || msg.state.game === 'hidden') && msg.state.phase !== 'matchOver' && msg.state.phase !== 'prompt')));
-        $('displayNextBtn').textContent = msg.state.game === 'hidden' && msg.state.phase === 'reveal' ? '⏭️ الجولة اللي بعدها' : (msg.state.game === 'dropcard' || msg.state.game === 'hidden') ? '⏭️ كمّل المرحلة' : '⏭️ الراوند اللي بعده';
+        $('displayNextBtn').classList.toggle('hidden', !(msg.state.phase === 'roundOver' || ((msg.state.game === 'dropcard' || msg.state.game === 'hidden' || ['insight','wink','bus','imposter','arena','forbidden','pretend'].includes(msg.state.game)) && msg.state.phase !== 'matchOver' && msg.state.phase !== 'prompt')));
+        $('displayNextBtn').textContent = msg.state.game === 'hidden' && msg.state.phase === 'reveal' ? '⏭️ الجولة اللي بعدها' : (msg.state.game === 'dropcard' || msg.state.game === 'hidden' || ['insight','wink','bus','imposter','arena','forbidden','pretend'].includes(msg.state.game)) ? '⏭️ كمّل المرحلة' : '⏭️ الراوند اللي بعده';
         $('displayLobbyBtn').classList.remove('hidden');
       }
       for (const p of msg.state.players || []) this.names[p.id] = p.name;
@@ -187,6 +187,13 @@ const Host = {
       else if (msg.state.game === 'hotseat') this.renderHotseat(msg.state);
       else if (msg.state.game === 'dropcard') this.renderDropcard(msg.state);
       else if (msg.state.game === 'hidden') this.renderHidden(msg.state);
+      else if (msg.state.game === 'bus') this.renderBus(msg.state);
+      else if (msg.state.game === 'wink') this.renderWink(msg.state);
+      else if (msg.state.game === 'insight') this.renderInsight(msg.state);
+      else if (msg.state.game === 'imposter') this.renderImposter(msg.state);
+      else if (msg.state.game === 'arena') this.renderArena(msg.state);
+      else if (msg.state.game === 'forbidden') this.renderForbidden(msg.state);
+      else if (msg.state.game === 'pretend') this.renderPretend(msg.state);
       else this.renderMafia(msg.state);
     } else if (msg.type === 'error') {
       $('connStatus').textContent = '⚠️ ' + msg.message;
@@ -195,11 +202,11 @@ const Host = {
   nameOf(id) { return this.names[id] || 'لاعب'; },
 
   show(view) {
-    for (const v of ['waitingView', 'hostLobby', 'hostUno', 'hostMafia', 'hostDomino', 'hostGuess', 'hostHotseat', 'hostDropcard', 'hostHidden'])
+    for (const v of ['waitingView', 'hostLobby', 'hostUno', 'hostMafia', 'hostDomino', 'hostGuess', 'hostHotseat', 'hostDropcard', 'hostHidden', 'hostInsight', 'hostWink', 'hostImposter', 'hostArena', 'hostForbidden', 'hostPretend', 'hostBus'])
       $(v).classList.toggle('hidden', v !== view);
     // QR corner badge: visible while a game is on the shared screen
     // (the lobby already shows the big QR in the middle).
-    $('qrCorner').classList.toggle('hidden', !(this.joinUrl && (view === 'hostUno' || view === 'hostMafia' || view === 'hostDomino' || view === 'hostGuess' || view === 'hostHotseat' || view === 'hostDropcard' || view === 'hostHidden')));
+    $('qrCorner').classList.toggle('hidden', !(this.joinUrl && (view === 'hostUno' || view === 'hostMafia' || view === 'hostDomino' || view === 'hostGuess' || view === 'hostHotseat' || view === 'hostDropcard' || view === 'hostHidden' || view === 'hostInsight' || view === 'hostWink' || view === 'hostImposter' || view === 'hostArena' || view === 'hostForbidden' || view === 'hostPretend' || view === 'hostBus')));
   },
 
   /** Join QR on the shared screen — generated locally (vendored lib),
@@ -264,6 +271,81 @@ const Host = {
         totalRounds: +$('dHiddenRounds').value || 5, category: $('dHiddenCat').value,
         discussSeconds: +$('dHiddenDiscuss').value || 0, voteSeconds: +$('dHiddenVote').value || 0 } });
       ['dHiddenRounds', 'dHiddenCat', 'dHiddenDiscuss', 'dHiddenVote'].forEach(id => $(id).onchange = sendOpts);
+    } else if (L.game === 'insight') {
+      box.innerHTML = sel('dInsightFlow', [['classic', '🎯 كلاسيك'], ['blackout', '🌑 بلاك آوت + عقوبات'], ['battle', '⚔️ باتل']], o.flow || 'classic')
+        + sel('dInsightCat', [['normal', '😊 عادي'], ['spicy', '🌶️ سبايسي'], ['deep', '🧠 عميق'], ['crazy', '🤪 مجنون'], ['problems', '🆘 مشاكل']], o.category || 'normal')
+        + `<label>جولات ${num('dInsightRounds', o.totalRounds || 5, 1, 100)}</label>`
+        + `<label>✍️ إجابة (ث، 0=من غير) ${num('dInsightAnswer', o.answerSeconds || 0, 0, 1800)}</label>`
+        + `<label>👀 اختيار (ث، 0=من غير) ${num('dInsightPick', o.pickSeconds || 0, 0, 1800)}</label>`;
+      const sendOpts = () => this.send({ type: 'displaySetOptions', options: {
+        flow: $('dInsightFlow').value, category: $('dInsightCat').value,
+        totalRounds: +$('dInsightRounds').value || 5,
+        answerSeconds: +$('dInsightAnswer').value || 0, pickSeconds: +$('dInsightPick').value || 0 } });
+      ['dInsightFlow', 'dInsightCat', 'dInsightRounds', 'dInsightAnswer', 'dInsightPick'].forEach(id => $(id).onchange = sendOpts);
+    } else if (L.game === 'wink') {
+      box.innerHTML = `<label>جولات ${num('dWinkRounds', o.totalRounds || 3, 1, 100)}</label>`
+        + `<label>😈 قتلة ${num('dWinkKillers', o.killerCount || 1, 1, 5)}</label>`
+        + sel('dWinkDetective', [['0', 'من غير محقق'], ['1', '🕵️ في محقق']], o.detective ? '1' : '0')
+        + `<label>⏰ تايمر الجولة (ث، 0=من غير) ${num('dWinkSeconds', o.roundSeconds || 0, 0, 1800)}</label>`;
+      const sendOpts = () => this.send({ type: 'displaySetOptions', options: {
+        totalRounds: +$('dWinkRounds').value || 3, killerCount: +$('dWinkKillers').value || 1,
+        detective: $('dWinkDetective').value === '1', roundSeconds: +$('dWinkSeconds').value || 0 } });
+      ['dWinkRounds', 'dWinkKillers', 'dWinkDetective', 'dWinkSeconds'].forEach(id => $(id).onchange = sendOpts);
+    } else if (L.game === 'imposter') {
+      const cats = (L.imposterCategories || []).map(c => [c.id, `${c.label} (${c.count})`]);
+      box.innerHTML = `<label>جولات ${num('dImposterRounds', o.totalRounds || 3, 1, 100)}</label>`
+        + sel('dImposterCat', cats, o.category || 'random')
+        + `<label>🎨 دور الرسم (ث، 0=من غير) ${num('dImposterDraw', o.drawSeconds ?? 30, 0, 1800)}</label>`
+        + `<label>🗳️ تصويت (ث، 0=من غير) ${num('dImposterVote', o.voteSeconds || 0, 0, 1800)}</label>`;
+      const sendOpts = () => this.send({ type: 'displaySetOptions', options: {
+        totalRounds: +$('dImposterRounds').value || 3, category: $('dImposterCat').value,
+        drawSeconds: +$('dImposterDraw').value || 0, voteSeconds: +$('dImposterVote').value || 0 } });
+      ['dImposterRounds', 'dImposterCat', 'dImposterDraw', 'dImposterVote'].forEach(id => $(id).onchange = sendOpts);
+    } else if (L.game === 'arena') {
+      const cats = L.arenaCategories || [];
+      const chosen = o.categories || [];
+      box.innerHTML = '<span style="font-size:18px;font-weight:800">الفئات (ولا واحدة = الكل):</span>'
+        + cats.map(c => `<label style="font-size:17px;font-weight:800"><input type="checkbox" class="d-arena-cat" value="${c.id}"${chosen.includes(c.id) ? ' checked' : ''}> ${c.label} (${c.count})</label>`).join('')
+        + `<label>أسئلة ${sel('dArenaRounds', [[10, '10 أسئلة'], [20, '20 سؤالاً'], [30, '30 سؤالاً']], [10, 20, 30].includes(o.totalRounds) ? o.totalRounds : 10)}</label>`
+        + `<label>⏰ تايمر السؤال (ث، 0=من غير) ${num('dArenaSeconds', o.answerSeconds ?? 20, 0, 1800)}</label>`;
+      const sendOpts = () => this.send({ type: 'displaySetOptions', options: {
+        categories: [...box.querySelectorAll('.d-arena-cat:checked')].map(c => c.value),
+        totalRounds: +$('dArenaRounds').value || 10,
+        answerSeconds: +$('dArenaSeconds').value || 0 } });
+      box.querySelectorAll('.d-arena-cat').forEach(c => c.onchange = sendOpts);
+      ['dArenaRounds', 'dArenaSeconds'].forEach(id => $(id).onchange = sendOpts);
+    } else if (L.game === 'forbidden') {
+      box.innerHTML = `<label>تحديات ${num('dForbiddenRounds', o.totalRounds || 10, 1, 100)}</label>`
+        + `<label>⏰ تايمر التحدي (ث، 0=من غير) ${num('dForbiddenSeconds', o.answerSeconds ?? 15, 0, 1800)}</label>`
+        + `<span style="font-size:17px;font-weight:800">بنك ${L.forbiddenCount || ''} تحدي 🚫</span>`;
+      const sendOpts = () => this.send({ type: 'displaySetOptions', options: {
+        totalRounds: +$('dForbiddenRounds').value || 10,
+        answerSeconds: +$('dForbiddenSeconds').value || 0 } });
+      ['dForbiddenRounds', 'dForbiddenSeconds'].forEach(id => $(id).onchange = sendOpts);
+    } else if (L.game === 'pretend') {
+      const cats = (L.pretendCategories || []).map(c => [c.id, `${c.label} (${c.count})`]);
+      box.innerHTML = `<label>جولات ${num('dPretendRounds', o.totalRounds || 5, 1, 100)}</label>`
+        + sel('dPretendCat', cats, o.category || 'random')
+        + `<label>⏳ عد تنازلي (ث) ${num('dPretendCountdown', o.countdownSeconds ?? 3, 1, 30)}</label>`
+        + `<label>🎬 تنفيذ وثبات (ث) ${num('dPretendPerform', o.performSeconds ?? 5, 1, 60)}</label>`
+        + `<label>💬 مناقشة (ث، 0=من غير) ${num('dPretendDiscuss', o.discussSeconds ?? 60, 0, 1800)}</label>`
+        + `<label>🗳️ تصويت (ث، 0=من غير) ${num('dPretendVote', o.voteSeconds || 0, 0, 1800)}</label>`;
+      const sendOpts = () => this.send({ type: 'displaySetOptions', options: {
+        totalRounds: +$('dPretendRounds').value || 5, category: $('dPretendCat').value,
+        countdownSeconds: +$('dPretendCountdown').value || 3, performSeconds: +$('dPretendPerform').value || 5,
+        discussSeconds: +$('dPretendDiscuss').value || 0, voteSeconds: +$('dPretendVote').value || 0 } });
+      ['dPretendRounds', 'dPretendCat', 'dPretendCountdown', 'dPretendPerform', 'dPretendDiscuss', 'dPretendVote']
+        .forEach(id => $(id).onchange = sendOpts);
+    } else if (L.game === 'bus') {
+      box.innerHTML = `<label>جولات ${num('dBusRounds', o.totalRounds || 5, 1, 100)}</label>`
+        + `<label>⏰ كتابة (ث، 0=من غير) ${num('dBusSeconds', o.writingSeconds ?? 120, 0, 1800)}</label>`
+        + sel('dBusLetter', [['random', '🎲 حرف عشوائي'], ...'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'.split('').map(l => [l, 'حرف ' + l])], o.letter || 'random')
+        + `<label>⭐ خانة مخصصة <input id="dBusCustom" type="text" maxlength="30" value="${(o.customField || '').replace(/"/g, '&quot;')}" style="font-size:18px;font-weight:800;padding:9px;border-radius:10px"></label>`;
+      const sendOpts = () => this.send({ type: 'displaySetOptions', options: {
+        totalRounds: +$('dBusRounds').value || 5, writingSeconds: +$('dBusSeconds').value || 0,
+        letter: $('dBusLetter').value, customField: $('dBusCustom').value.trim(),
+        fields: o.fields || {} } });
+      ['dBusRounds', 'dBusSeconds', 'dBusLetter', 'dBusCustom'].forEach(id => $(id).onchange = sendOpts);
     } else if (L.game === 'uno') {
       box.innerHTML = sel('dUnoMode', [['single', 'راوند واحد'], ['rounds', '🔁 راوندات'], ['match', '🏆 ماتش 1000']], o.mode)
         + `<label>راوندات ${num('dUnoRounds', o.totalRounds || 3, 1, 100)}</label>`
@@ -288,14 +370,14 @@ const Host = {
   renderLobby(L) {
     this.show('hostLobby');
     $('lobbyCode').textContent = L.code;
-    $('lobbyGameName').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : L.game === 'domino' ? '🁢 الدومينو المصري (2-4 لاعبين)' : L.game === 'guess' ? '🖼️ لعبة التخمين' : L.game === 'hotseat' ? '🔥 الكرسي السخن — Who Said It' : L.game === 'dropcard' ? '🃏 نزّل كارت لو عليك — دسوت جانج' : L.game === 'hidden' ? '🕵️ لا تنكشف (3-10 لاعبين)' : '🌙 لعبة المافيا';
+    $('lobbyGameName').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : L.game === 'domino' ? '🁢 الدومينو المصري (2-4 لاعبين)' : L.game === 'guess' ? '🖼️ لعبة التخمين' : L.game === 'hotseat' ? '🔥 الكرسي السخن — Who Said It' : L.game === 'dropcard' ? '🃏 نزّل كارت لو عليك — دسوت جانج' : L.game === 'hidden' ? '🕵️ لا تنكشف (3-10 لاعبين)' : L.game === 'insight' ? '💡 إنسايت — Insight' : L.game === 'wink' ? '😉 غمزة — القاتل الغمّاز' : L.game === 'imposter' ? '🎨 الرسام الدخيل (4-10 لاعبين)' : L.game === 'arena' ? '⚔️ الكل ضد الكل (2-16 لاعب)' : L.game === 'forbidden' ? '🚫 ممنوع تجاوب متلي (2-16 لاعب)' : L.game === 'pretend' ? '🎭 عامل حالك (4-10 لاعبين)' : L.game === 'bus' ? '🚌 أتوبيس كومبليت — اسم حيوان جماد' : '🌙 لعبة المافيا';
     $('lobbyPlayers').innerHTML = L.players.map(p => {
       const tag = L.game === 'guess'
         ? (p.role === 'referee' ? ' ⚖️ حكم' : p.role === 'spectator' ? ' 👀 مشاهد' : ` 🎤 فريق ${p.team === 'B' ? '🅱️' : '🅰️'}`)
         : L.game === 'hotseat'
         ? (p.role === 'referee' ? ' ⚖️ حكم' : p.role === 'spectator' ? ' 👀 مشاهد' : ' 🎤 لاعب')
-        : L.game === 'dropcard' || L.game === 'hidden'
-        ? (p.role === 'spectator' ? ' 👀 مشاهد' : ' 🎤 لاعب')
+        : L.game === 'dropcard' || L.game === 'hidden' || L.game === 'insight' || L.game === 'wink' || L.game === 'imposter' || L.game === 'arena' || L.game === 'forbidden' || L.game === 'pretend' || L.game === 'bus'
+        ? (p.role === 'spectator' ? ' 👀 مشاهد' : p.role === 'referee' ? ' ⚖️ حكم' : ' 🎤 لاعب')
         : '';
       const kick = this.displayOwner
         ? ` <button class="hbtn secondary" style="font-size:14px;padding:4px 12px" data-kick="${p.id}">✖ طرد</button>` : '';
@@ -308,6 +390,7 @@ const Host = {
   // ---------- events: feed (UNO) + narration (Mafia) ----------
   onEvents(events) {
     for (const e of events || []) {
+      if (e.type === 'imposterStroke') this.drawImposterSegment(e.color, e.points);
       if (this.game === 'mafia' || (this.state && this.state.game === 'mafia')) this.narrate(e);
       switch (e.type) {
         case 'knockout': this.pushFeed(`💀 ${this.nameOf(e.playerId)} خرج بقاعدة الرحمة!`); break;
@@ -695,6 +778,401 @@ const Host = {
       `<li>جولة ${h.round} · ${h.caught ? '🚨 انكشف' : '😎 نجا'} <b>${esc(h.oddName)}</b><br>❓ «${esc(h.majorityQuestion)}» · 🕵️ «${esc(h.oddQuestion)}»</li>`);
     $('hiddenReportHost').innerHTML = [...ans, ...hist].join('');
     $('hiddenLogHost').innerHTML = (st.log || []).slice().reverse().map(l => `<li>${esc(l)}</li>`).join('');
+  },
+  // ---------- Insight: question + anonymous answers + wheel ----------
+  insightTimerInt: null,
+  renderInsight(st) {
+    this.show('hostInsight');
+    const nameOf = id => (st.players.find(p => p.id === id) || {}).name || '';
+    const revealed = ['reveal', 'wheel', 'matchOver'].includes(st.phase);
+    $('insightBanner').textContent = st.phase === 'matchOver'
+      ? (st.matchWinnerId ? `👑 ${nameOf(st.matchWinnerId)} كسب إنسايت!` : '🤝 تعادل على القمة')
+      : `💡 إنسايت ${st.flowLabel} — جولة ${st.round} من ${st.totalRounds} · ${st.categoryLabel}`;
+    $('insightBanner').className = 'big-banner' + (st.phase === 'matchOver' ? ' win-town' : ' day');
+    clearInterval(this.insightTimerInt);
+    const tEl = $('insightTimerHost');
+    if (st.timerEndsAt && ['answer', 'pick', 'vote'].includes(st.phase)) {
+      const offset = (st.serverNow || Date.now()) - Date.now();
+      const tick = () => {
+        const left = Math.max(0, st.timerEndsAt - (Date.now() + offset));
+        const sec = Math.ceil(left / 1000);
+        tEl.textContent = `⏰ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+        if (left <= 0) clearInterval(this.insightTimerInt);
+      };
+      tick(); this.insightTimerInt = setInterval(tick, 200);
+    } else if (st.timerPausedMs != null) {
+      const sec = Math.ceil(st.timerPausedMs / 1000);
+      tEl.textContent = `⏸️ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    } else tEl.textContent = '';
+    $('insightBoardHost').innerHTML = '<div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">' +
+      st.players.map(p => `<div style="flex:1 1 22%;text-align:center;background:rgba(255,255,255,.06);border:3px solid ${p.id === st.subjectId && st.phase !== 'matchOver' ? '#ffb300' : 'rgba(255,255,255,.14)'};border-radius:18px;padding:14px">
+        <div style="font-size:26px;font-weight:900">${p.id === st.subjectId && st.flow !== 'battle' ? '🎯' : '🧍'} ${esc(p.name)}${st.phase === 'answer' && st.answeredIds.includes(p.id) ? ' ✅' : ''}${st.phase === 'vote' && st.votedIds.includes(p.id) ? ' 🗳️' : ''}</div>
+        <div style="font-size:56px;font-weight:900;line-height:1.1">${p.score}</div>
+        <div style="font-size:16px;opacity:.85">🏆 فاز ×${p.wins}${p.punished ? ` · 🎡 اتعاقب ×${p.punished}` : ''}</div></div>`).join('') + '</div>';
+    let status = `❓ «${st.question}»`;
+    if (st.phase === 'answer') status += ` — ✍️ بيجاوبوا (${st.answeredIds.length}/${st.answererIds.length})`;
+    else if (st.phase === 'pick') status += ` — 👀 ${st.subjectName} بيختار أفضل إجابة…`;
+    else if (st.phase === 'vote') status += ` — 🗳️ بيصوتوا على أفضل إكمال (${st.votedIds.length}/${st.players.length})`;
+    else if (st.phase === 'wheel' && st.wheel) status = `🎡 عجلة العقوبات وقفت على ${nameOf(st.wheel.targetId)}: ${st.wheel.punishment}`;
+    else if (st.phase === 'reveal' && st.lastResult) status = st.flow === 'battle'
+      ? `🏆 أفضل إكمال من ${(st.lastResult.winners || []).map(nameOf).join(' و') || '—'}`
+      : `🏆 ${st.subjectName} اختار إجابة ${nameOf(st.pickedId)}`;
+    $('insightStatusHost').textContent = status;
+    let lines = [];
+    if (revealed) lines = Object.entries(st.answers).map(([id, text]) =>
+      `<li>${id === st.pickedId || (st.lastResult && (st.lastResult.winners || []).includes(id)) ? '🏆' : '🧍'} <b>${esc(nameOf(id))}</b>: «${esc(text)}»</li>`);
+    else if (st.phase === 'pick' || st.phase === 'vote') lines = st.anonymousAnswers.map(a => `<li>💬 «${esc(a.text)}»</li>`);
+    const hist = (st.history || []).slice().reverse().map(h =>
+      `<li>جولة ${h.round} · «${esc(h.question)}»` +
+      (h.pickedName ? `<br>🏆 اختار إجابة <b>${esc(h.pickedName)}</b>` : '') +
+      (h.winners && h.winners.length ? `<br>🏆 الفائز: <b>${h.winners.map(esc).join(' و')}</b>` : '') +
+      (h.wheel ? `<br>🎡 العقاب على <b>${esc(h.wheel.targetName)}</b>: ${esc(h.wheel.punishment)}` : '') + '</li>');
+    $('insightReportHost').innerHTML = [...lines, ...hist].join('');
+    $('insightLogHost').innerHTML = (st.log || []).slice().reverse().map(l => `<li>${esc(l)}</li>`).join('');
+  },
+  // ---------- «غمزة»: alive/dead + accusations only, roles secret ----------
+  winkTimerInt: null,
+  renderWink(st) {
+    this.show('hostWink');
+    const nameOf = id => (st.players.find(p => p.id === id) || {}).name || '';
+    const revealed = st.phase === 'reveal' || st.phase === 'matchOver';
+    const roleIcon = r => r === 'killer' ? '😈' : r === 'detective' ? '🕵️' : '🧍';
+    $('winkBanner').textContent = st.phase === 'matchOver'
+      ? (st.matchWinnerId ? `👑 ${nameOf(st.matchWinnerId)} كسب غمزة!` : '🤝 تعادل على القمة')
+      : `😉 غمزة — جولة ${st.round} من ${st.totalRounds} · أحياء ${st.aliveCount}`;
+    $('winkBanner').className = 'big-banner' + (st.phase === 'matchOver' ? ' win-town' : ' day');
+    clearInterval(this.winkTimerInt);
+    const tEl = $('winkTimerHost');
+    if (st.timerEndsAt && st.phase === 'playing') {
+      const offset = (st.serverNow || Date.now()) - Date.now();
+      const tick = () => {
+        const left = Math.max(0, st.timerEndsAt - (Date.now() + offset));
+        const sec = Math.ceil(left / 1000);
+        tEl.textContent = `⏰ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+        if (left <= 0) clearInterval(this.winkTimerInt);
+      };
+      tick(); this.winkTimerInt = setInterval(tick, 200);
+    } else if (st.timerPausedMs != null) {
+      const sec = Math.ceil(st.timerPausedMs / 1000);
+      tEl.textContent = `⏸️ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    } else tEl.textContent = '';
+    $('winkBoardHost').innerHTML = '<div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">' +
+      st.players.map(p => `<div style="flex:1 1 22%;text-align:center;background:rgba(255,255,255,.06);border:3px solid ${p.alive && st.phase === 'playing' ? '#ffb300' : 'rgba(255,255,255,.14)'};border-radius:18px;padding:14px;${p.alive ? '' : 'opacity:.45'}">
+        <div style="font-size:26px;font-weight:900">${p.alive ? (revealed ? roleIcon(p.gameRole) : '🧍') : '💀'} ${esc(p.name)}</div>
+        <div style="font-size:56px;font-weight:900;line-height:1.1">${p.score}</div>
+        <div style="font-size:16px;opacity:.85">${p.alive ? 'حي' : 'ميت'} · 🏆 ×${p.wins} · 🚨 كشف ×${p.catches}</div></div>`).join('') + '</div>';
+    let status = '';
+    if (st.phase === 'playing') status = '😉 القاتل بيغمز في الحقيقة… راقبوا العيون واتهموا بحذر!';
+    else if (st.phase === 'reveal' && st.lastResult) status = st.lastResult.winner === 'innocents'
+      ? `🎉 الأبرياء كسبوا! القاتل كان ${st.lastResult.killerIds.map(nameOf).join(' و')}`
+      : `😈 القاتل كسب! كان ${st.lastResult.killerIds.map(nameOf).join(' و')}`;
+    $('winkStatusHost').textContent = status;
+    const acc = st.accusations.map(a =>
+      `<li>${a.correct ? '🚨' : '❌'} <b>${esc(a.accuserName)}</b> اتهم <b>${esc(a.targetName)}</b> — ${a.correct ? 'صح!' : 'غلط!'}</li>`);
+    const deaths = st.deaths.map(d => `<li>💀 ${esc(d.name)} مات</li>`);
+    const hist = (st.history || []).slice().reverse().map(h =>
+      `<li>جولة ${h.round} · ${h.winner === 'innocents' ? '🎉 الأبرياء كسبوا' : '😈 القاتل كسب'} · القاتل: <b>${h.killerNames.map(esc).join(' و')}</b></li>`);
+    $('winkReportHost').innerHTML = [...acc, ...deaths, ...hist].join('');
+    $('winkLogHost').innerHTML = (st.log || []).slice().reverse().map(l => `<li>${esc(l)}</li>`).join('');
+  },
+  // ---------- «الرسام الدخيل»: category + shared canvas, word secret ----------
+  imposterTimerInt: null,
+  drawImposterSegment(color, points) {
+    const cv = $('imposterCanvasHost');
+    if (!cv || !points || !points.length) return;
+    const ctx = cv.getContext('2d');
+    ctx.strokeStyle = color; ctx.fillStyle = color;
+    ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (points.length === 1) {
+      ctx.beginPath(); ctx.arc(points[0][0], points[0][1], 3.5, 0, Math.PI * 2); ctx.fill();
+      return;
+    }
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], points[0][1]);
+    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+    ctx.stroke();
+  },
+  renderImposter(st) {
+    this.show('hostImposter');
+    const nameOf = id => (st.players.find(p => p.id === id) || {}).name || '';
+    const revealed = st.phase === 'reveal' || st.phase === 'matchOver';
+    $('imposterBanner').textContent = st.phase === 'matchOver'
+      ? (st.matchWinnerId ? `👑 ${nameOf(st.matchWinnerId)} كسب الرسام الدخيل!` : '🤝 تعادل على القمة')
+      : `🎨 الرسام الدخيل — جولة ${st.round} من ${st.totalRounds} · التصنيف: ${st.roundCategoryLabel}${st.phase === 'draw' ? ` · جولة رسم ${st.cycle} من 2` : ''}`;
+    $('imposterBanner').className = 'big-banner' + (st.phase === 'matchOver' ? ' win-town' : ' day');
+    clearInterval(this.imposterTimerInt);
+    const tEl = $('imposterTimerHost');
+    if (st.timerEndsAt && (st.phase === 'draw' || st.phase === 'vote')) {
+      const offset = (st.serverNow || Date.now()) - Date.now();
+      const tick = () => {
+        const left = Math.max(0, st.timerEndsAt - (Date.now() + offset));
+        const sec = Math.ceil(left / 1000);
+        tEl.textContent = `⏰ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+        if (left <= 0) clearInterval(this.imposterTimerInt);
+      };
+      tick(); this.imposterTimerInt = setInterval(tick, 200);
+    } else if (st.timerPausedMs != null) {
+      const sec = Math.ceil(st.timerPausedMs / 1000);
+      tEl.textContent = `⏸️ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    } else tEl.textContent = '';
+    $('imposterBoardHost').innerHTML = '<div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">' +
+      st.players.map(p => `<div style="flex:1 1 22%;text-align:center;background:rgba(255,255,255,.06);border:3px solid ${p.id === st.turnId ? p.color : revealed && p.id === st.imposterId ? '#ff5252' : 'rgba(255,255,255,.14)'};border-radius:18px;padding:14px">
+        <div style="font-size:26px;font-weight:900"><span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:${p.color};vertical-align:-2px"></span> ${revealed && p.id === st.imposterId ? '🕵️' : '🎨'} ${esc(p.name)}${p.id === st.turnId ? ' ✏️ بيرسم' : ''}${st.phase === 'vote' && st.votedIds.includes(p.id) ? ' 🗳️' : ''}</div>
+        <div style="font-size:56px;font-weight:900;line-height:1.1">${p.score}</div>
+        <div style="font-size:16px;opacity:.85">انكشف ×${p.caught} · نجا ×${p.survived} · صوّت صح ×${p.correctVotes}</div></div>`).join('') + '</div>';
+    let status = '';
+    if (st.phase === 'draw') status = `🎨 ${nameOf(st.turnId)} بيرسم بحبر قليل — مين فيهم ميعرفش الكلمة؟`;
+    else if (st.phase === 'vote') status = `🗳️ صوّتوا على الرسام الدخيل (${st.votedIds.length}/${st.players.length})`;
+    else if (st.phase === 'finalGuess') status = `🚨 ${nameOf(st.imposterId)} اتكشف إنه الدخيل — فرصته الأخيرة يخمن الكلمة 🎯`;
+    else if (st.phase === 'reveal' && st.lastResult) status = st.lastResult.caught
+      ? (st.lastResult.guessCorrect || st.lastResult.guessAccepted
+        ? `🎯 ${nameOf(st.imposterId)} اتكشف بس قال الكلمة «${st.word}» صح وخد +100!`
+        : `🚨 ${nameOf(st.imposterId)} اتكشف وخمّن غلط — الكلمة كانت «${st.word}»`)
+      : `😎 ${nameOf(st.imposterId)} نجا! كان الدخيل والكلمة «${st.word}» — خد +100`;
+    $('imposterStatusHost').textContent = status;
+    // Full canvas redraw from state (live segments arrive as events between).
+    const cv = $('imposterCanvasHost');
+    if (cv) {
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#fffdf5';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      for (const seg of st.strokes || []) this.drawImposterSegment(seg.color, seg.points);
+    }
+    const votes = revealed && st.votes
+      ? st.players.filter(p => st.votes[p.id]).map(p =>
+        `<li>${st.votes[p.id] === st.imposterId ? '✅' : '❌'} <b>${esc(p.name)}</b> صوّت على <b>${esc(nameOf(st.votes[p.id]))}</b></li>`)
+      : [];
+    const hist = (st.history || []).slice().reverse().map(h =>
+      `<li>جولة ${h.round} · ${h.caught ? '🚨 انكشف' : '😎 نجا'} <b>${esc(h.imposterName)}</b> · الكلمة «${esc(h.word)}» (${esc(h.categoryLabel)})</li>`);
+    $('imposterReportHost').innerHTML = [...votes, ...hist].join('');
+    $('imposterLogHost').innerHTML = (st.log || []).slice().reverse().map(l => `<li>${esc(l)}</li>`).join('');
+  },
+  // ---------- «الكل ضد الكل»: question + live ranking, answer secret ----------
+  arenaTimerInt: null,
+  renderArena(st) {
+    this.show('hostArena');
+    const nameOf = id => (st.players.find(p => p.id === id) || {}).name || '';
+    const revealed = st.phase === 'reveal' || st.phase === 'matchOver';
+    const medal = i => ['🥇', '🥈', '🥉'][i] || `${i + 1}.`;
+    $('arenaBanner').textContent = st.phase === 'matchOver'
+      ? (st.matchWinnerId ? `👑 ${nameOf(st.matchWinnerId)} كسب الكل ضد الكل!` : '🤝 تعادل على القمة')
+      : `⚔️ الكل ضد الكل — سؤال ${st.round} من ${st.totalRounds} · ${st.categoryLabel}`;
+    $('arenaBanner').className = 'big-banner' + (st.phase === 'matchOver' ? ' win-town' : ' day');
+    clearInterval(this.arenaTimerInt);
+    const tEl = $('arenaTimerHost');
+    if (st.timerEndsAt && st.phase === 'answer') {
+      const offset = (st.serverNow || Date.now()) - Date.now();
+      const tick = () => {
+        const left = Math.max(0, st.timerEndsAt - (Date.now() + offset));
+        const sec = Math.ceil(left / 1000);
+        tEl.textContent = `⏰ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+        if (left <= 0) clearInterval(this.arenaTimerInt);
+      };
+      tick(); this.arenaTimerInt = setInterval(tick, 200);
+    } else if (st.timerPausedMs != null) {
+      const sec = Math.ceil(st.timerPausedMs / 1000);
+      tEl.textContent = `⏸️ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    } else tEl.textContent = '';
+    $('arenaBoardHost').innerHTML = '<div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">' +
+      st.players.map((p, i) => `<div style="flex:1 1 18%;text-align:center;background:rgba(255,255,255,.06);border:3px solid ${i === 0 && p.score > 0 ? '#ffd54f' : 'rgba(255,255,255,.14)'};border-radius:18px;padding:14px">
+        <div style="font-size:26px;font-weight:900">${medal(i)} ${esc(p.name)}${st.phase === 'answer' && st.answeredIds.includes(p.id) ? ' ✅' : ''}</div>
+        <div style="font-size:56px;font-weight:900;line-height:1.1">${p.score}</div>
+        <div style="font-size:16px;opacity:.85">✅ صح ×${p.correct} · ⚡ أسرع ×${p.fastest}</div></div>`).join('') + '</div>';
+    let status = `❓ «${st.question}»`;
+    if (st.phase === 'answer') status += ` — ⚔️ جاوبوا من تلفوناتكم! (${st.answeredIds.length}/${st.players.length})`;
+    else if (revealed && st.answer) {
+      const first = st.lastResult && st.lastResult.rows.find(r => r.rank === 1);
+      status = `✅ الإجابة: «${st.answer}»` + (first ? ` — ⚡ الأسرع: ${first.name} (+1000)` : ' — محدش جاوبها صح 🤷');
+    }
+    $('arenaStatusHost').textContent = status;
+    let lines = [];
+    if (revealed && st.lastResult) lines = st.lastResult.rows.map(r =>
+      `<li>${r.correct ? (r.rank === 1 ? '⚡' : '✅') : r.text ? '❌' : '🤐'} <b>${esc(r.name)}</b>: «${esc(r.text || '—')}»` +
+      (r.correct ? ` — مركز ${r.rank} · <b>+${r.points}</b>` : '') +
+      (r.elapsedMs != null ? ` · ⏱️ ${(r.elapsedMs / 1000).toFixed(1)}ث` : '') + '</li>');
+    const hist = (st.history || []).slice().reverse().map(h =>
+      `<li>سؤال ${h.round} (${esc(h.categoryLabel)}) · «${esc(h.question)}»<br>✅ «${esc(h.answer)}»` +
+      (h.firstName ? ` · ⚡ الأسرع: <b>${esc(h.firstName)}</b>` : '') + ` · صح: ${h.correctCount}</li>`);
+    $('arenaReportHost').innerHTML = [...lines, ...hist].join('');
+    $('arenaLogHost').innerHTML = (st.log || []).slice().reverse().map(l => `<li>${esc(l)}</li>`).join('');
+  },
+  // ---------- «ممنوع تجاوب متلي»: challenge + forbidden + ranking ----------
+  forbiddenTimerInt: null,
+  renderForbidden(st) {
+    this.show('hostForbidden');
+    const nameOf = id => (st.players.find(p => p.id === id) || {}).name || '';
+    const revealed = st.phase === 'reveal' || st.phase === 'matchOver';
+    const medal = i => ['🥇', '🥈', '🥉'][i] || `${i + 1}.`;
+    $('forbiddenBanner').textContent = st.phase === 'matchOver'
+      ? (st.matchWinnerId ? `👑 ${nameOf(st.matchWinnerId)} كسب ممنوع تجاوب متلي!` : '🤝 تعادل على القمة')
+      : `🚫 ممنوع تجاوب متلي — تحدي ${st.round} من ${st.totalRounds}`;
+    $('forbiddenBanner').className = 'big-banner' + (st.phase === 'matchOver' ? ' win-town' : ' day');
+    clearInterval(this.forbiddenTimerInt);
+    const tEl = $('forbiddenTimerHost');
+    if (st.timerEndsAt && st.phase === 'answer') {
+      const offset = (st.serverNow || Date.now()) - Date.now();
+      const tick = () => {
+        const left = Math.max(0, st.timerEndsAt - (Date.now() + offset));
+        const sec = Math.ceil(left / 1000);
+        tEl.textContent = `⏰ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+        if (left <= 0) clearInterval(this.forbiddenTimerInt);
+      };
+      tick(); this.forbiddenTimerInt = setInterval(tick, 200);
+    } else if (st.timerPausedMs != null) {
+      const sec = Math.ceil(st.timerPausedMs / 1000);
+      tEl.textContent = `⏸️ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    } else tEl.textContent = '';
+    $('forbiddenBoardHost').innerHTML = '<div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">' +
+      st.players.map((p, i) => `<div style="flex:1 1 18%;text-align:center;background:rgba(255,255,255,.06);border:3px solid ${i === 0 && p.score > 0 ? '#ffd54f' : 'rgba(255,255,255,.14)'};border-radius:18px;padding:14px">
+        <div style="font-size:26px;font-weight:900">${medal(i)} ${esc(p.name)}${st.phase === 'answer' && st.answeredIds.includes(p.id) ? ' ✅' : ''}</div>
+        <div style="font-size:56px;font-weight:900;line-height:1.1">${p.score}</div>
+        <div style="font-size:16px;opacity:.85">🌟 فريدة ×${p.unique} · 👥 مكررة ×${p.duplicates} · 🚫 ممنوعة ×${p.forbiddenHits}</div></div>`).join('') + '</div>';
+    let status = `🎯 «${st.prompt}» — 🚫 ممنوع: «${st.forbidden}»`;
+    if (st.phase === 'answer') status += ` — جاوبوا من تلفوناتكم! (${st.answeredIds.length}/${st.players.length})`;
+    else if (revealed && st.lastResult) {
+      const fastest = st.lastResult.rows.find(r => r.fastestUnique);
+      const fell = st.lastResult.rows.filter(r => r.status === 'forbidden');
+      status += fastest ? ` — ⚡ أسرع فريدة: ${fastest.name} (+${fastest.points})` : ' — مفيش إجابة فريدة 🤷';
+      if (fell.length) status += ` · 🚫 وقعوا في الممنوعة: ${fell.map(r => r.name).join('، ')}`;
+    }
+    $('forbiddenStatusHost').textContent = status;
+    let lines = [];
+    if (revealed && st.lastResult) lines = st.lastResult.rows.map(r => {
+      const verdict = r.unique ? (r.fastestUnique ? '⚡ فريدة وأسرع' : '🌟 فريدة')
+        : r.status === 'correct' ? `👥 مكررة مع ${r.duplicateWith.map(esc).join('، ')}`
+        : r.status === 'forbidden' ? '🚫 الممنوعة!'
+        : r.text ? '❌ غلط' : '🤐 مجاوبش';
+      const icon = r.unique ? (r.fastestUnique ? '⚡' : '🌟')
+        : r.status === 'correct' ? '👥' : r.status === 'forbidden' ? '🚫' : r.text ? '❌' : '🤐';
+      return `<li>${icon} <b>${esc(r.name)}</b>: «${esc(r.text || '—')}» — ${verdict}` +
+        (r.points ? ` · <b>+${r.points}</b>` : ' · 0') +
+        (r.elapsedMs != null ? ` · ⏱️ ${(r.elapsedMs / 1000).toFixed(1)}ث` : '') + '</li>';
+    });
+    const hist = (st.history || []).slice().reverse().map(h =>
+      `<li>تحدي ${h.round} · «${esc(h.prompt)}» (ممنوع: «${esc(h.forbidden)}») · 🌟 ${h.uniqueCount} · 👥 ${h.duplicateCount} · 🚫 ${h.forbiddenCount}` +
+      (h.fastestName ? ` · ⚡ <b>${esc(h.fastestName)}</b>` : '') + '</li>');
+    $('forbiddenReportHost').innerHTML = [...lines, ...hist].join('');
+    $('forbiddenLogHost').innerHTML = (st.log || []).slice().reverse().map(l => `<li>${esc(l)}</li>`).join('');
+  },
+  // ---------- «عامل حالك»: giant synced countdown + tally, actor/mission secret ----------
+  pretendTimerInt: null,
+  renderPretend(st) {
+    this.show('hostPretend');
+    const nameOf = id => (st.players.find(p => p.id === id) || {}).name || '';
+    const revealed = st.phase === 'reveal' || st.phase === 'matchOver';
+    $('pretendBanner').textContent = st.phase === 'matchOver'
+      ? (st.matchWinnerId ? `👑 ${nameOf(st.matchWinnerId)} كسب عامل حالك!` : '🤝 تعادل على القمة')
+      : `🎭 عامل حالك — جولة ${st.round} من ${st.totalRounds} · مهمة ${st.missionNumber} من ${st.maxMissions}`;
+    $('pretendBanner').className = 'big-banner' + (st.phase === 'matchOver' ? ' win-town' : ' day');
+    clearInterval(this.pretendTimerInt);
+    const tEl = $('pretendTimerHost');
+    const timed = ['countdown', 'perform', 'discuss', 'vote'].includes(st.phase);
+    if (st.timerEndsAt && timed) {
+      const offset = (st.serverNow || Date.now()) - Date.now();
+      const big = st.phase === 'countdown' || st.phase === 'perform';
+      tEl.style.fontSize = big ? '220px' : '64px';
+      tEl.style.lineHeight = big ? '1.05' : '';
+      const tick = () => {
+        const left = Math.max(0, st.timerEndsAt - (Date.now() + offset));
+        const sec = Math.ceil(left / 1000);
+        tEl.textContent = st.phase === 'countdown' ? String(sec)
+          : st.phase === 'perform' ? '🎬'
+          : `⏰ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+        if (left <= 0) clearInterval(this.pretendTimerInt);
+      };
+      tick(); this.pretendTimerInt = setInterval(tick, 100);
+    } else if (st.timerPausedMs != null) {
+      const sec = Math.ceil(st.timerPausedMs / 1000);
+      tEl.style.fontSize = '64px';
+      tEl.textContent = `⏸️ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    } else tEl.textContent = '';
+    $('pretendBoardHost').innerHTML = '<div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">' +
+      st.players.map(p => `<div style="flex:1 1 18%;text-align:center;background:rgba(255,255,255,.06);border:3px solid ${revealed && p.id === st.actorId ? '#ff5252' : 'rgba(255,255,255,.14)'};border-radius:18px;padding:14px">
+        <div style="font-size:26px;font-weight:900">${revealed && p.id === st.actorId ? '🎭' : '🧍'} ${esc(p.name)}${st.phase === 'card' && st.readyIds.includes(p.id) ? ' ✅' : ''}${st.phase === 'vote' && st.votedIds.includes(p.id) ? ' 🗳️' : ''}</div>
+        <div style="font-size:56px;font-weight:900;line-height:1.1">${p.score}</div>
+        <div style="font-size:16px;opacity:.85">انكشف ×${p.caught} · نجا ×${p.survived} · صوّت صح ×${p.correctVotes}</div></div>`).join('') + '</div>';
+    let status = '';
+    if (st.phase === 'card') status = `🃏 كل واحد يبص على بطاقته السرية ويدوس جاهز (${st.readyIds.length}/${st.players.length}) — واحد فيهم ممثل ميعرفش المهمة!`;
+    else if (st.phase === 'countdown') status = '⏳ استعدوا… نفّذوا كلهم في نفس اللحظة عند الصفر!';
+    else if (st.phase === 'perform') status = '🎬 نفّذوا دلوقتي! اثبتوا وبصوا على بعض 👀 — مين بيقلد؟';
+    else if (st.phase === 'discuss') status = `👀 المهمة كانت: «${st.mission}» — ناقشوا: مين الممثل؟`;
+    else if (st.phase === 'vote') status = `🗳️ صوّتوا على الممثل من تلفوناتكم (${st.votedIds.length}/${st.players.length})`;
+    else if (st.phase === 'missed' && st.lastVote) status = st.lastVote.accusedId
+      ? `❌ غلط! ${nameOf(st.lastVote.accusedId)} مش الممثل — مهمة جديدة بنفس الممثل`
+      : '🤝 تعادل في التصويت — مهمة جديدة بنفس الممثل';
+    else if (revealed && st.lastResult) status = st.lastResult.caught
+      ? `🚨 ${nameOf(st.actorId)} انكشف! كان الممثل واتكشف في المهمة ${st.lastResult.missionsPlayed}`
+      : `🎭 ${nameOf(st.actorId)} كان الممثل ونجا من الـ4 مهمات (+200)`;
+    $('pretendStatusHost').textContent = status;
+    let lines = [];
+    if (st.lastVote && !revealed) {
+      lines = st.players.map(p =>
+        `<li>${p.id === st.lastVote.accusedId ? '❌' : '🧍'} <b>${esc(p.name)}</b> — ${st.lastVote.counts[p.id] || 0} صوت في المهمة ${st.lastVote.missionNumber}</li>`);
+    } else if (revealed && st.lastResult) {
+      lines = st.players.map(p =>
+        `<li>${p.id === st.actorId ? '🎭' : '🧍'} <b>${esc(p.name)}</b>${st.lastResult.correctVoters.includes(p.id) ? ' · صوّت صح +50 ✅' : ''}</li>`);
+    } else {
+      lines = st.players.map(p =>
+        `<li>${st.phase === 'card' ? (st.readyIds.includes(p.id) ? '✅ جاهز' : '⏳ لسه') : st.phase === 'vote' ? (st.votedIds.includes(p.id) ? '🗳️ صوّت' : '⏳ لسه') : '🧍'} ${esc(p.name)}</li>`);
+    }
+    const hist = (st.history || []).slice().reverse().map(h =>
+      `<li>جولة ${h.round} · ${h.caught ? '🚨 انكشف' : '🎭 نجا'} <b>${esc(h.actorName)}</b> (${h.missionsPlayed} مهمات)<br>🃏 ${h.missions.map(m => `«${esc(m)}»`).join(' · ')}</li>`);
+    $('pretendReportHost').innerHTML = [...lines, ...hist].join('');
+    $('pretendLogHost').innerHTML = (st.log || []).slice().reverse().map(l => `<li>${esc(l)}</li>`).join('');
+  },
+  // ---------- «أتوبيس كومبليت»: letter + fields + table ----------
+  busTimerInt: null,
+  renderBus(st) {
+    this.show('hostBus');
+    const nameOf = id => (st.players.find(p => p.id === id) || {}).name || '';
+    $('busBanner').textContent = st.phase === 'matchOver'
+      ? (st.matchWinnerId ? `👑 ${nameOf(st.matchWinnerId)} كسب أتوبيس كومبليت!` : '🤝 تعادل على القمة')
+      : `🚌 أتوبيس كومبليت — جولة ${st.round} من ${st.totalRounds} · الحرف «${st.letter}»`;
+    $('busBanner').className = 'big-banner' + (st.phase === 'matchOver' ? ' win-town' : ' day');
+    clearInterval(this.busTimerInt);
+    const tEl = $('busTimerHost');
+    if (st.timerEndsAt && st.phase === 'writing') {
+      const offset = (st.serverNow || Date.now()) - Date.now();
+      const tick = () => {
+        const left = Math.max(0, st.timerEndsAt - (Date.now() + offset));
+        const sec = Math.ceil(left / 1000);
+        tEl.textContent = `⏰ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+        if (left <= 0) clearInterval(this.busTimerInt);
+      };
+      tick(); this.busTimerInt = setInterval(tick, 200);
+    } else if (st.timerPausedMs != null) {
+      const sec = Math.ceil(st.timerPausedMs / 1000);
+      tEl.textContent = `⏸️ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    } else tEl.textContent = '';
+    $('busBoardHost').innerHTML = '<div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">' +
+      st.players.map(p => `<div style="flex:1 1 22%;text-align:center;background:rgba(255,255,255,.06);border:3px solid ${p.id === st.stopperId && st.phase !== 'writing' ? '#ffb300' : 'rgba(255,255,255,.14)'};border-radius:18px;padding:14px">
+        <div style="font-size:26px;font-weight:900">🧍 ${esc(p.name)}${st.phase === 'writing' && st.submittedIds.includes(p.id) ? ' ✍️' : ''}${p.id === st.stopperId && st.phase !== 'writing' ? ' 🚌' : ''}</div>
+        <div style="font-size:56px;font-weight:900;line-height:1.1">${p.score}</div>
+        <div style="font-size:16px;opacity:.85">🏆 جولات ×${p.roundWins} · 🚌 وقّف ×${p.stops}</div></div>`).join('') + '</div>';
+    let status = '';
+    if (st.phase === 'writing') status = `✍️ الحرف «${st.letter}» — ${st.fields.map(f => f.label).join(' · ')}`;
+    else if (st.phase === 'review') status = '👀 مراجعة واعتراضات — أغلبية الاعتراضات ترفض الإجابة';
+    else if (st.phase === 'reveal') status = '🏁 النقط اتحسبت — فريدة 10، مكررة 5، غلط 0';
+    $('busStatusHost').textContent = status;
+    let lines = [];
+    if (['review', 'reveal', 'matchOver'].includes(st.phase) && Object.keys(st.answers).length) {
+      lines = ['<li style="list-style:none;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:19px;text-align:center"><tr><th style="border:1px solid rgba(255,255,255,.25);padding:8px">اللاعب</th>' +
+        st.fields.map(f => `<th style="border:1px solid rgba(255,255,255,.25);padding:8px">${esc(f.label)}</th>`).join('') +
+        (st.breakdown ? '<th style="border:1px solid rgba(255,255,255,.25);padding:8px">الجولة</th>' : '') + '</tr>' +
+        st.players.map(p => '<tr><td style="border:1px solid rgba(255,255,255,.25);padding:8px"><b>' + esc(p.name) + '</b>' + (p.id === st.stopperId ? ' 🚌' : '') + '</td>' +
+          st.fields.map(f => {
+            const text = (st.answers[p.id] || {})[f.id] || '';
+            const valid = st.validity[p.id] && st.validity[p.id][f.id];
+            const pts = st.breakdown && st.breakdown[p.id] ? st.breakdown[p.id][f.id] : null;
+            return `<td style="border:1px solid rgba(255,255,255,.25);padding:8px">${valid ? '✅' : '❌'} ${esc(text || '—')}${pts != null ? ` <b>(${pts})</b>` : ''}</td>`;
+          }).join('') +
+          (st.breakdown && st.breakdown[p.id] ? `<td style="border:1px solid rgba(255,255,255,.25);padding:8px"><b>${st.breakdown[p.id].total}</b></td>` : '') +
+          '</tr>').join('') + '</table></li>'];
+    }
+    const hist = (st.history || []).slice().reverse().map(h =>
+      `<li>جولة ${h.round} · حرف «${esc(h.letter)}»${h.stopperName ? ` · وقّفها ${esc(h.stopperName)} 🚌` : ''}<br>${h.totals.map(t => `${esc(t.name)}: ${t.total}`).join(' · ')}</li>`);
+    $('busReportHost').innerHTML = [...lines, ...hist].join('');
+    $('busLogHost').innerHTML = (st.log || []).slice().reverse().map(l => `<li>${esc(l)}</li>`).join('');
   },
 };
 

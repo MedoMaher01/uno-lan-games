@@ -1,7 +1,7 @@
 {
   "name": "uno-lan-games",
   "version": "1.0.0",
-  "description": "LAN multiplayer games: UNO + Mafia + Domino + Guessing game (20 categories, 2722 local pictures) + Hot Seat (Who Said It / You're Out) + Drop a Card (نزّل كارت لو عليك) + لا تنكشف (Don't Get Exposed, 200 Arabic question pairs). 100% offline over Wi-Fi/Hotspot.",
+  "description": "LAN multiplayer games: UNO + Mafia + Domino + Guessing game (20 categories, 2722 local pictures) + Hot Seat (Who Said It / You're Out) + Drop a Card (نزّل كارت لو عليك) + لا تنكشف (Don't Get Exposed, 200 Arabic question pairs) + إنسايت Insight (classic/blackout+battle, 160 Arabic questions) + غمزة Wink Murder + الرسام الدخيل Fake Artist (192 Arabic drawable words, shared canvas, limited ink) + أتوبيس كومبليت (اسم حيوان جماد) + الكل ضد الكل All vs All (260 Arabic trivia questions, 10 categories, speed scoring) + ممنوع تجاوب متلي Don't Answer Like Me (164 Arabic challenges, forbidden answer, unique +100 / duplicate +25) + عامل حالك Act Like You Know (secret mission card, one actor who must copy the others, synced countdown, up to 4 missions, 150 Arabic missions in 5 answer types). 100% offline over Wi-Fi/Hotspot.",
   "type": "commonjs",
   "main": "server/server.js",
   "scripts": {

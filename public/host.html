@@ -159,6 +159,21 @@
   }
   #qrCorner .qr-img svg { width: 104px; height: 104px; background: #fff; border-radius: 8px; display: block; }
   #qrCorner .qr-cap { font-size: 13px; font-weight: 900; color: #eceff1; letter-spacing: 2px; margin-top: 3px; }
+
+  /* ---------- UI polish: grouped game picker, focus/hover, big screens ---------- */
+  #hostMain { max-width: 1440px; margin: 0 auto; }
+  .hbtn { transition: transform .15s ease, filter .15s ease, box-shadow .15s ease; min-height: 52px; }
+  .hbtn:active { transform: scale(.97); }
+  .hbtn:focus-visible, .conn input:focus-visible { outline: 3px solid #ffd54f; outline-offset: 2px; }
+  @media (hover: hover) { .hbtn:hover { filter: brightness(1.15); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.4); } }
+  .host-game-cats { display: grid; gap: 22px; max-width: 1100px; margin: 0 auto 26px; text-align: start; }
+  .host-cat-title { font-size: 22px; font-weight: 900; margin-bottom: 10px; }
+  .host-game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .game-pick { font-size: 23px; padding: 20px 16px; border-radius: 16px; background: linear-gradient(135deg, #2e7d32, #1b5e20); box-shadow: 0 8px 20px rgba(0,0,0,.35); }
+  .big-banner, .announce { box-shadow: 0 12px 32px rgba(0,0,0,.35); }
+  .log-list li { line-height: 1.6; }
+  .waiting .code { color: #ffd54f; }
+  @media (prefers-reduced-motion: reduce) { .hbtn { transition: none; } }
 </style>
 </head>
 <body>
@@ -177,14 +192,41 @@
   <div class="waiting" id="waitingView">
     <div style="font-size:30px;font-weight:900;margin-bottom:12px">🎬 افتح الغرفة من الشاشة دي على طول</div>
     <div style="font-size:19px;margin-bottom:16px">اختار اللعبة والغرفة هتتفتح هنا كشاشة عرض بس (مش لاعب) —<br>اللاعبين يدخلوا من موبايلاتهم بالـ QR أو الكود، وانت تتحكم في البداية من هنا.</div>
-    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:26px">
-      <button class="hbtn" data-create-game="guess" style="font-size:24px;padding:16px 26px">🖼️ تخمين</button>
-      <button class="hbtn" data-create-game="hotseat" style="font-size:24px;padding:16px 26px">🔥 الكرسي السخن</button>
-      <button class="hbtn" data-create-game="uno" style="font-size:24px;padding:16px 26px">🃏 UNO</button>
-      <button class="hbtn" data-create-game="domino" style="font-size:24px;padding:16px 26px">🁢 دومينو</button>
-      <button class="hbtn" data-create-game="mafia" style="font-size:24px;padding:16px 26px">🌙 مافيا</button>
-      <button class="hbtn" data-create-game="dropcard" style="font-size:24px;padding:16px 26px">🃏 نزّل كارت لو عليك</button>
-      <button class="hbtn" data-create-game="hidden" style="font-size:24px;padding:16px 26px">🕵️ لا تنكشف</button>
+    <div class="host-game-cats">
+      <div class="host-cat">
+        <h2 class="host-cat-title">🏆 كلاسيكيات الطاولة</h2>
+        <div class="host-game-grid">
+        <button class="hbtn game-pick" data-create-game="uno">🃏 UNO</button>
+        <button class="hbtn game-pick" data-create-game="mafia">🌙 مافيا</button>
+        <button class="hbtn game-pick" data-create-game="domino">🁢 دومينو</button>
+        </div>
+      </div>
+      <div class="host-cat">
+        <h2 class="host-cat-title">🕵️ تخمين وخداع</h2>
+        <div class="host-game-grid">
+        <button class="hbtn game-pick" data-create-game="guess">🖼️ تخمين</button>
+        <button class="hbtn game-pick" data-create-game="hotseat">🔥 الكرسي السخن</button>
+        <button class="hbtn game-pick" data-create-game="hidden">🕵️ لا تنكشف</button>
+        <button class="hbtn game-pick" data-create-game="wink">😉 غمزة</button>
+        <button class="hbtn game-pick" data-create-game="imposter">🎨 الرسام الدخيل</button>
+        <button class="hbtn game-pick" data-create-game="pretend">🎭 عامل حالك</button>
+        </div>
+      </div>
+      <div class="host-cat">
+        <h2 class="host-cat-title">⚡ أسئلة وسرعة</h2>
+        <div class="host-game-grid">
+        <button class="hbtn game-pick" data-create-game="bus">🚌 أتوبيس كومبليت</button>
+        <button class="hbtn game-pick" data-create-game="arena">⚔️ الكل ضد الكل</button>
+        <button class="hbtn game-pick" data-create-game="forbidden">🚫 ممنوع تجاوب متلي</button>
+        </div>
+      </div>
+      <div class="host-cat">
+        <h2 class="host-cat-title">💬 جمعات وحكايات</h2>
+        <div class="host-game-grid">
+        <button class="hbtn game-pick" data-create-game="dropcard">🃏 نزّل كارت لو عليك</button>
+        <button class="hbtn game-pick" data-create-game="insight">💡 إنسايت</button>
+        </div>
+      </div>
     </div>
     <div style="font-size:19px">أو اكتب كود غرفة اتعملت من موبايل واضغط «اتصال بالغرفة» فوق لعرضها هنا.</div>
   </div>
@@ -280,7 +322,70 @@
     <ul class="log-list" id="hiddenReportHost"></ul>
     <ul class="log-list" id="hiddenLogHost"></ul>
   </section>
-  <section id="hostDomino" class="hidden" dir="rtl" lang="ar">
+  <section id="hostInsight" class="hidden" dir="rtl" lang="ar">
+    <div class="big-banner" id="insightBanner">💡 إنسايت — Insight</div>
+    <div id="insightTimerHost" style="text-align:center;font-size:64px;font-weight:900;color:#ff5252"></div>
+    <div id="insightBoardHost"></div>
+    <div id="insightStatusHost" style="text-align:center;font-size:28px;font-weight:800;margin:14px 0;line-height:1.5"></div>
+    <ul class="log-list" id="insightReportHost"></ul>
+    <ul class="log-list" id="insightLogHost"></ul>
+  </section>
+  <section id="hostWink" class="hidden" dir="rtl" lang="ar">
+    <div class="big-banner" id="winkBanner">😉 غمزة — القاتل الغمّاز</div>
+    <div id="winkTimerHost" style="text-align:center;font-size:64px;font-weight:900;color:#ff5252"></div>
+    <div id="winkBoardHost"></div>
+    <div id="winkStatusHost" style="text-align:center;font-size:28px;font-weight:800;margin:14px 0;line-height:1.5"></div>
+    <ul class="log-list" id="winkReportHost"></ul>
+    <ul class="log-list" id="winkLogHost"></ul>
+  </section>
+  <section id="hostBus" class="hidden" dir="rtl" lang="ar">
+        <div class="big-banner" id="busBanner">🚌 أتوبيس كومبليت — اسم حيوان جماد</div>
+        <div id="busTimerHost" style="text-align:center;font-size:64px;font-weight:900;color:#ff5252"></div>
+        <div id="busBoardHost"></div>
+        <div id="busStatusHost" style="text-align:center;font-size:28px;font-weight:800;margin:14px 0;line-height:1.5"></div>
+        <ul class="log-list" id="busReportHost"></ul>
+        <ul class="log-list" id="busLogHost"></ul>
+      </section>
+  <!-- الرسام الدخيل host view: category + shared canvas ONLY, never the word -->
+  <section id="hostImposter" class="hidden" dir="rtl" lang="ar">
+    <div class="big-banner" id="imposterBanner">🎨 الرسام الدخيل</div>
+    <div id="imposterTimerHost" style="text-align:center;font-size:64px;font-weight:900;color:#ff5252"></div>
+    <div id="imposterBoardHost"></div>
+    <div id="imposterStatusHost" style="text-align:center;font-size:28px;font-weight:800;margin:14px 0;line-height:1.5"></div>
+    <div style="text-align:center">
+      <canvas id="imposterCanvasHost" width="1000" height="750" style="width:min(920px,94vw);aspect-ratio:4/3;background:#fffdf5;border:3px solid rgba(255,255,255,.3);border-radius:18px"></canvas>
+    </div>
+    <ul class="log-list" id="imposterReportHost"></ul>
+    <ul class="log-list" id="imposterLogHost"></ul>
+  </section>
+  <!-- الكل ضد الكل host view: question + live ranking, answer secret until reveal -->
+  <section id="hostArena" class="hidden" dir="rtl" lang="ar">
+    <div class="big-banner" id="arenaBanner">⚔️ الكل ضد الكل</div>
+    <div id="arenaTimerHost" style="text-align:center;font-size:64px;font-weight:900;color:#ff5252"></div>
+    <div id="arenaBoardHost"></div>
+    <div id="arenaStatusHost" style="text-align:center;font-size:34px;font-weight:900;margin:14px 0;line-height:1.5"></div>
+    <ul class="log-list" id="arenaReportHost"></ul>
+    <ul class="log-list" id="arenaLogHost"></ul>
+  </section>
+  <!-- ممنوع تجاوب متلي host view: challenge + forbidden + live ranking -->
+  <section id="hostForbidden" class="hidden" dir="rtl" lang="ar">
+    <div class="big-banner" id="forbiddenBanner">🚫 ممنوع تجاوب متلي</div>
+    <div id="forbiddenTimerHost" style="text-align:center;font-size:64px;font-weight:900;color:#ff5252"></div>
+    <div id="forbiddenBoardHost"></div>
+    <div id="forbiddenStatusHost" style="text-align:center;font-size:34px;font-weight:900;margin:14px 0;line-height:1.5"></div>
+    <ul class="log-list" id="forbiddenReportHost"></ul>
+    <ul class="log-list" id="forbiddenLogHost"></ul>
+  </section>
+  <!-- عامل حالك host view: countdown + vote tally ONLY, never the actor/mission before performing -->
+  <section id="hostPretend" class="hidden" dir="rtl" lang="ar">
+    <div class="big-banner" id="pretendBanner">🎭 عامل حالك</div>
+    <div id="pretendTimerHost" style="text-align:center;font-size:64px;font-weight:900;color:#ff5252"></div>
+    <div id="pretendBoardHost"></div>
+    <div id="pretendStatusHost" style="text-align:center;font-size:34px;font-weight:900;margin:14px 0;line-height:1.5"></div>
+    <ul class="log-list" id="pretendReportHost"></ul>
+    <ul class="log-list" id="pretendLogHost"></ul>
+  </section>
+      <section id="hostDomino" class="hidden" dir="rtl" lang="ar">
     <div class="big-banner" id="dominoBanner">🁢 الدومينو المصري</div>
     <div class="dom-ends-row" id="dominoEndsHost"></div>
     <div class="dom-chain-wrap"><div class="dom-chain" id="dominoChainHost"></div></div>

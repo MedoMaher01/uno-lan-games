@@ -738,6 +738,546 @@ class Client {
   await sleep(350);
   check(hdDisp.lastLobby && hdDisp.lastLobby.inGame === false, 'display returned hidden room to lobby');
 
+  // ---------- Insight (إنسايت) flow ----------
+  console.log('Insight (إنسايت) flow:');
+  check(indexHtml.includes('createInsightBtn') && indexHtml.includes('screen-insight'),
+    'home has Insight create button + screen');
+  check(hostHtml.includes('data-create-game="insight"') && hostHtml.includes('hostInsight'),
+    'host display can create an Insight room + has its report view');
+  const inDisp = new Client('INDisplay'); await inDisp.connect();
+  inDisp.send({ type: 'displayCreate', game: 'insight' });
+  await inDisp.waitFor(m => m.type === 'displayCreated', 3000, 'insight displayCreated');
+  const inPlayers = [];
+  for (const nm of ['مارو', 'يوسف', 'عمر', 'كريم']) {
+    const c = new Client(nm); await c.connect();
+    c.send({ type: 'join', code: inDisp.code, name: nm, role: 'player' });
+    await c.waitFor(m => m.type === 'joined', 3000, 'insight join ' + nm);
+    inPlayers.push(c);
+  }
+  inDisp.send({ type: 'displaySetOptions', options: { flow: 'blackout', category: 'spicy', totalRounds: 1, answerSeconds: 0, pickSeconds: 0 } });
+  await sleep(250);
+  check(inDisp.lastLobby.options.flow === 'blackout' && inDisp.lastLobby.options.category === 'spicy',
+    'display set insight options (blackout, spicy, 1 round)');
+  inDisp.send({ type: 'displayStart' });
+  await inPlayers[0].waitFor(m => m.type === 'state' && m.state.game === 'insight', 3000, 'insight state');
+  await sleep(300);
+  const inSubject = inPlayers.find(c => c.playerId === inDisp.lastState.subjectId);
+  check(!!inSubject && inDisp.lastState.question.includes(inSubject.name),
+    'question about the chosen player on host screen');
+  inSubject.action('answer', { text: 'أنا المختار' });
+  const inLockErr = await inSubject.waitFor(m => m.type === 'error' && /متجاوبش/.test(m.message), 3000, 'blackout chooser cannot answer').catch(() => null);
+  check(!!inLockErr, 'blackout chooser cannot answer');
+  for (const c of inPlayers.filter(x => x !== inSubject)) c.action('answer', { text: 'إجابة ' + c.name });
+  await sleep(350);
+  check(inSubject.lastState.phase === 'pick' && inDisp.lastState.anonymousAnswers.length === 3
+    && Object.keys(inDisp.lastState.answers).length === 0,
+    'anonymous answers for picking, authors hidden');
+  inSubject.action('pick', { key: 0 });
+  await sleep(350);
+  check(inPlayers[0].lastState.phase === 'wheel' && !!inDisp.lastState.wheel
+    && !!inDisp.lastState.wheel.punishment,
+    'punishment wheel landed after the pick');
+  const inWinner = inPlayers.find(c => c.playerId === inDisp.lastState.pickedId);
+  check(inWinner && inDisp.lastState.players.find(p => p.id === inWinner.playerId).score === 100
+    && inDisp.lastState.wheel.targetId !== inWinner.playerId,
+    'picked author +100, winner not punished');
+  inDisp.send({ type: 'displayNextRound' }); // wheel -> match over (1 round)
+  await sleep(350);
+  check(inPlayers[0].lastState.phase === 'matchOver', 'insight match over after the only round');
+  inDisp.send({ type: 'displayBackToLobby' });
+  await sleep(350);
+  check(inDisp.lastLobby && inDisp.lastLobby.inGame === false, 'display returned insight room to lobby');
+
+  // ---------- «غمزة» flow ----------
+  console.log('Wink (غمزة) flow:');
+  check(indexHtml.includes('createWinkBtn') && indexHtml.includes('screen-wink'),
+    'home has غمزة create button + screen');
+  check(hostHtml.includes('data-create-game="wink"') && hostHtml.includes('hostWink'),
+    'host display can create a غمزة room + has its report view');
+  const wkDisp = new Client('WKDisplay'); await wkDisp.connect();
+  wkDisp.send({ type: 'displayCreate', game: 'wink' });
+  await wkDisp.waitFor(m => m.type === 'displayCreated', 3000, 'wink displayCreated');
+  const wkPlayers = [];
+  for (const nm of ['مارو', 'يوسف', 'عمر', 'كريم', 'سارة', 'نور']) {
+    const c = new Client(nm); await c.connect();
+    c.send({ type: 'join', code: wkDisp.code, name: nm, role: 'player' });
+    await c.waitFor(m => m.type === 'joined', 3000, 'wink join ' + nm);
+    wkPlayers.push(c);
+  }
+  wkDisp.send({ type: 'displaySetOptions', options: { totalRounds: 1, killerCount: 1, detective: true, roundSeconds: 0 } });
+  await sleep(250);
+  check(wkDisp.lastLobby.options.detective === true, 'display set wink options (detective on, 1 round)');
+  wkDisp.send({ type: 'displayStart' });
+  await wkPlayers[0].waitFor(m => m.type === 'state' && m.state.game === 'wink', 3000, 'wink state');
+  await sleep(300);
+  const wkKiller = wkPlayers.find(c => c.lastState.yourRole === 'killer');
+  const wkDet = wkPlayers.find(c => c.lastState.yourRole === 'detective');
+  check(!!wkKiller && !!wkDet, 'secret killer + detective roles on phones');
+  check(wkDisp.lastState.players.every(p => p.gameRole === null),
+    'roles never reach the host screen');
+  const wkVictim = wkPlayers.find(c => c !== wkKiller && c !== wkDet);
+  wkVictim.action('die');
+  await sleep(300);
+  check(wkDisp.lastState.players.find(p => p.id === wkVictim.playerId).alive === false
+    && wkDisp.lastState.aliveCount === 5, 'victim announced own death, host screen shows it');
+  const wkAccuser = wkPlayers.find(c => c !== wkKiller && c !== wkVictim && c.lastState.youAlive);
+  wkAccuser.action('accuse', { targetId: wkKiller.playerId });
+  await sleep(350);
+  check(wkPlayers[0].lastState.phase === 'reveal' && wkPlayers[0].lastState.lastResult.winner === 'innocents',
+    'correct accusation exposed the killer, innocents win');
+  check(wkDisp.lastState.players.find(p => p.id === wkKiller.playerId).gameRole === 'killer',
+    'killer role revealed on host screen after round');
+  check(wkDisp.lastState.players.find(p => p.id === wkAccuser.playerId).score === 150,
+    'accuser scored +50 catch +100 alive');
+  wkDisp.send({ type: 'displayNextRound' }); // reveal -> match over (1 round)
+  await sleep(350);
+  check(wkPlayers[0].lastState.phase === 'matchOver', 'wink match over after the only round');
+  wkDisp.send({ type: 'displayBackToLobby' });
+  await sleep(350);
+  check(wkDisp.lastLobby && wkDisp.lastLobby.inGame === false, 'display returned wink room to lobby');
+
+  // ---------- «أتوبيس كومبليت» flow ----------
+  console.log('Bus (أتوبيس كومبليت) flow:');
+  check(indexHtml.includes('createBusBtn') && indexHtml.includes('screen-bus'),
+    'home has أتوبيس كومبليت create button + screen');
+  check(hostHtml.includes('data-create-game="bus"') && hostHtml.includes('hostBus'),
+    'host display can create a bus room + has its report view');
+  const bsDisp = new Client('BSDisplay'); await bsDisp.connect();
+  bsDisp.send({ type: 'displayCreate', game: 'bus' });
+  await bsDisp.waitFor(m => m.type === 'displayCreated', 3000, 'bus displayCreated');
+  const bsPlayers = [];
+  for (const nm of ['مارو', 'يوسف', 'عمر']) {
+    const c = new Client(nm); await c.connect();
+    c.send({ type: 'join', code: bsDisp.code, name: nm, role: 'player' });
+    await c.waitFor(m => m.type === 'joined', 3000, 'bus join ' + nm);
+    bsPlayers.push(c);
+  }
+  bsDisp.send({ type: 'displaySetOptions', options: { totalRounds: 1, writingSeconds: 0, letter: 'م', fields: {}, customField: '' } });
+  await sleep(250);
+  check(bsDisp.lastLobby.options.letter === 'م', 'display set bus options (letter م, 1 round)');
+  bsDisp.send({ type: 'displayStart' });
+  await bsPlayers[0].waitFor(m => m.type === 'state' && m.state.game === 'bus', 3000, 'bus state');
+  await sleep(300);
+  check(bsDisp.lastState.letter === 'م' && bsDisp.lastState.fields.length === 8,
+    'letter م + 8 fields on host screen');
+  const bsFull = boy => ({ boy, girl: 'مريم', animal: 'ماعز', plant: 'مانجو', object: 'مكتب', country: 'مصر', food: 'ملوخية', job: 'مهندس' });
+  bsPlayers[0].action('submit', { answers: bsFull('محمد') });
+  bsPlayers[1].action('submit', { answers: bsFull('محمود') });
+  await sleep(250);
+  check(Object.keys(bsDisp.lastState.answers).length === 0, 'answers hidden while writing');
+  bsPlayers[2].action('stop', { answers: { boy: 'مصطفى', girl: 'سارة', animal: '', plant: 'موز', object: 'مراية', country: 'المغرب', food: 'مسقعة', job: 'محامي' } });
+  await sleep(350);
+  check(bsPlayers[0].lastState.phase === 'review' && bsDisp.lastState.stopperId === bsPlayers[2].playerId,
+    'أتوبيس كومبليت stopped the round, review phase');
+  bsPlayers[0].action('object', { targetId: bsPlayers[1].playerId, field: 'animal' });
+  bsPlayers[2].action('object', { targetId: bsPlayers[1].playerId, field: 'animal' });
+  await sleep(300);
+  check(bsDisp.lastState.validity[bsPlayers[1].playerId].animal === false,
+    'majority objection rejected the answer');
+  bsDisp.send({ type: 'displayNextRound' }); // review -> score
+  await sleep(350);
+  check(bsPlayers[0].lastState.phase === 'reveal'
+    && bsDisp.lastState.breakdown[bsPlayers[0].playerId].total === 50
+    && bsDisp.lastState.breakdown[bsPlayers[2].playerId].total === 50,
+    'scoring: unique 10 / duplicate 5 / wrong 0 / stopper penalty');
+  bsDisp.send({ type: 'displayNextRound' }); // reveal -> match over (1 round)
+  await sleep(350);
+  check(bsPlayers[0].lastState.phase === 'matchOver', 'bus match over after the only round');
+  bsDisp.send({ type: 'displayBackToLobby' });
+  await sleep(350);
+  check(bsDisp.lastLobby && bsDisp.lastLobby.inGame === false, 'display returned bus room to lobby');
+
+  // ---------- «الرسام الدخيل» flow ----------
+  console.log('Imposter (الرسام الدخيل) flow:');
+  check(indexHtml.includes('createImposterBtn') && indexHtml.includes('screen-imposter') && indexHtml.includes('imposterCanvas'),
+    'home has الرسام الدخيل create button + screen + canvas');
+  check(hostHtml.includes('data-create-game="imposter"') && hostHtml.includes('hostImposter') && hostHtml.includes('imposterCanvasHost'),
+    'host display can create a الرسام الدخيل room + has its canvas view');
+  const imDisp = new Client('IMDisplay'); await imDisp.connect();
+  imDisp.send({ type: 'displayCreate', game: 'imposter' });
+  await imDisp.waitFor(m => m.type === 'displayCreated', 3000, 'imposter displayCreated');
+  const imPlayers = [];
+  for (const nm of ['مارو', 'يوسف', 'عمر', 'كريم']) {
+    const c = new Client(nm); await c.connect();
+    c.send({ type: 'join', code: imDisp.code, name: nm, role: 'player' });
+    await c.waitFor(m => m.type === 'joined', 3000, 'imposter join ' + nm);
+    imPlayers.push(c);
+  }
+  imDisp.send({ type: 'displaySetOptions', options: { totalRounds: 1, category: 'animals', drawSeconds: 0, voteSeconds: 0 } });
+  await sleep(250);
+  check(imDisp.lastLobby.options.category === 'animals' && (imDisp.lastLobby.imposterCategories || []).length >= 7,
+    'display set imposter options (animals, 1 round) + categories listed');
+  imDisp.send({ type: 'displayStart' });
+  await imPlayers[0].waitFor(m => m.type === 'state' && m.state.game === 'imposter', 3000, 'imposter state');
+  await sleep(300);
+  const imImp = imPlayers.find(c => c.lastState.isImposter);
+  const imWord = (imPlayers.find(c => c !== imImp) || {}).lastState.yourWord;
+  check(!!imImp && !!imWord && imImp.lastState.yourWord === null,
+    'secret word on phones, imposter sees ؟ (null)');
+  check(imPlayers.filter(c => c !== imImp).every(c => c.lastState.yourWord === imWord),
+    'everyone else got the same word');
+  check(imDisp.lastState.word === null && imDisp.lastState.imposterId === null
+    && !JSON.stringify(imDisp.lastState).includes(imWord),
+    'word + imposter never reach the host screen');
+  // Drawing: only the current drawer; segments stream live to all + display.
+  const imDrawer = imPlayers.find(c => c.playerId === imDisp.lastState.turnId);
+  const imOther = imPlayers.find(c => c !== imDrawer);
+  imOther.clear();
+  imOther.action('stroke', { points: [[0, 0], [100, 0]], start: true });
+  const imTurnErr = await imOther.waitFor(m => m.type === 'error' && /مش دورك/.test(m.message), 3000, 'not your turn').catch(() => null);
+  check(!!imTurnErr, 'non-drawer cannot draw');
+  imOther.clear(); imDisp.clear();
+  imDrawer.action('stroke', { points: [[100, 100], [300, 100], [300, 300]], start: true });
+  const imSeg = await imOther.waitFor(m => m.type === 'events' && m.events.some(e => e.type === 'imposterStroke'), 3000, 'live stroke event').catch(() => null);
+  check(!!imSeg, 'stroke segment streamed live to other phones');
+  const imSegHost = await imDisp.waitFor(m => m.type === 'events' && m.events.some(e => e.type === 'imposterStroke'), 3000, 'live stroke on host').catch(() => null);
+  check(!!imSegHost && imSegHost.events.find(e => e.type === 'imposterStroke').inkLeft < imDisp.lastState.inkTotal,
+    'stroke segment + ink left streamed to the host screen');
+  // Finish both drawing cycles (4 players x 2), then vote the imposter out.
+  for (let i = 0; i < 16 && imDisp.lastState.phase === 'draw'; i++) {
+    const d = imPlayers.find(c => c.playerId === imDisp.lastState.turnId);
+    if (!d) break;
+    d.action('endTurn');
+    await sleep(180);
+  }
+  check(imDisp.lastState.phase === 'vote' && imDisp.lastState.strokes.length >= 1,
+    'two drawing cycles done, canvas kept, voting started');
+  for (const c of imPlayers.filter(x => x !== imImp)) c.action('vote', { targetId: imImp.playerId });
+  imImp.action('vote', { targetId: imPlayers.find(x => x !== imImp).playerId });
+  await sleep(350);
+  check(imDisp.lastState.phase === 'finalGuess' && imDisp.lastState.imposterId === imImp.playerId
+    && imDisp.lastState.word === null,
+    'imposter caught: identity public, word still secret for the final guess');
+  check(imDisp.lastState.players.filter(p => p.id !== imImp.playerId).every(p => p.score === 50),
+    'correct voters +50');
+  imImp.action('guessWord', { text: imWord });
+  await sleep(350);
+  check(imDisp.lastState.phase === 'reveal' && imDisp.lastState.word === imWord
+    && imDisp.lastState.players.find(p => p.id === imImp.playerId).score === 100,
+    'final guess correct: imposter +100, word revealed');
+  imDisp.send({ type: 'displayNextRound' }); // reveal -> match over (1 round)
+  await sleep(350);
+  check(imPlayers[0].lastState.phase === 'matchOver', 'imposter match over after the only round');
+  imDisp.send({ type: 'displayBackToLobby' });
+  await sleep(350);
+  check(imDisp.lastLobby && imDisp.lastLobby.inGame === false, 'display returned imposter room to lobby');
+
+
+  // ---------- «الكل ضد الكل» flow ----------
+  console.log('Arena (الكل ضد الكل) flow:');
+  check(indexHtml.includes('createArenaBtn') && indexHtml.includes('screen-arena'),
+    'home has الكل ضد الكل create button + screen');
+  check(hostHtml.includes('data-create-game="arena"') && hostHtml.includes('hostArena'),
+    'host display can create a الكل ضد الكل room + has its view');
+  const arDisp = new Client('ARDisp'); await arDisp.connect();
+  arDisp.send({ type: 'displayCreate', game: 'arena' });
+  await arDisp.waitFor(m => m.type === 'displayCreated', 3000, 'arena displayCreated');
+  const arPlayers = [];
+  for (const nm of ['مارو', 'يوسف', 'عمر']) {
+    const c = new Client(nm); await c.connect();
+    c.send({ type: 'join', code: arDisp.code, name: nm, role: 'player' });
+    await c.waitFor(m => m.type === 'joined', 3000, 'arena join ' + nm);
+    arPlayers.push(c);
+  }
+  const arSpec = new Client('مشاهد'); await arSpec.connect();
+  arSpec.send({ type: 'join', code: arDisp.code, name: 'مشاهد', role: 'spectator' });
+  await arSpec.waitFor(m => m.type === 'joined', 3000, 'arena spectator join');
+  arDisp.send({ type: 'displaySetOptions', options: { categories: ['geography', 'science'], totalRounds: 2, answerSeconds: 30 } });
+  await sleep(250);
+  check(JSON.stringify(arDisp.lastLobby.options.categories) === JSON.stringify(['geography', 'science'])
+    && (arDisp.lastLobby.arenaCategories || []).length >= 9
+    && arDisp.lastLobby.arenaCategories.reduce((sum, c) => sum + c.count, 0) >= 200,
+    'display set arena options (2 categories, 2 questions) + 200+ question bank listed');
+  arDisp.send({ type: 'displayStart' });
+  await arPlayers[0].waitFor(m => m.type === 'state' && m.state.game === 'arena', 3000, 'arena state');
+  await sleep(300);
+  const arQ = arDisp.lastState.question;
+  check(arPlayers.every(c => c.lastState.question === arQ), 'same question on every phone at once');
+  check(arDisp.lastState.answer === null && arPlayers.every(c => c.lastState.answer === null),
+    'correct answer secret on display + phones before reveal');
+  // The test harness knows the bank; the server never sent the answer.
+  const { BANK: ARENA_BANK } = require('../engine/arena.js');
+  const arEntry = [...ARENA_BANK.geography.questions, ...ARENA_BANK.science.questions]
+    .find(q => q[0] === arQ);
+  check(!!arEntry, 'question comes from the chosen categories only');
+  arSpec.clear();
+  arSpec.action('answer', { text: arEntry[1] });
+  const arSpecErr = await arSpec.waitFor(m => m.type === 'error' && /اللاعبين بس/.test(m.message), 3000, 'spectator cannot answer').catch(() => null);
+  check(!!arSpecErr, 'spectator cannot answer');
+  arPlayers[0].action('answer', { text: arEntry[1] });       // first correct
+  await sleep(1100);
+  arPlayers[1].action('answer', { text: arEntry[1] });       // second correct, ~1s later
+  await sleep(250);
+  arPlayers[2].action('answer', { text: 'إجابة غلط تماماً' });
+  await sleep(350);
+  check(arDisp.lastState.phase === 'reveal' && arDisp.lastState.answer === arEntry[1],
+    'all answered -> answer revealed on the display');
+  const arScore = id => arDisp.lastState.players.find(p => p.id === id).score;
+  check(arScore(arPlayers[0].playerId) === 1000, 'first correct answer +1000');
+  const arSecond = arScore(arPlayers[1].playerId);
+  check(arSecond >= 100 && arSecond < 1000, `second correct scores less by rank+delay (${arSecond})`);
+  check(arScore(arPlayers[2].playerId) === 0, 'wrong answer scores 0');
+  check(arDisp.lastState.players[0].id === arPlayers[0].playerId, 'live ranking puts the leader first');
+  arDisp.send({ type: 'displayNextRound' }); // reveal -> question 2
+  await sleep(350);
+  check(arDisp.lastState.phase === 'answer' && arDisp.lastState.round === 2, 'second question started');
+  for (const c of arPlayers) c.action('answer', { text: 'مش عارف' });
+  await sleep(350);
+  check(arDisp.lastState.phase === 'reveal' && arScore(arPlayers[0].playerId) === 1000,
+    'nobody correct: scores unchanged');
+  arDisp.send({ type: 'displayNextRound' }); // reveal -> match over (2 questions)
+  await sleep(350);
+  check(arPlayers[0].lastState.phase === 'matchOver'
+    && arPlayers[0].lastState.matchWinnerId === arPlayers[0].playerId,
+    'arena match over after the chosen questions, leader wins');
+  arDisp.send({ type: 'displayBackToLobby' });
+  await sleep(350);
+  check(arDisp.lastLobby && arDisp.lastLobby.inGame === false, 'display returned arena room to lobby');
+
+  // ---------- «ممنوع تجاوب متلي» flow ----------
+  console.log('Forbidden (ممنوع تجاوب متلي) flow:');
+  check(indexHtml.includes('createForbiddenBtn') && indexHtml.includes('screen-forbidden'),
+    'home has ممنوع تجاوب متلي create button + screen');
+  check(hostHtml.includes('data-create-game="forbidden"') && hostHtml.includes('hostForbidden'),
+    'host display can create a ممنوع تجاوب متلي room + has its view');
+  const { CHALLENGES: FORBIDDEN_BANK } = require('../engine/forbidden.js');
+  const fbEntryOf = st => FORBIDDEN_BANK.find(c => c[0] === st.prompt);
+  const fbDisp = new Client('FBDisp'); await fbDisp.connect();
+  fbDisp.send({ type: 'displayCreate', game: 'forbidden' });
+  await fbDisp.waitFor(m => m.type === 'displayCreated', 3000, 'forbidden displayCreated');
+  const fbPlayers = [];
+  for (const nm of ['مارو', 'يوسف', 'عمر', 'سارة']) {
+    const c = new Client(nm); await c.connect();
+    c.send({ type: 'join', code: fbDisp.code, name: nm, role: 'player' });
+    await c.waitFor(m => m.type === 'joined', 3000, 'forbidden join ' + nm);
+    fbPlayers.push(c);
+  }
+  const fbSpec = new Client('مشاهد'); await fbSpec.connect();
+  fbSpec.send({ type: 'join', code: fbDisp.code, name: 'مشاهد', role: 'spectator' });
+  await fbSpec.waitFor(m => m.type === 'joined', 3000, 'forbidden spectator join');
+  fbDisp.send({ type: 'displaySetOptions', options: { totalRounds: 2, answerSeconds: 30 } });
+  await sleep(250);
+  check(fbDisp.lastLobby.options.totalRounds === 2 && fbDisp.lastLobby.forbiddenCount >= 150,
+    `display set forbidden options (2 challenges) + ${fbDisp.lastLobby.forbiddenCount}-challenge bank listed`);
+  fbDisp.send({ type: 'displayStart' });
+  await fbPlayers[0].waitFor(m => m.type === 'state' && m.state.game === 'forbidden', 3000, 'forbidden state');
+  await sleep(300);
+  const fbPrompt = fbDisp.lastState.prompt;
+  check(fbPlayers.every(c => c.lastState.prompt === fbPrompt && c.lastState.forbidden === fbDisp.lastState.forbidden),
+    'same challenge + forbidden answer on every phone at once');
+  const fbEntry = fbEntryOf(fbDisp.lastState);
+  const fbSecret = fbEntry && fbEntry[2].map(a => a.split('|')[0])
+    .find(a => !fbDisp.lastState.prompt.includes(a) && !fbDisp.lastState.forbidden.includes(a));
+  check(!!fbEntry && fbDisp.lastState.lastResult === null
+    && (!fbSecret || !JSON.stringify(fbDisp.lastState).includes(fbSecret)),
+    'accepted answers secret on the display before reveal');
+  fbSpec.clear();
+  fbSpec.action('answer', { text: fbEntry[2][0].split('|')[0] });
+  const fbSpecErr = await fbSpec.waitFor(m => m.type === 'error' && /اللاعبين بس/.test(m.message), 3000, 'spectator cannot answer').catch(() => null);
+  check(!!fbSpecErr, 'spectator cannot answer');
+  fbPlayers[0].action('answer', { text: fbEntry[2][0].split('|')[0] });   // unique, fastest
+  await sleep(200);
+  fbPlayers[1].action('answer', { text: fbEntry[2][1].split('|')[0] });   // duplicated…
+  await sleep(120);
+  fbPlayers[2].action('answer', { text: fbEntry[2][1].split('|')[0] });   // …with this one
+  await sleep(120);
+  fbPlayers[3].action('answer', { text: fbEntry[1].split('|')[0] });      // the forbidden answer
+  await sleep(350);
+  check(fbDisp.lastState.phase === 'reveal', 'all answered -> answers revealed on the display');
+  const fbScore = id => fbDisp.lastState.players.find(p => p.id === id).score;
+  check(fbScore(fbPlayers[0].playerId) === 150, 'unique correct +100 and fastest-unique bonus +50');
+  check(fbScore(fbPlayers[1].playerId) === 25 && fbScore(fbPlayers[2].playerId) === 25,
+    'duplicated correct answers +25 each (chosen rule)');
+  check(fbScore(fbPlayers[3].playerId) === 0, 'forbidden answer scores 0');
+  const fbRows = Object.fromEntries(fbDisp.lastState.lastResult.rows.map(r => [r.playerId, r]));
+  check(fbRows[fbPlayers[1].playerId].duplicateWith.includes('عمر')
+    && fbRows[fbPlayers[3].playerId].status === 'forbidden',
+    'reveal names who duplicated whom and who fell into the forbidden answer');
+  check(fbDisp.lastState.players[0].id === fbPlayers[0].playerId, 'live ranking puts the leader first');
+  fbDisp.send({ type: 'displayNextRound' }); // reveal -> challenge 2
+  await sleep(350);
+  check(fbDisp.lastState.phase === 'answer' && fbDisp.lastState.round === 2, 'second challenge started');
+  const fbEntry2 = fbEntryOf(fbDisp.lastState);
+  for (const c of fbPlayers) { c.action('answer', { text: fbEntry2[2][0].split('|')[0] }); await sleep(80); }
+  await sleep(350);
+  check(fbDisp.lastState.phase === 'reveal'
+    && fbPlayers.every(c => fbDisp.lastState.lastResult.rows.find(r => r.playerId === c.playerId).points === 25),
+    'everyone duplicated: +25 each, no unique bonus');
+  fbDisp.send({ type: 'displayNextRound' }); // reveal -> match over (2 challenges)
+  await sleep(350);
+  check(fbPlayers[0].lastState.phase === 'matchOver'
+    && fbPlayers[0].lastState.matchWinnerId === fbPlayers[0].playerId,
+    'forbidden match over after the chosen challenges, leader wins');
+  fbDisp.send({ type: 'displayBackToLobby' });
+  await sleep(350);
+  check(fbDisp.lastLobby && fbDisp.lastLobby.inGame === false, 'display returned forbidden room to lobby');
+
+  // Phone-hosted room: host accepts a near miss after the reveal.
+  const fbHost = new Client('FBHost'); await fbHost.connect();
+  fbHost.send({ type: 'create', game: 'forbidden', name: 'الهوست', role: 'player' });
+  await fbHost.waitFor(m => m.type === 'created', 3000, 'forbidden phone create');
+  const fbOthers = [];
+  for (const nm of ['ليلى', 'كريم']) {
+    const c = new Client(nm); await c.connect();
+    c.send({ type: 'join', code: fbHost.code, name: nm, role: 'player' });
+    await c.waitFor(m => m.type === 'joined', 3000, 'forbidden phone join ' + nm);
+    fbOthers.push(c);
+  }
+  fbHost.send({ type: 'setOptions', options: { totalRounds: 1, answerSeconds: 30 } });
+  await sleep(200);
+  fbHost.send({ type: 'start' });
+  await fbHost.waitFor(m => m.type === 'state' && m.state.game === 'forbidden', 3000, 'forbidden phone state');
+  await sleep(300);
+  const fbEntry3 = fbEntryOf(fbHost.lastState);
+  fbHost.action('answer', { text: 'إجابة قريبة مش في البنك' });       // wrong, earliest
+  await sleep(200);
+  fbOthers[0].action('answer', { text: fbEntry3[2][0].split('|')[0] });
+  await sleep(150);
+  fbOthers[1].action('answer', { text: fbEntry3[2][1].split('|')[0] });
+  await sleep(350);
+  check(fbHost.lastState.phase === 'reveal'
+    && fbHost.lastState.players.find(p => p.id === fbHost.playerId).score === 0,
+    'near miss scores 0 before host judging');
+  fbHost.action('hostAccept', { targetId: fbHost.playerId });
+  await sleep(350);
+  check(fbHost.lastState.players.find(p => p.id === fbHost.playerId).score === 150
+    && fbHost.lastState.players.find(p => p.id === fbOthers[0].playerId).score === 100,
+    'host accepted the near miss: points recomputed, bonus moved to the earliest unique');
+
+  // ---------- «عامل حالك» flow ----------
+  console.log('Pretend (عامل حالك) flow:');
+  check(indexHtml.includes('createPretendBtn') && indexHtml.includes('screen-pretend'),
+    'home has عامل حالك create button + screen');
+  check(hostHtml.includes('data-create-game="pretend"') && hostHtml.includes('hostPretend'),
+    'host display can create a عامل حالك room + has its view');
+  const ptDisp = new Client('PTDisp'); await ptDisp.connect();
+  ptDisp.send({ type: 'displayCreate', game: 'pretend' });
+  await ptDisp.waitFor(m => m.type === 'displayCreated', 3000, 'pretend displayCreated');
+  const ptPlayers = [];
+  for (const nm of ['مارو', 'يوسف', 'عمر', 'سارة', 'ليلى']) {
+    const c = new Client(nm); await c.connect();
+    c.send({ type: 'join', code: ptDisp.code, name: nm, role: 'player' });
+    await c.waitFor(m => m.type === 'joined', 3000, 'pretend join ' + nm);
+    ptPlayers.push(c);
+  }
+  const ptSpec = new Client('مشاهد'); await ptSpec.connect();
+  ptSpec.send({ type: 'join', code: ptDisp.code, name: 'مشاهد', role: 'spectator' });
+  await ptSpec.waitFor(m => m.type === 'joined', 3000, 'pretend spectator join');
+  ptDisp.send({ type: 'displaySetOptions', options: { totalRounds: 2, category: 'fingers', countdownSeconds: 1, performSeconds: 1, discussSeconds: 0, voteSeconds: 0 } });
+  await sleep(250);
+  const ptBankTotal = (ptDisp.lastLobby.pretendCategories || []).find(c => c.id === 'random');
+  check(ptDisp.lastLobby.options.category === 'fingers' && ptBankTotal && ptBankTotal.count === 150,
+    `display set pretend options (fingers type) + ${ptBankTotal && ptBankTotal.count}-mission bank listed`);
+  ptDisp.send({ type: 'displayStart' });
+  await ptPlayers[0].waitFor(m => m.type === 'state' && m.state.game === 'pretend', 3000, 'pretend state');
+  await sleep(300);
+  const ptActor = ptPlayers.find(c => c.lastState.youAreActor);
+  const ptOthers = ptPlayers.filter(c => c !== ptActor);
+  const ptMission = ptOthers[0].lastState.yourMission;
+  check(!!ptActor && ptOthers.every(c => c.lastState.yourMission === ptMission && !c.lastState.youAreActor),
+    'same secret mission on every phone except the actor');
+  check(ptActor.lastState.yourMission === null
+    && !JSON.stringify(ptActor.lastState).includes(ptMission),
+    'actor knows they are the actor but never sees the mission');
+  check(ptDisp.lastState.mission === null && ptDisp.lastState.actorId === null
+    && !JSON.stringify(ptDisp.lastState).includes(ptMission),
+    'mission + actor secret on the host display before performing');
+  check(ptSpec.lastState.yourMission === null && !ptSpec.lastState.youAreActor,
+    'spectator sees no mission card');
+  ptSpec.clear();
+  ptSpec.action('ready');
+  const ptSpecErr = await ptSpec.waitFor(m => m.type === 'error' && /اللاعبين بس/.test(m.message), 3000, 'spectator cannot ready').catch(() => null);
+  check(!!ptSpecErr, 'spectator cannot tap ready');
+  // Mission 1: all ready -> synced countdown -> perform -> mission revealed.
+  for (const c of ptPlayers) c.action('ready');
+  await ptDisp.waitFor(m => m.type === 'state' && m.state.game === 'pretend' && m.state.phase === 'countdown', 3000, 'pretend countdown');
+  check(!!ptDisp.lastState.timerEndsAt
+    && ptPlayers.every(c => c.lastState.timerEndsAt === ptDisp.lastState.timerEndsAt),
+    'synced countdown: one shared end time on phones + display');
+  await ptDisp.waitFor(m => m.type === 'state' && m.state.game === 'pretend' && m.state.phase === 'discuss' && m.state.missionNumber === 1, 5000, 'pretend discuss 1');
+  check(ptDisp.lastState.mission === ptMission && ptDisp.lastState.actorId === null,
+    'mission revealed to everyone after performing, actor still secret');
+  ptDisp.send({ type: 'displayNextRound' }); // discuss -> vote
+  await sleep(300);
+  check(ptDisp.lastState.phase === 'vote', 'display advanced discussion to the vote');
+  // Wrong accusation: the group accuses ptOthers[0]; only they read it right.
+  ptOthers[0].action('vote', { targetId: ptActor.playerId });
+  for (const c of [...ptOthers.slice(1), ptActor]) c.action('vote', { targetId: ptOthers[0].playerId });
+  await ptDisp.waitFor(m => m.type === 'state' && m.state.game === 'pretend' && m.state.phase === 'missed', 3000, 'pretend missed');
+  check(ptDisp.lastState.lastVote.accusedId === ptOthers[0].playerId
+    && ptDisp.lastState.actorId === null
+    && ptDisp.lastState.players.every(p => p.score === 0),
+    'wrong vote: accused named, actor + scores stay secret (no correct-vote leak)');
+  ptDisp.send({ type: 'displayNextRound' }); // missed -> mission 2, same actor
+  await sleep(350);
+  check(ptDisp.lastState.phase === 'card' && ptDisp.lastState.missionNumber === 2
+    && ptDisp.lastState.mission === null && ptActor.lastState.youAreActor
+    && ptOthers[0].lastState.yourMission !== ptMission,
+    'new mission card, same actor, secret again');
+  // Mission 2: caught this time.
+  for (const c of ptPlayers) c.action('ready');
+  await ptDisp.waitFor(m => m.type === 'state' && m.state.game === 'pretend' && m.state.phase === 'discuss' && m.state.missionNumber === 2, 6000, 'pretend discuss 2');
+  ptDisp.send({ type: 'displayNextRound' });
+  await sleep(300);
+  for (const c of ptOthers) c.action('vote', { targetId: ptActor.playerId });
+  ptActor.action('vote', { targetId: ptOthers[0].playerId });
+  await ptDisp.waitFor(m => m.type === 'state' && m.state.game === 'pretend' && m.state.phase === 'reveal' && m.state.round === 1, 3000, 'pretend reveal 1');
+  const ptScore = id => ptDisp.lastState.players.find(p => p.id === id).score;
+  check(ptDisp.lastState.actorId === ptActor.playerId && ptDisp.lastState.lastResult.caught === true
+    && ptDisp.lastState.lastResult.missionsPlayed === 2,
+    'actor caught on mission 2 and revealed on the display');
+  check(ptScore(ptActor.playerId) === 0 && ptOthers.every(c => ptScore(c.playerId) === 50),
+    'correct voters +50 once (even the mission-1 reader), caught actor 0');
+  // Round 2: a new actor; catch them and finish the match.
+  ptDisp.send({ type: 'displayNextRound' });
+  await sleep(350);
+  const ptActor2 = ptPlayers.find(c => c.lastState.youAreActor);
+  check(ptDisp.lastState.round === 2 && ptDisp.lastState.missionNumber === 1
+    && ptActor2 && ptActor2 !== ptActor,
+    'round 2 starts with a new actor');
+  for (const c of ptPlayers) c.action('ready');
+  await ptDisp.waitFor(m => m.type === 'state' && m.state.game === 'pretend' && m.state.phase === 'discuss' && m.state.round === 2, 6000, 'pretend discuss round 2');
+  ptDisp.send({ type: 'displayNextRound' });
+  await sleep(300);
+  for (const c of ptPlayers.filter(x => x !== ptActor2)) c.action('vote', { targetId: ptActor2.playerId });
+  ptActor2.action('vote', { targetId: ptPlayers.find(x => x !== ptActor2).playerId });
+  await sleep(350);
+  ptDisp.send({ type: 'displayNextRound' }); // reveal -> match over (2 rounds)
+  await sleep(350);
+  check(ptPlayers[0].lastState.phase === 'matchOver'
+    && (ptPlayers[0].lastState.matchWinnerId || ptPlayers[0].lastState.drawn),
+    'pretend match over after the chosen rounds');
+  ptDisp.send({ type: 'displayBackToLobby' });
+  await sleep(350);
+  check(ptDisp.lastLobby && ptDisp.lastLobby.inGame === false, 'display returned pretend room to lobby');
+
+  // Phone-hosted room: 4-player minimum enforced, then a normal start.
+  const ptHost = new Client('PTHost'); await ptHost.connect();
+  ptHost.send({ type: 'create', game: 'pretend', name: 'الهوست', role: 'player' });
+  await ptHost.waitFor(m => m.type === 'created', 3000, 'pretend phone create');
+  const ptJoiners = [];
+  for (const nm of ['كريم', 'نور']) {
+    const c = new Client(nm); await c.connect();
+    c.send({ type: 'join', code: ptHost.code, name: nm, role: 'player' });
+    await c.waitFor(m => m.type === 'joined', 3000, 'pretend phone join ' + nm);
+    ptJoiners.push(c);
+  }
+  ptHost.clear();
+  ptHost.send({ type: 'start' }); // only 3 players
+  const ptMinErr = await ptHost.waitFor(m => m.type === 'error' && /من 4 لـ10/.test(m.message), 3000, 'pretend min players').catch(() => null);
+  check(!!ptMinErr, 'pretend refuses to start below 4 players');
+  const ptFourth = new Client('هبة'); await ptFourth.connect();
+  ptFourth.send({ type: 'join', code: ptHost.code, name: 'هبة', role: 'player' });
+  await ptFourth.waitFor(m => m.type === 'joined', 3000, 'pretend phone join 4th');
+  ptHost.send({ type: 'setOptions', options: { totalRounds: 1, category: 'faces', countdownSeconds: 1, performSeconds: 1, discussSeconds: 0, voteSeconds: 0 } });
+  await sleep(200);
+  ptHost.send({ type: 'start' });
+  await ptHost.waitFor(m => m.type === 'state' && m.state.game === 'pretend', 3000, 'pretend phone state');
+  await sleep(300);
+  const ptPhoneActor = [ptHost, ...ptJoiners, ptFourth].find(c => c.lastState.youAreActor);
+  check(!!ptPhoneActor && ptHost.lastState.phase === 'card',
+    'phone-hosted pretend room starts with exactly one secret actor');
+
   server.kill();
   console.log(failures === 0 ? '\nSMOKE TEST PASSED' : `\nSMOKE TEST FAILED (${failures})`);
   process.exit(failures ? 1 : 0);

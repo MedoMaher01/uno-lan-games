@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>LAN Games — UNO + Mafia + Domino + Guessing + Hot Seat + Drop a Card + لا تنكشف</title>
+<title>LAN Games — 14 لعبة جماعية على نفس الواي فاي، بدون نت</title>
+<meta name="theme-color" content="#141a2e">
+<meta name="description" content="14 لعبة جماعية على الشبكة المحلية: UNO ومافيا ودومينو وتخمين وغيرها — بدون إنترنت.">
 <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -17,49 +19,90 @@
 
   <!-- HOME -->
   <section id="screen-home" class="screen">
-    <h1>Play together.<br><span class="dim">No internet needed.</span></h1>
-    <label class="fld">Your name
-      <input id="nameInput" type="text" maxlength="20" placeholder="e.g. Ahmed" autocomplete="off">
-    </label>
-    <div class="card-menu">
-      <button class="big-btn uno-btn" id="createUnoBtn">🃏 Create UNO<br><small>Show 'Em No Mercy — 168 cards, 2-15 players</small></button>
-      <button class="big-btn mafia-btn" id="createMafiaBtn">🌙 إنشاء لعبة مافيا<br><small>ستايل محمد عدنان — 5-15 لاعباً</small></button>
-      <button class="big-btn domino-btn" id="createDominoBtn">🁢 إنشاء لعبة دومينو<br><small>دومينو مصري — 2-4 لاعبين</small></button>
-      <button class="big-btn guess-btn" id="createGuessBtn">🖼️ إنشاء لعبة تخمين<br><small>خمّن الصورة — فردي أو تيم، مع حكم ومشاهدين</small></button>
-      <button class="big-btn hotseat-btn" id="createHotseatBtn">🔥 إنشاء لعبة الكرسي السخن<br><small>Who Said It / You're Out — استجواب أيوه/لأ، آخر واحد مخفي يكسب</small></button>
-      <button class="big-btn dropcard-btn" id="createDropcardBtn">🃏 إنشاء لعبة نزّل كارت لو عليك<br><small>دسوت جانج — موقف شخصي، اللي عليه ينزّل كارت ويحكي قصته</small></button>
-      <button class="big-btn hidden-btn" id="createHiddenBtn">🕵️ إنشاء لعبة لا تنكشف<br><small>الكل يجيه نفس السؤال ما عدا واحد — اكشفوه من إجابته (3-10 لاعبين)</small></button>
+    <div class="hero">
+      <h1>العبوا مع بعض.<br><span class="dim">من غير نت خالص.</span></h1>
+      <div class="hero-chips">
+        <span class="chip">🎮 14 لعبة</span>
+        <span class="chip">📶 نفس الواي فاي أو الهوت سبوت</span>
+        <span class="chip">📱 كل واحد من موبايله</span>
+      </div>
     </div>
-    <div class="opt-box" dir="rtl" lang="ar">
-      <label>في التخمين والكرسي السخن ونزّل كارت ولا تنكشف إنت:
-        <select id="roleSelect">
-          <option value="player">🎤 لاعب</option>
-          <option value="referee">⚖️ حكم</option>
-          <option value="spectator">👀 مشاهد</option>
-        </select>
+    <div class="join-card">
+      <label class="fld">اسمك
+        <input id="nameInput" type="text" maxlength="20" placeholder="مثال: أحمد" autocomplete="off">
       </label>
-      <label>فريقك:
-        <select id="teamSelect">
-          <option value="A">🅰️ الفريق أ</option>
-          <option value="B">🅱️ الفريق ب</option>
-        </select>
-      </label>
+      <div class="join-box">
+        <label class="fld">عندك كود غرفة؟ ادخل على طول
+          <div class="join-row">
+            <input id="joinCodeInput" type="text" maxlength="4" placeholder="CODE" autocomplete="off" style="text-transform:uppercase">
+            <button id="joinBtn" class="btn join-btn">دخول ⬅</button>
+          </div>
+        </label>
+      </div>
+      <div class="or-divider"><span>أو اعمل غرفة جديدة واختار لعبة 👇</span></div>
+      <div class="opt-box role-box" dir="rtl" lang="ar">
+        <label>في ألعاب الجمعات إنت:
+          <select id="roleSelect">
+            <option value="player">🎤 لاعب</option>
+            <option value="referee">⚖️ حكم</option>
+            <option value="spectator">👀 مشاهد</option>
+          </select>
+        </label>
+        <label>فريقك:
+          <select id="teamSelect">
+            <option value="A">🅰️ الفريق أ</option>
+            <option value="B">🅱️ الفريق ب</option>
+          </select>
+        </label>
+      </div>
     </div>
-    <div class="join-box">
-      <label class="fld">Join a room
-        <div class="join-row">
-          <input id="joinCodeInput" type="text" maxlength="4" placeholder="CODE" autocomplete="off" style="text-transform:uppercase">
-          <button id="joinBtn" class="btn">Join</button>
-        </div>
-      </label>
+    <div class="game-cat">
+      <h2 class="cat-title">🏆 كلاسيكيات الطاولة</h2>
+      <p class="cat-sub">الألعاب المعروفة اللي الكل بيحبها</p>
+      <div class="card-menu">
+      <button class="big-btn uno-btn game-card" id="createUnoBtn"><span class="g-icon" aria-hidden="true">🃏</span><span class="g-body"><span class="g-title">UNO — Show 'Em No Mercy</span><small>168 كارت، تكديس وخروج عند 25 كارت</small></span><span class="g-players">👥 2–15</span></button>
+      <button class="big-btn mafia-btn game-card" id="createMafiaBtn"><span class="g-icon" aria-hidden="true">🌙</span><span class="g-body"><span class="g-title">مافيا</span><small>ستايل محمد عدنان — راوي آلي وأدوار سرية</small></span><span class="g-players">👥 5–15</span></button>
+      <button class="big-btn domino-btn game-card" id="createDominoBtn"><span class="g-icon" aria-hidden="true">🁢</span><span class="g-body"><span class="g-title">دومينو مصري</span><small>سلسلة واحدة بطرفين — راوندات أو نقط</small></span><span class="g-players">👥 2–4</span></button>
+      </div>
     </div>
-    <p class="hint">📶 Everyone must be connected to the <b>same Wi-Fi or hotspot</b> as the host device.</p>
-    <p style="text-align:center"><a class="btn" href="/host" style="display:inline-block;text-decoration:none">📺 شاشة الهوست — Host Screen (شاشة عرض فقط)</a></p>
-    <p style="text-align:center"><a class="btn" href="/guide.html" style="display:inline-block;text-decoration:none">📖 شرح الألعاب — Guide (UNO + مافيا + دومينو + تخمين + كرسي سخن + نزّل كارت + لا تنكشف)</a></p>
+    <div class="game-cat">
+      <h2 class="cat-title">🕵️ تخمين وخداع</h2>
+      <p class="cat-sub">واحد مخبي حاجة والباقي يكشفه</p>
+      <div class="card-menu">
+      <button class="big-btn guess-btn game-card" id="createGuessBtn"><span class="g-icon" aria-hidden="true">🖼️</span><span class="g-body"><span class="g-title">لعبة التخمين</span><small>خمّن الصورة بأسئلة أيوه/لأ — فردي أو تيم مع حكم</small></span><span class="g-players">👥 2+</span></button>
+      <button class="big-btn hotseat-btn game-card" id="createHotseatBtn"><span class="g-icon" aria-hidden="true">🔥</span><span class="g-body"><span class="g-title">الكرسي السخن</span><small>Who Said It / You're Out — استجواب، آخر واحد مخفي يكسب</small></span><span class="g-players">👥 3+</span></button>
+      <button class="big-btn hidden-btn game-card" id="createHiddenBtn"><span class="g-icon" aria-hidden="true">🕵️</span><span class="g-body"><span class="g-title">لا تنكشف</span><small>الكل يجيه نفس السؤال ما عدا واحد — اكشفوه من إجابته</small></span><span class="g-players">👥 3–10</span></button>
+      <button class="big-btn wink-btn game-card" id="createWinkBtn"><span class="g-icon" aria-hidden="true">😉</span><span class="g-body"><span class="g-title">غمزة</span><small>قاتل غمّاز سري يغمز في الحقيقة — اتهموا بحذر</small></span><span class="g-players">👥 5–15</span></button>
+      <button class="big-btn imposter-btn game-card" id="createImposterBtn"><span class="g-icon" aria-hidden="true">🎨</span><span class="g-body"><span class="g-title">الرسام الدخيل</span><small>الكل يعرف الكلمة إلا رسام واحد — ارسموا بحبر قليل</small></span><span class="g-players">👥 4–10</span></button>
+      <button class="big-btn pretend-btn game-card" id="createPretendBtn"><span class="g-icon" aria-hidden="true">🎭</span><span class="g-body"><span class="g-title">عامل حالك</span><small>مهمة سرية للكل ما عدا الممثل اللي بيقلد — اكشفوه</small></span><span class="g-players">👥 4–10</span></button>
+      </div>
+    </div>
+    <div class="game-cat">
+      <h2 class="cat-title">⚡ أسئلة وسرعة</h2>
+      <p class="cat-sub">فكّر بسرعة وجاوب قبل غيرك</p>
+      <div class="card-menu">
+      <button class="big-btn bus-btn game-card" id="createBusBtn"><span class="g-icon" aria-hidden="true">🚌</span><span class="g-body"><span class="g-title">أتوبيس كومبليت</span><small>اسم حيوان جماد — حرف وخانات، أول واحد يخلص يوقف الجولة</small></span><span class="g-players">👥 2–12</span></button>
+      <button class="big-btn arena-btn game-card" id="createArenaBtn"><span class="g-icon" aria-hidden="true">⚔️</span><span class="g-body"><span class="g-title">الكل ضد الكل</span><small>نفس السؤال للكل في نفس اللحظة — أول إجابة صح +1000</small></span><span class="g-players">👥 2–16</span></button>
+      <button class="big-btn forbidden-btn game-card" id="createForbiddenBtn"><span class="g-icon" aria-hidden="true">🚫</span><span class="g-body"><span class="g-title">ممنوع تجاوب متلي</span><small>إجابة ممنوعة — الفريدة +100 والمكررة +25</small></span><span class="g-players">👥 2–16</span></button>
+      </div>
+    </div>
+    <div class="game-cat">
+      <h2 class="cat-title">💬 جمعات وحكايات</h2>
+      <p class="cat-sub">ضحك وأسئلة عن صحابك</p>
+      <div class="card-menu">
+      <button class="big-btn dropcard-btn game-card" id="createDropcardBtn"><span class="g-icon" aria-hidden="true">🃏</span><span class="g-body"><span class="g-title">نزّل كارت لو عليك</span><small>موقف شخصي — اللي عليه ينزّل كارت ويحكي قصته</small></span><span class="g-players">👥 3+</span></button>
+      <button class="big-btn insight-btn game-card" id="createInsightBtn"><span class="g-icon" aria-hidden="true">💡</span><span class="g-body"><span class="g-title">إنسايت — Insight</span><small>كلاسيك / بلاك آوت بعجلة عقوبات / باتل</small></span><span class="g-players">👥 3–10</span></button>
+      </div>
+    </div>
+    <p class="hint wifi-hint">📶 لازم الكل يكون متصل بـ<b>نفس الواي فاي أو الهوت سبوت</b> بتاع جهاز الهوست.</p>
+    <div class="home-links">
+      <a class="btn home-link" href="/host">📺 شاشة الهوست<small>شاشة عرض كبيرة للتلفزيون/اللابتوب</small></a>
+      <a class="btn home-link" href="/guide.html">📖 شرح الألعاب<small>قواعد كل لعبة وكروت UNO</small></a>
+    </div>
   </section>
 
   <!-- LOBBY -->
-  <section id="screen-lobby" class="screen hidden">
+  <section id="screen-lobby" class="screen lobby-screen hidden">
     <h2 id="lobbyTitle">Lobby</h2>
     <div class="qr-box">
       <div id="qrBox" role="img" aria-label="QR code to join"></div>
@@ -67,9 +110,11 @@
       <div class="room-code-big" id="roomCodeBig"></div>
       <p class="hint">Scan the QR or open the link, then enter the room code.</p>
     </div>
+    <h3 class="lobby-h">👥 اللاعبين في الغرفة</h3>
     <ul id="playerList" class="player-list"></ul>
     <p id="lobbyDeckInfo" class="hint" style="text-align:center"></p>
     <div id="hostControls" class="hidden">
+      <h3 class="lobby-h">⚙️ إعدادات اللعبة <span class="hint">(الهوست بس)</span></h3>
       <div id="unoOptions" class="opt-box hidden">
         <label>Mode:
           <select id="modeSelect">
@@ -170,6 +215,120 @@
           <input id="hiddenVoteSecondsInput" type="number" min="0" max="1800" step="15" value="0" inputmode="numeric">
         </label>
       </div>
+      <div id="insightOptions" class="opt-box hidden" dir="rtl" lang="ar">
+        <label>المود:
+          <select id="insightFlowSelect">
+            <option value="classic">🎯 كلاسيك — المختار يختار أفضل إجابة عنه</option>
+            <option value="blackout">🌑 بلاك آوت — الكل يجاوب ما عدا واحد + عجلة عقوبات</option>
+            <option value="battle">⚔️ باتل — إكمال جمل مضحكة والتصويت على الأفضل</option>
+          </select>
+        </label>
+        <label>مود الأسئلة (كلاسيك/بلاك آوت):
+          <select id="insightCategorySelect">
+            <option value="normal">😊 عادي</option>
+            <option value="spicy">🌶️ سبايسي — أسرار وحكايات مضحكة</option>
+            <option value="deep">🧠 عميق — فلسفي</option>
+            <option value="crazy">🤪 مجنون / تراش</option>
+            <option value="problems">🆘 مشاكل</option>
+          </select>
+        </label>
+        <label>عدد الجولات:
+          <input id="insightRoundsInput" type="number" min="1" max="100" step="1" value="5" inputmode="numeric">
+        </label>
+        <label>تايمر الإجابة (ثواني، 0 = من غير):
+          <input id="insightAnswerSecondsInput" type="number" min="0" max="1800" step="15" value="0" inputmode="numeric">
+        </label>
+        <label>تايمر الاختيار/التصويت (ثواني، 0 = من غير):
+          <input id="insightPickSecondsInput" type="number" min="0" max="1800" step="15" value="0" inputmode="numeric">
+        </label>
+      </div>
+      <div id="winkOptions" class="opt-box hidden" dir="rtl" lang="ar">
+        <label>عدد الجولات:
+          <input id="winkRoundsInput" type="number" min="1" max="100" step="1" value="3" inputmode="numeric">
+        </label>
+        <label>عدد القتلة الغمّازين:
+          <input id="winkKillersInput" type="number" min="1" max="5" step="1" value="1" inputmode="numeric">
+        </label>
+        <label>محقق اختياري 🕵️ (يفحص لاعب واحد في السر كل جولة):
+          <select id="winkDetectiveSelect">
+            <option value="0">من غير محقق</option>
+            <option value="1">في محقق</option>
+          </select>
+        </label>
+        <label>تايمر الجولة (ثواني، 0 = من غير — لو خلص القاتل نجا):
+          <input id="winkSecondsInput" type="number" min="0" max="1800" step="15" value="0" inputmode="numeric">
+        </label>
+      </div>
+      <div id="busOptions" class="opt-box hidden" dir="rtl" lang="ar">
+        <label>عدد الجولات:
+          <input id="busRoundsInput" type="number" min="1" max="100" step="1" value="5" inputmode="numeric">
+        </label>
+        <label>تايمر الكتابة (ثواني، 0 = من غير — بس «أتوبيس كومبليت» يوقفها):
+          <input id="busSecondsInput" type="number" min="0" max="1800" step="15" value="120" inputmode="numeric">
+        </label>
+        <label>حرف أول جولة (الباقي عشوائي من غير تكرار):
+          <select id="busLetterSelect"><option value="random">🎲 عشوائي</option><option value="ا">ا</option><option value="ب">ب</option><option value="ت">ت</option><option value="ث">ث</option><option value="ج">ج</option><option value="ح">ح</option><option value="خ">خ</option><option value="د">د</option><option value="ذ">ذ</option><option value="ر">ر</option><option value="ز">ز</option><option value="س">س</option><option value="ش">ش</option><option value="ص">ص</option><option value="ض">ض</option><option value="ط">ط</option><option value="ظ">ظ</option><option value="ع">ع</option><option value="غ">غ</option><option value="ف">ف</option><option value="ق">ق</option><option value="ك">ك</option><option value="ل">ل</option><option value="م">م</option><option value="ن">ن</option><option value="ه">ه</option><option value="و">و</option><option value="ي">ي</option></select>
+        </label>
+        <div>الخانات المفعّلة:<br><label style="display:inline-block;margin:4px 8px"><input type="checkbox" id="busField_boy" checked> 👦 اسم ولد</label><label style="display:inline-block;margin:4px 8px"><input type="checkbox" id="busField_girl" checked> 👧 اسم بنت</label><label style="display:inline-block;margin:4px 8px"><input type="checkbox" id="busField_animal" checked> 🦁 حيوان</label><label style="display:inline-block;margin:4px 8px"><input type="checkbox" id="busField_plant" checked> 🌿 نبات</label><label style="display:inline-block;margin:4px 8px"><input type="checkbox" id="busField_object" checked> 🪑 جماد</label><label style="display:inline-block;margin:4px 8px"><input type="checkbox" id="busField_country" checked> 🌍 بلد/مدينة</label><label style="display:inline-block;margin:4px 8px"><input type="checkbox" id="busField_food" checked> 🍔 أكلة</label><label style="display:inline-block;margin:4px 8px"><input type="checkbox" id="busField_job" checked> 💼 مهنة</label></div>
+        <label>خانة مخصصة إضافية (اختياري):
+          <input id="busCustomInput" type="text" maxlength="30" placeholder="مثلاً: أغنية / فيلم / ماركة">
+        </label>
+      </div>
+      <div id="imposterOptions" class="opt-box hidden" dir="rtl" lang="ar">
+        <label>عدد الجولات:
+          <input id="imposterRoundsInput" type="number" min="1" max="100" step="1" value="3" inputmode="numeric">
+        </label>
+        <label>تصنيف الكلمات:
+          <select id="imposterCategorySelect"></select>
+        </label>
+        <label>تايمر دور الرسم (ثواني، 0 = من غير):
+          <input id="imposterDrawSecondsInput" type="number" min="0" max="1800" step="5" value="30" inputmode="numeric">
+        </label>
+        <label>تايمر التصويت (ثواني، 0 = من غير):
+          <input id="imposterVoteSecondsInput" type="number" min="0" max="1800" step="15" value="0" inputmode="numeric">
+        </label>
+      </div>
+      <div id="arenaOptions" class="opt-box hidden" dir="rtl" lang="ar">
+        <div>الفئات (اختار واحدة أو أكتر — ولا واحدة = كل الفئات):<br><span id="arenaCategoryChecks"></span></div>
+        <label>عدد الأسئلة:
+          <select id="arenaRoundsSelect">
+            <option value="10">10 أسئلة</option>
+            <option value="20">20 سؤالاً</option>
+            <option value="30">30 سؤالاً</option>
+          </select>
+        </label>
+        <label>تايمر كل سؤال (ثواني، 0 = من غير):
+          <input id="arenaSecondsInput" type="number" min="0" max="1800" step="5" value="20" inputmode="numeric">
+        </label>
+      </div>
+      <div id="forbiddenOptions" class="opt-box hidden" dir="rtl" lang="ar">
+        <label>عدد التحديات:
+          <input id="forbiddenRoundsInput" type="number" min="1" max="100" step="1" value="10" inputmode="numeric">
+        </label>
+        <label>تايمر كل تحدي (ثواني، 0 = من غير):
+          <input id="forbiddenSecondsInput" type="number" min="0" max="1800" step="5" value="15" inputmode="numeric">
+        </label>
+      </div>
+      <div id="pretendOptions" class="opt-box hidden" dir="rtl" lang="ar">
+        <label>عدد الجولات (ممثل جديد كل جولة):
+          <input id="pretendRoundsInput" type="number" min="1" max="100" step="1" value="5" inputmode="numeric">
+        </label>
+        <label>نوع الإجابة:
+          <select id="pretendCategorySelect"></select>
+        </label>
+        <label>العد التنازلي (ثواني):
+          <input id="pretendCountdownInput" type="number" min="1" max="30" step="1" value="3" inputmode="numeric">
+        </label>
+        <label>وقت التنفيذ والثبات (ثواني):
+          <input id="pretendPerformInput" type="number" min="1" max="60" step="1" value="5" inputmode="numeric">
+        </label>
+        <label>تايمر المناقشة (ثواني، 0 = من غير):
+          <input id="pretendDiscussInput" type="number" min="0" max="1800" step="15" value="60" inputmode="numeric">
+        </label>
+        <label>تايمر التصويت (ثواني، 0 = من غير):
+          <input id="pretendVoteInput" type="number" min="0" max="1800" step="15" value="0" inputmode="numeric">
+        </label>
+      </div>
       <div id="dropcardOptions" class="opt-box hidden" dir="rtl" lang="ar">
         <label>كروت البداية لكل لاعب:
           <input id="dropCardsInput" type="number" min="1" max="50" step="1" value="5" inputmode="numeric">
@@ -183,7 +342,7 @@
       </div>
       <button id="startBtn" class="big-btn go-btn">▶ Start Game</button>
     </div>
-    <p id="waitHost" class="hint hidden">Waiting for the host to start…</p>
+    <p id="waitHost" class="wait-host hidden">⏳ مستنيين الهوست يبدأ اللعبة…</p>
     <p style="text-align:center"><a class="btn small" href="/host" target="_blank" style="display:inline-block;text-decoration:none">📺 افتح شاشة الهوست على اللابتوب</a></p>
   </section>
 
@@ -281,7 +440,103 @@
     <ul id="hiddenLog" class="mafia-log"></ul>
   </section>
 
-  <!-- MODAL -->
+  <!-- 💡 إنسايت — Insight -->
+  <section id="screen-insight" class="screen hidden" dir="rtl" lang="ar">
+    <div id="insightBoard"></div>
+    <p id="insightMeta" class="hint" style="text-align:center"></p>
+    <div id="insightQuestion"></div>
+    <div id="insightTimer" class="guess-timer hidden"></div>
+    <div id="insightStatus" class="status-line"></div>
+    <div id="insightActions"></div>
+    <h3 class="mafia-log-title">📋 التقرير</h3>
+    <ul id="insightReport" class="mafia-log"></ul>
+    <ul id="insightLog" class="mafia-log"></ul>
+  </section>
+
+  <!-- 😉 غمزة — القاتل الغمّاز -->
+  <section id="screen-wink" class="screen hidden" dir="rtl" lang="ar">
+    <div id="winkBoard"></div>
+    <p id="winkMeta" class="hint" style="text-align:center"></p>
+    <div id="winkQuestion"></div>
+    <div id="winkTimer" class="guess-timer hidden"></div>
+    <div id="winkStatus" class="status-line"></div>
+    <div id="winkActions"></div>
+    <h3 class="mafia-log-title">📋 التقرير</h3>
+    <ul id="winkReport" class="mafia-log"></ul>
+    <ul id="winkLog" class="mafia-log"></ul>
+  </section>
+
+  <!-- 🚌 أتوبيس كومبليت — اسم حيوان جماد -->
+      <section id="screen-bus" class="screen hidden" dir="rtl" lang="ar">
+        <div id="busBoard"></div>
+        <p id="busMeta" class="hint" style="text-align:center"></p>
+        <div id="busQuestion"></div>
+        <div id="busTimer" class="guess-timer hidden"></div>
+        <div id="busStatus" class="status-line"></div>
+        <div id="busActions"></div>
+        <h3 class="mafia-log-title">📋 التقرير</h3>
+        <ul id="busReport" class="mafia-log"></ul>
+        <ul id="busLog" class="mafia-log"></ul>
+      </section>
+
+  <!-- 🎨 الرسام الدخيل — Fake Artist -->
+  <section id="screen-imposter" class="screen hidden" dir="rtl" lang="ar">
+    <div id="imposterBoard"></div>
+    <p id="imposterMeta" class="hint" style="text-align:center"></p>
+    <div id="imposterQuestion"></div>
+    <div id="imposterTimer" class="guess-timer hidden"></div>
+    <div id="imposterStatus" class="status-line"></div>
+    <div id="imposterInkWrap" class="hidden">
+      <div id="imposterInkLabel" class="hint" style="text-align:center"></div>
+      <div class="imposter-ink-track"><div id="imposterInkBar"></div></div>
+    </div>
+    <canvas id="imposterCanvas" class="imposter-canvas" width="1000" height="750"></canvas>
+    <div id="imposterActions"></div>
+    <h3 class="mafia-log-title">📋 الأصوات والتقرير</h3>
+    <ul id="imposterReport" class="mafia-log"></ul>
+    <ul id="imposterLog" class="mafia-log"></ul>
+  </section>
+
+  <!-- ⚔️ الكل ضد الكل — All vs All -->
+  <section id="screen-arena" class="screen hidden" dir="rtl" lang="ar">
+    <div id="arenaBoard"></div>
+    <p id="arenaMeta" class="hint" style="text-align:center"></p>
+    <div id="arenaQuestion"></div>
+    <div id="arenaTimer" class="guess-timer hidden"></div>
+    <div id="arenaStatus" class="status-line"></div>
+    <div id="arenaActions"></div>
+    <h3 class="mafia-log-title">📋 الإجابات والترتيب</h3>
+    <ul id="arenaReport" class="mafia-log"></ul>
+    <ul id="arenaLog" class="mafia-log"></ul>
+  </section>
+
+  <!-- 🚫 ممنوع تجاوب متلي -->
+  <section id="screen-forbidden" class="screen hidden" dir="rtl" lang="ar">
+    <div id="forbiddenBoard"></div>
+    <p id="forbiddenMeta" class="hint" style="text-align:center"></p>
+    <div id="forbiddenQuestion"></div>
+    <div id="forbiddenTimer" class="guess-timer hidden"></div>
+    <div id="forbiddenStatus" class="status-line"></div>
+    <div id="forbiddenActions"></div>
+    <h3 class="mafia-log-title">📋 الإجابات والترتيب</h3>
+    <ul id="forbiddenReport" class="mafia-log"></ul>
+    <ul id="forbiddenLog" class="mafia-log"></ul>
+  </section>
+
+  <!-- 🎭 عامل حالك — Act Like You Know -->
+  <section id="screen-pretend" class="screen hidden" dir="rtl" lang="ar">
+    <div id="pretendBoard"></div>
+    <p id="pretendMeta" class="hint" style="text-align:center"></p>
+    <div id="pretendCard"></div>
+    <div id="pretendTimer" class="guess-timer hidden"></div>
+    <div id="pretendStatus" class="status-line"></div>
+    <div id="pretendActions"></div>
+    <h3 class="mafia-log-title">📋 الأصوات والتقرير</h3>
+    <ul id="pretendReport" class="mafia-log"></ul>
+    <ul id="pretendLog" class="mafia-log"></ul>
+  </section>
+
+      <!-- MODAL -->
   <div id="modal" class="overlay hidden"><div class="modal-box" id="modalBox"></div></div>
   <div id="toast" class="hidden"></div>
 </div>
@@ -296,5 +551,12 @@
 <script src="/js/hotseat.js"></script>
 <script src="/js/dropcard.js"></script>
 <script src="/js/hidden.js"></script>
+<script src="/js/bus.js"></script>
+<script src="/js/wink.js"></script>
+<script src="/js/insight.js"></script>
+<script src="/js/imposter.js"></script>
+<script src="/js/arena.js"></script>
+<script src="/js/forbidden.js"></script>
+<script src="/js/pretend.js"></script>
 </body>
 </html>

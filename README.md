@@ -257,6 +257,202 @@ a vote: who got the different question?
 
 ---
 
+## 💡 Game 8 — إنسايت (Insight)
+
+Party game for **3–10 players**, everything in Egyptian Arabic, three
+host-chosen flows:
+
+- **🎯 Classic (كلاسيك):** a chosen player is the subject; everyone answers
+  a question about them («إيه فيلم فلان المفضل؟»), the subject secretly
+  writes their own true answer, then picks the best/most convincing
+  anonymous answer — its author scores **+100** (**+50 bonus** if it
+  matches the subject's own answer).
+- **🌑 Blackout (بلاك آوت):** everyone answers except one player, who
+  picks the best answer (+100 to its author); then the **punishment
+  wheel (عجلة العقوبات 🎡)** lands a playful punishment on a random
+  answerer (not the winner) to perform in real life.
+- **⚔️ Battle (باتل):** complete funny sentences, then vote for the best
+  completion (no self-vote); top answer **+100**, tie +50 each.
+- **Question modes** (classic/blackout): عادي / سبايسي (clean secrets &
+  funny stories) / عميق / مجنون / مشاكل — 32 Arabic questions each
+  (160 total), 40 battle sentences, 24 punishments.
+- **Roles/timers:** player / spectator; optional answer and pick/vote
+  timers; host can pause/resume and force-advance. Answers are anonymous
+  while picking/voting; authors revealed after.
+
+---
+
+## 😉 Game 9 — غمزة (Wink Murder)
+
+Party game for **5–15 players** (+ optional referee ⚖️ / spectators),
+everyone on their own phone. Secret roles: host-chosen number of
+**winking killers (القاتل الغمّاز)**, innocents, and an optional
+**detective (المحقق)** who may secretly check one player per round.
+
+- The killer winks at a victim **in real life**; the victim waits a few
+  seconds, dies theatrically, and announces their own death in the app
+  (or the host/referee announces it).
+- **Accusations** from phones resolve immediately: accuse a killer and
+  they are out (accuser **+50**); accuse an innocent and the **accuser**
+  is out.
+- Killers win when alive innocents <= alive killers, or the optional
+  round timer expires (they survived); innocents win when every killer
+  is out. Alive innocents **+100** on a win; alive killers **+100**
+  (dead killers +50). Rounds + ranking, roles reshuffle each round.
+- **Screens:** roles are server-secret — the host display shows
+  alive/dead, accusations and timer only, never the killer until reveal.
+
+---
+
+## 🎨 Game 10 — الرسام الدخيل (Fake Artist)
+
+Party game for **4–10 players** (+ spectators), everyone on their own
+phone, following the hazerfazer.com/party rules. A secret word reaches
+every player **except one imposter (الدخيل)** who sees «؟» instead — the
+category is public, the word is not.
+
+- **Drawing:** players take turns on **one shared canvas**, each in their
+  own colour, drawing from their phone only on their turn; segments stream
+  live to every phone and the host screen. Each turn has **very little
+  ink** (a server-enforced maximum total line length — the segment is
+  truncated at the limit and the turn ends). **Two drawing cycles**, then
+  voting.
+- **Voting & scoring:** everyone votes on the imposter (no self-vote).
+  Correct voters **+50**. Caught imposter gets one last guess at the word
+  (**+100** if right; the host can accept a near miss). Uncaught imposter
+  survives for **+100**. Rounds + ranking, imposter reshuffles each round.
+- **Word bank:** 192 drawable Arabic words in 8 categories (animals, food,
+  places, objects, jobs/characters, nature, sport/play, transport/tech),
+  written for this game — the source site's words live on its server
+  behind paid/protected data, not in its public pages.
+- **Screens:** the word and the imposter are server-secret — the host
+  display shows the category, the live canvas and scores only, never the
+  word until the reveal.
+
+---
+
+## 🚌 Game 11 — أتوبيس كومبليت (اسم حيوان جماد)
+
+The classic Egyptian word game for **2–12 players** (+ optional referee
+⚖️ / spectators), everyone on their own phone. A letter (random, or
+host-chosen for the first round; different every round) and fields to
+fill: اسم ولد، اسم بنت، حيوان، نبات، جماد، بلد/مدينة، أكلة، مهنة — the
+host can toggle fields and add one custom field.
+
+- First to finish presses **«أتوبيس كومبليت 🚌»** and stops the round for
+  everyone (or the host timer ends it). Stopping with a missing/invalid
+  field costs **5 points per such field**.
+- **Scoring:** valid + unique **10**, valid but duplicated **5**,
+  empty / wrong starting letter / rejected **0** (leading «ال» ignored;
+  إ/أ/آ count as ا).
+- **Review:** players object to doubtful answers (majority of the others
+  objecting = rejected); the host / optional referee can judge any
+  answer, final. Cumulative points + ranking across rounds.
+- **Screens:** host display shows the letter, fields, timer, answer
+  table and points.
+
+---
+
+## ⚔️ Game 12 — الكل ضد الكل (All vs All)
+
+Speed trivia race for **2–16 players** (+ spectators), everyone on their
+own phone, following the hazerfazer.com rules. The host picks one or more
+categories, how many questions (**10 / 20 / 30**) and a per-question timer.
+The **same question appears on every phone at the same moment** (and on the
+host display); each player writes one short answer.
+
+- **Scoring (speed):** correct answers are ranked by submission time.
+  `points = max(100, 1000 − 75×(rank−1) − 5×floor(seconds after the first
+  correct answer))` — the first correct answer always scores exactly
+  **+1000**, later ones less by both rank and delay, any correct answer at
+  least **+100**. Wrong/missing = 0. Rounds = number of questions.
+- **Loose Arabic matching:** diacritics stripped, إ/أ/آ→ا, ة→ه, ى→ي,
+  leading «ال» ignored per word, Arabic-Indic digits (٧) and Arabic number
+  words (سبعة) match digits, and every question carries accepted synonyms.
+  The host can accept a near miss after the reveal; round points are then
+  recomputed by submission order.
+- **Reveal & ranking:** when everyone answered or the timer expires, the
+  answer is revealed with each player's answer, rank, time and points,
+  plus the live overall ranking on phones and the host display.
+- **Question bank:** 260 Arabic general-knowledge questions in 10
+  categories (general, sports, geography, science, history, religion,
+  movies, anime, video games, Egypt), written for this game — the source
+  site's ~35k questions live on its server behind paid/protected data, not
+  in its public pages.
+- **Screens:** the answer is server-secret until the reveal — the host
+  display shows the question, who answered, the timer and the live ranking.
+
+---
+
+## 🚫 Game 13 — ممنوع تجاوب متلي (Don't Answer Like Me)
+
+Fast challenges for **2–16 players** (+ spectators), everyone on their own
+phone. The host picks how many challenges and a fast per-challenge timer
+(default 15s). The **same challenge appears on every phone at the same
+moment** (and on the host display): a prompt/category plus one common
+answer that is **forbidden** (e.g. «مشروب ساخن» — ممنوع «شاي كرك»). Each
+player writes one different correct answer from the same category, locked.
+
+- **Scoring (chosen here):** unique correct **+100**; the fastest unique
+  correct gets a **+50 speed bonus** on top (+150 total); correct but
+  duplicated with someone else **+25 each** (partial credit — thinking
+  like someone else hurts but doesn't erase a right answer); the
+  forbidden answer, a wrong answer or silence = 0. Rounds are host-chosen.
+- **Loose Arabic matching:** diacritics stripped, إ/أ/آ→ا, ة→ه, ى→ي,
+  leading «ال» ignored per word, spacing ignored, and every accepted /
+  forbidden entry carries synonyms — duplicates are grouped by the
+  canonical accepted entry, so بطاطس and بطاطا collide. The host can
+  accept a near miss after the reveal (points, duplicate groups and the
+  bonus are recomputed); the forbidden answer itself can never be accepted.
+- **Reveal & ranking:** when everyone answered or the timer expires, all
+  answers are revealed with verdicts — unique, who duplicated whom, who
+  fell into the forbidden answer — plus the live overall ranking.
+- **Challenge bank:** 164 Arabic challenges, each with a prompt, at least
+  one forbidden answer and 10+ accepted answers (1,966 accepted entries),
+  written for this game — the source videos' data is not available from
+  any public source; nothing is scraped.
+- **Screens:** the accepted list and submitted answers are server-secret
+  until the reveal — the host display shows the challenge, the forbidden
+  answer, who answered, the timer and the live ranking, and can create
+  the room itself (QR for phones).
+
+---
+
+## 🎭 Game 14 — عامل حالك (Act Like You Know)
+
+Face-to-face mimicry for **4–10 players** (+ spectators), from
+hazerfazer.com/party. Every round one player is secretly **الممثل (the
+actor)**: everyone else's phone shows the same secret mission card (a face /
+fingers / gesture / number / pose to do instantly, in real life), while the
+actor's card only says «إنت الممثل» — they do **not** know the mission and
+must copy the others. When everyone tapped «جاهز» a **synced countdown**
+runs on every phone and the host display; at zero everyone performs at the
+same moment and holds the pose. Only after the performance is the mission
+revealed to everyone. Discussion, then a vote on who the actor is:
+
+- **Caught:** the unique top vote is the actor — round over. **Wrong
+  accusation or tie:** a new mission with the **same actor**, up to **4
+  missions** per round; surviving all 4 wins the actor the round.
+- **Scoring (chosen here):** every player who voted for the actor in any of
+  the round's votes scores **+50**, awarded once when the round ends so the
+  score board never leaks who voted right mid-round; the actor surviving
+  all 4 missions scores **+200**; a caught actor scores nothing. Rounds
+  repeat with a new actor (never twice in a row when possible).
+- **Answer types:** the host picks 😀 faces / ☝️ fingers / 🙌 gestures /
+  🔢 numbers / 🧍 body poses or 🎲 random, plus rounds, countdown length,
+  perform-hold seconds and discuss/vote timers.
+- **Mission bank:** 150 Arabic missions (5 types × 30), each performable
+  instantly, seated, in front of the group, with a specific side/number/
+  detail the actor can get wrong while copying — written for this game;
+  the source site's mission data is paid/server-side and was **not**
+  scraped.
+- **Screens:** the mission and the actor are server-secret — the host
+  display shows the giant synced countdown, who is ready/voted, the vote
+  tally between missions (never who voted for whom) and the scores, and
+  can create the room itself (QR for phones).
+
+---
+
 ## 📺 شاشة الهوست — Host Screen (with Mafia voice narration)
 
 The laptop that runs the server can also act as the room's **big display** —

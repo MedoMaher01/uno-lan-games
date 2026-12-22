@@ -20,6 +20,13 @@ const App = {
     $('createHotseatBtn').onclick = () => this.create('hotseat');
     $('createDropcardBtn').onclick = () => this.create('dropcard');
     $('createHiddenBtn').onclick = () => this.create('hidden');
+    $('createBusBtn').onclick = () => this.create('bus');
+    $('createWinkBtn').onclick = () => this.create('wink');
+    $('createInsightBtn').onclick = () => this.create('insight');
+    $('createImposterBtn').onclick = () => this.create('imposter');
+    $('createArenaBtn').onclick = () => this.create('arena');
+    $('createForbiddenBtn').onclick = () => this.create('forbidden');
+    $('createPretendBtn').onclick = () => this.create('pretend');
     $('joinBtn').onclick = () => this.join();
     $('startBtn').onclick = () => this.send({ type: 'start' });
     $('addBotBtn').onclick = () => this.send({ type: 'addBot' });
@@ -84,6 +91,80 @@ const App = {
     $('hiddenCategorySelect').onchange = sendHidden;
     $('hiddenDiscussSecondsInput').onchange = sendHidden;
     $('hiddenVoteSecondsInput').onchange = sendHidden;
+    const sendInsight = () => this.send({ type: 'setOptions', options: {
+      flow: $('insightFlowSelect').value,
+      category: $('insightCategorySelect').value,
+      totalRounds: +$('insightRoundsInput').value || 5,
+      answerSeconds: +$('insightAnswerSecondsInput').value || 0,
+      pickSeconds: +$('insightPickSecondsInput').value || 0,
+    } });
+    $('insightFlowSelect').onchange = sendInsight;
+    $('insightCategorySelect').onchange = sendInsight;
+    $('insightRoundsInput').onchange = sendInsight;
+    $('insightAnswerSecondsInput').onchange = sendInsight;
+    $('insightPickSecondsInput').onchange = sendInsight;
+    const sendWink = () => this.send({ type: 'setOptions', options: {
+      totalRounds: +$('winkRoundsInput').value || 3,
+      killerCount: +$('winkKillersInput').value || 1,
+      detective: $('winkDetectiveSelect').value === '1',
+      roundSeconds: +$('winkSecondsInput').value || 0,
+    } });
+    $('winkRoundsInput').onchange = sendWink;
+    $('winkKillersInput').onchange = sendWink;
+    $('winkDetectiveSelect').onchange = sendWink;
+    $('winkSecondsInput').onchange = sendWink;
+    const sendImposter = () => this.send({ type: 'setOptions', options: {
+      totalRounds: +$('imposterRoundsInput').value || 3,
+      category: $('imposterCategorySelect').value,
+      drawSeconds: +$('imposterDrawSecondsInput').value || 0,
+      voteSeconds: +$('imposterVoteSecondsInput').value || 0,
+    } });
+    $('imposterRoundsInput').onchange = sendImposter;
+    $('imposterCategorySelect').onchange = sendImposter;
+    $('imposterDrawSecondsInput').onchange = sendImposter;
+    $('imposterVoteSecondsInput').onchange = sendImposter;
+    const sendArena = () => this.send({ type: 'setOptions', options: {
+      categories: [...document.querySelectorAll('.arena-cat:checked')].map(c => c.value),
+      totalRounds: +$('arenaRoundsSelect').value || 10,
+      answerSeconds: +$('arenaSecondsInput').value || 0,
+    } });
+    $('arenaRoundsSelect').onchange = sendArena;
+    $('arenaSecondsInput').onchange = sendArena;
+    $('arenaCategoryChecks').onchange = sendArena;
+    const sendForbidden = () => this.send({ type: 'setOptions', options: {
+      totalRounds: +$('forbiddenRoundsInput').value || 10,
+      answerSeconds: +$('forbiddenSecondsInput').value || 0,
+    } });
+    $('forbiddenRoundsInput').onchange = sendForbidden;
+    $('forbiddenSecondsInput').onchange = sendForbidden;
+    const sendPretend = () => this.send({ type: 'setOptions', options: {
+      totalRounds: +$('pretendRoundsInput').value || 5,
+      category: $('pretendCategorySelect').value,
+      countdownSeconds: +$('pretendCountdownInput').value || 3,
+      performSeconds: +$('pretendPerformInput').value || 5,
+      discussSeconds: +$('pretendDiscussInput').value || 0,
+      voteSeconds: +$('pretendVoteInput').value || 0,
+    } });
+    $('pretendRoundsInput').onchange = sendPretend;
+    $('pretendCategorySelect').onchange = sendPretend;
+    $('pretendCountdownInput').onchange = sendPretend;
+    $('pretendPerformInput').onchange = sendPretend;
+    $('pretendDiscussInput').onchange = sendPretend;
+    $('pretendVoteInput').onchange = sendPretend;
+    const sendBus = () => this.send({ type: 'setOptions', options: {
+      totalRounds: +$('busRoundsInput').value || 5,
+      writingSeconds: +$('busSecondsInput').value || 0,
+      letter: $('busLetterSelect').value,
+      fields: Object.fromEntries(['boy','girl','animal','plant','object','country','food','job']
+        .map(k => [k, $('busField_' + k).checked])),
+      customField: $('busCustomInput').value.trim(),
+    } });
+    $('busRoundsInput').onchange = sendBus;
+    $('busSecondsInput').onchange = sendBus;
+    $('busLetterSelect').onchange = sendBus;
+    $('busCustomInput').onchange = sendBus;
+    ['boy','girl','animal','plant','object','country','food','job']
+      .forEach(k => $('busField_' + k).onchange = sendBus);
     $('dropCardsInput').onchange = sendDrop;
     $('dropStorySecondsInput').onchange = sendDrop;
     $('dropVoteSecondsInput').onchange = sendDrop;
@@ -151,6 +232,13 @@ const App = {
       else if (msg.state.game === 'hotseat') { this.showScreen('hotseat'); HotSeatUI.onState(msg.state); }
       else if (msg.state.game === 'dropcard') { this.showScreen('dropcard'); DropCardUI.onState(msg.state); }
       else if (msg.state.game === 'hidden') { this.showScreen('hidden'); HiddenUI.onState(msg.state); }
+      else if (msg.state.game === 'bus') { this.showScreen('bus'); BusUI.onState(msg.state); }
+      else if (msg.state.game === 'wink') { this.showScreen('wink'); WinkUI.onState(msg.state); }
+      else if (msg.state.game === 'insight') { this.showScreen('insight'); InsightUI.onState(msg.state); }
+      else if (msg.state.game === 'imposter') { this.showScreen('imposter'); ImposterUI.onState(msg.state); }
+      else if (msg.state.game === 'arena') { this.showScreen('arena'); ArenaUI.onState(msg.state); }
+      else if (msg.state.game === 'forbidden') { this.showScreen('forbidden'); ForbiddenUI.onState(msg.state); }
+      else if (msg.state.game === 'pretend') { this.showScreen('pretend'); PretendUI.onState(msg.state); }
       else { this.showScreen('mafia'); MafiaUI.onState(msg.state); }
     } else if (msg.type === 'events') {
       if (this.game === 'uno') UnoUI.onEvents(msg.events);
@@ -159,6 +247,13 @@ const App = {
       else if (this.game === 'hotseat') HotSeatUI.onEvents(msg.events);
       else if (this.game === 'dropcard') DropCardUI.onEvents(msg.events);
       else if (this.game === 'hidden') HiddenUI.onEvents(msg.events);
+      else if (this.game === 'bus') BusUI.onEvents(msg.events);
+      else if (this.game === 'wink') WinkUI.onEvents(msg.events);
+      else if (this.game === 'insight') InsightUI.onEvents(msg.events);
+      else if (this.game === 'imposter') ImposterUI.onEvents(msg.events);
+      else if (this.game === 'arena') ArenaUI.onEvents(msg.events);
+      else if (this.game === 'forbidden') ForbiddenUI.onEvents(msg.events);
+      else if (this.game === 'pretend') PretendUI.onEvents(msg.events);
       else MafiaUI.onEvents(msg.events);
     } else if (msg.type === 'error') {
       this.toast(msg.message);
@@ -166,7 +261,12 @@ const App = {
   },
 
   showScreen(name) {
-    for (const s of ['home', 'lobby', 'uno', 'mafia', 'domino', 'guess', 'hotseat', 'dropcard', 'hidden']) $('screen-' + s).classList.toggle('hidden', s !== name);
+    const changed = this._screen !== name;
+    this._screen = name;
+    for (const s of ['home', 'lobby', 'uno', 'mafia', 'domino', 'guess', 'hotseat', 'dropcard', 'hidden', 'insight', 'wink', 'imposter', 'arena', 'forbidden', 'pretend', 'bus']) $('screen-' + s).classList.toggle('hidden', s !== name);
+    // Fresh screen starts at the top; state updates on the same screen
+    // never yank the scroll position away from the player.
+    if (changed) { const el = $('screen-' + name); if (el) el.scrollTop = 0; }
     $('roomBadge').classList.toggle('hidden', !this.code || name === 'home');
     $('topbarLeaveBtn').classList.toggle('hidden', !this.code || name === 'home');
     if (this.code) $('roomCodeBadge').textContent = this.code;
@@ -174,7 +274,7 @@ const App = {
 
   renderLobby() {
     const L = this.lobby;
-    $('lobbyTitle').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : L.game === 'domino' ? '🁢 الدومينو المصري' : L.game === 'guess' ? '🖼️ لعبة التخمين' : L.game === 'hotseat' ? '🔥 الكرسي السخن — Who Said It' : L.game === 'dropcard' ? '🃏 نزّل كارت لو عليك — دسوت جانج' : L.game === 'hidden' ? '🕵️ لا تنكشف' : '🌙 لعبة المافيا';
+    $('lobbyTitle').textContent = L.game === 'uno' ? "🃏 UNO — Show 'Em No Mercy" : L.game === 'domino' ? '🁢 الدومينو المصري' : L.game === 'guess' ? '🖼️ لعبة التخمين' : L.game === 'hotseat' ? '🔥 الكرسي السخن — Who Said It' : L.game === 'dropcard' ? '🃏 نزّل كارت لو عليك — دسوت جانج' : L.game === 'hidden' ? '🕵️ لا تنكشف' : L.game === 'insight' ? '💡 إنسايت — Insight' : L.game === 'wink' ? '😉 غمزة — القاتل الغمّاز' : L.game === 'imposter' ? '🎨 الرسام الدخيل' : L.game === 'arena' ? '⚔️ الكل ضد الكل' : L.game === 'forbidden' ? '🚫 ممنوع تجاوب متلي' : L.game === 'pretend' ? '🎭 عامل حالك' : L.game === 'bus' ? '🚌 أتوبيس كومبليت — اسم حيوان جماد' : '🌙 لعبة المافيا';
     $('joinUrl').textContent = L.joinUrl;
     // QR is generated locally in the browser (vendored qrcode-generator,
     // MIT, by Kazuhiko Arase) — no server endpoint, works fully offline.
@@ -192,6 +292,13 @@ const App = {
     $('hotseatOptions').classList.toggle('hidden', L.game !== 'hotseat');
     $('dropcardOptions').classList.toggle('hidden', L.game !== 'dropcard');
     $('hiddenOptions').classList.toggle('hidden', L.game !== 'hidden');
+    $('busOptions').classList.toggle('hidden', L.game !== 'bus');
+    $('winkOptions').classList.toggle('hidden', L.game !== 'wink');
+    $('insightOptions').classList.toggle('hidden', L.game !== 'insight');
+    $('imposterOptions').classList.toggle('hidden', L.game !== 'imposter');
+    $('arenaOptions').classList.toggle('hidden', L.game !== 'arena');
+    $('forbiddenOptions').classList.toggle('hidden', L.game !== 'forbidden');
+    $('pretendOptions').classList.toggle('hidden', L.game !== 'pretend');
     $('hostControls').classList.toggle('hidden', !this.isHost);
     $('waitHost').classList.toggle('hidden', this.isHost);
     if (L.game === 'uno') {
@@ -270,13 +377,94 @@ const App = {
       const pls = L.players.filter(p => p.role === 'player').length;
       $('lobbyDeckInfo').textContent = `🕵️ الكل يجيه نفس السؤال ما عدا واحد يجيه سؤال مختلف قريب منه — جاوبوا، ناقشوا، وصوتوا على المكشوف · ${o.totalRounds || 5} جولات · لاعبين: ${pls} (محتاج 3-10) · اختار دورك من الأزرار جنب اسمك`;
     }
+    if (L.game === 'insight') {
+      const o = L.options;
+      $('insightFlowSelect').value = o.flow || 'classic';
+      $('insightCategorySelect').value = o.category || 'normal';
+      if (document.activeElement !== $('insightRoundsInput')) $('insightRoundsInput').value = o.totalRounds || 5;
+      if (document.activeElement !== $('insightAnswerSecondsInput')) $('insightAnswerSecondsInput').value = o.answerSeconds || 0;
+      if (document.activeElement !== $('insightPickSecondsInput')) $('insightPickSecondsInput').value = o.pickSeconds || 0;
+      const pls = L.players.filter(p => p.role === 'player').length;
+      $('lobbyDeckInfo').textContent = `💡 إنسايت: كلاسيك (المختار يختار أفضل إجابة عنه +100) / بلاك آوت (الكل يجاوب ما عدا واحد + عجلة عقوبات 🎡) / باتل (إكمال جمل والتصويت) · مودات أسئلة: عادي/سبايسي/عميق/مجنون/مشاكل · ${o.totalRounds || 5} جولات · لاعبين: ${pls} (محتاج 3-10) · اختار دورك من الأزرار جنب اسمك`;
+    }
+    if (L.game === 'wink') {
+      const o = L.options;
+      if (document.activeElement !== $('winkRoundsInput')) $('winkRoundsInput').value = o.totalRounds || 3;
+      if (document.activeElement !== $('winkKillersInput')) $('winkKillersInput').value = o.killerCount || 1;
+      $('winkDetectiveSelect').value = o.detective ? '1' : '0';
+      if (document.activeElement !== $('winkSecondsInput')) $('winkSecondsInput').value = o.roundSeconds || 0;
+      const pls = L.players.filter(p => p.role === 'player').length;
+      $('lobbyDeckInfo').textContent = `😉 غمزة: قاتل غمّاز سري يغمز بعينه في الحقيقة، والضحية تستنى ثواني وتموت مسرحياً وتعلن موتها من تلفونها — اتهام صح يطلّع القاتل واتهام غلط يطلّع صاحب الاتهام · ${o.totalRounds || 3} جولات · قتلة: ${o.killerCount || 1}${o.detective ? ' · في محقق 🕵️' : ''} · لاعبين: ${pls} (محتاج 5-15) · اختار دورك من الأزرار جنب اسمك`;
+    }
+    if (L.game === 'imposter') {
+      const o = L.options;
+      if (document.activeElement !== $('imposterRoundsInput')) $('imposterRoundsInput').value = o.totalRounds || 3;
+      if (document.activeElement !== $('imposterDrawSecondsInput')) $('imposterDrawSecondsInput').value = o.drawSeconds ?? 30;
+      if (document.activeElement !== $('imposterVoteSecondsInput')) $('imposterVoteSecondsInput').value = o.voteSeconds || 0;
+      const sel = $('imposterCategorySelect');
+      const cats = L.imposterCategories || [];
+      if (sel.options.length !== cats.length)
+        sel.innerHTML = cats.map(c => `<option value="${c.id}">${escapeHtml(c.label)} (${c.count})</option>`).join('');
+      sel.value = o.category || 'random';
+      const pls = L.players.filter(p => p.role === 'player').length;
+      $('lobbyDeckInfo').textContent = `🎨 الرسام الدخيل: الكلمة السرية توصل للكل ما عدا واحد يشوف «؟» — ارسموا بالدور على لوحة واحدة بحبر قليل (جولتين رسم)، وبعدين صوّتوا على الدخيل؛ لو اتكشف له تخمين أخير للكلمة · ${o.totalRounds || 3} جولات · لاعبين: ${pls} (محتاج 4-10) · اختار دورك من الأزرار جنب اسمك`;
+    }
+    if (L.game === 'arena') {
+      const o = L.options;
+      $('arenaRoundsSelect').value = String([10, 20, 30].includes(o.totalRounds) ? o.totalRounds : 10);
+      if (document.activeElement !== $('arenaSecondsInput')) $('arenaSecondsInput').value = o.answerSeconds ?? 20;
+      const box = $('arenaCategoryChecks');
+      const cats = L.arenaCategories || [];
+      if (box.children.length !== cats.length)
+        box.innerHTML = cats.map(c =>
+          `<label style="display:inline-block;margin:4px 8px"><input type="checkbox" class="arena-cat" value="${c.id}"> ${escapeHtml(c.label)} (${c.count})</label>`).join('');
+      const chosen = o.categories || [];
+      box.querySelectorAll('.arena-cat').forEach(c => { c.checked = chosen.includes(c.id); });
+      const pls = L.players.filter(p => p.role === 'player').length;
+      const catNames = chosen.length
+        ? cats.filter(c => chosen.includes(c.id)).map(c => c.label).join(' · ') : 'كل الفئات';
+      $('lobbyDeckInfo').textContent = `⚔️ الكل ضد الكل: نفس السؤال يظهر للكل في نفس اللحظة وكل واحد يكتب إجابته القصيرة — أول إجابة صح +1000 وبيقل بالترتيب والوقت · ${o.totalRounds || 10} أسئلة · ⏰ ${o.answerSeconds ?? 20} ثانية للسؤال · الفئات: ${catNames} · لاعبين: ${pls} (محتاج 2-16) · اختار دورك من الأزرار جنب اسمك`;
+    }
+    if (L.game === 'forbidden') {
+      const o = L.options;
+      if (document.activeElement !== $('forbiddenRoundsInput')) $('forbiddenRoundsInput').value = o.totalRounds || 10;
+      if (document.activeElement !== $('forbiddenSecondsInput')) $('forbiddenSecondsInput').value = o.answerSeconds ?? 15;
+      const pls = L.players.filter(p => p.role === 'player').length;
+      $('lobbyDeckInfo').textContent = `🚫 ممنوع تجاوب متلي: نفس التحدي للكل مع إجابة ممنوعة — جاوب صح من التصنيف بس مختلفة عن الممنوعة وعن غيرك · فريدة +100 وأسرع فريدة +50 بونص ومكررة +25 والممنوعة صفر · ${o.totalRounds || 10} تحديات · ⏰ ${o.answerSeconds ?? 15} ثانية للتحدي · بنك ${L.forbiddenCount || ''} تحدي · لاعبين: ${pls} (محتاج 2-16) · اختار دورك من الأزرار جنب اسمك`;
+    }
+    if (L.game === 'pretend') {
+      const o = L.options;
+      if (document.activeElement !== $('pretendRoundsInput')) $('pretendRoundsInput').value = o.totalRounds || 5;
+      if (document.activeElement !== $('pretendCountdownInput')) $('pretendCountdownInput').value = o.countdownSeconds ?? 3;
+      if (document.activeElement !== $('pretendPerformInput')) $('pretendPerformInput').value = o.performSeconds ?? 5;
+      if (document.activeElement !== $('pretendDiscussInput')) $('pretendDiscussInput').value = o.discussSeconds ?? 60;
+      if (document.activeElement !== $('pretendVoteInput')) $('pretendVoteInput').value = o.voteSeconds || 0;
+      const sel = $('pretendCategorySelect');
+      const cats = L.pretendCategories || [];
+      if (sel.options.length !== cats.length)
+        sel.innerHTML = cats.map(c => `<option value="${c.id}">${escapeHtml(c.label)} (${c.count})</option>`).join('');
+      sel.value = o.category || 'random';
+      const pls = L.players.filter(p => p.role === 'player').length;
+      $('lobbyDeckInfo').textContent = `🎭 عامل حالك: مهمة سرية على بطاقة الكل ما عدا الممثل ميعرفهاش وبيقلد الباقيين — عد تنازلي متزامن وتنفيذ في الحقيقة، وبعدين مناقشة وتصويت؛ غلط = مهمة جديدة بنفس الممثل لحد 4 مهمات · ${o.totalRounds || 5} جولات · لاعبين: ${pls} (محتاج 4-10) · اختار دورك من الأزرار جنب اسمك`;
+    }
+    if (L.game === 'bus') {
+      const o = L.options;
+      if (document.activeElement !== $('busRoundsInput')) $('busRoundsInput').value = o.totalRounds || 5;
+      if (document.activeElement !== $('busSecondsInput')) $('busSecondsInput').value = o.writingSeconds ?? 120;
+      $('busLetterSelect').value = o.letter || 'random';
+      if (document.activeElement !== $('busCustomInput')) $('busCustomInput').value = o.customField || '';
+      for (const k of ['boy','girl','animal','plant','object','country','food','job'])
+        $('busField_' + k).checked = !o.fields || o.fields[k] !== false;
+      const pls = L.players.filter(p => p.role === 'player').length;
+      $('lobbyDeckInfo').textContent = `🚌 أتوبيس كومبليت: حرف وخانات (اسم ولد/بنت، حيوان، نبات، جماد، بلد، أكلة، مهنة) — أول واحد يخلص يدوس أتوبيس كومبليت ويوقف الجولة، فريدة 10 ومكررة 5 وغلط 0 · ${o.totalRounds || 5} جولات · لاعبين: ${pls} (محتاج 2-12) · اختار دورك من الأزرار جنب اسمك`;
+    }
     if (L.game === 'mafia') $('discussSelect').value = String(L.options.discussionSeconds || 60);
     // Seat order = play order. Host can reorder (▲▼), rename bots (✏️),
     // and kick anyone (✕) — bots and humans alike.
     $('playerList').innerHTML = L.players.map((p, i) => `
       <li><span class="dot ${p.connected || p.isBot ? '' : 'off'}"></span>
       <span class="seat-num">${i + 1}</span>
-      <span class="p-name">${escapeHtml(p.name)}${p.id === L.hostId ? ' 👑' : ''}${p.id === this.playerId ? ' (you)' : ''}${!p.isBot && !p.connected ? ' 📴' : ''}${L.game === 'guess' ? ' ' + (p.role === 'referee' ? '⚖️ حكم' : p.role === 'spectator' ? '👀 مشاهد' : (p.team === 'B' ? '🅱️' : '🅰️') + ' لاعب') : L.game === 'hotseat' ? ' ' + (p.role === 'referee' ? '⚖️ حكم' : p.role === 'spectator' ? '👀 مشاهد' : '🎤 لاعب') : L.game === 'dropcard' || L.game === 'hidden' ? ' ' + (p.role === 'spectator' ? '👀 مشاهد' : '🎤 لاعب') : ''}</span>
+      <span class="p-name">${escapeHtml(p.name)}${p.id === L.hostId ? ' 👑' : ''}${p.id === this.playerId ? ' (you)' : ''}${!p.isBot && !p.connected ? ' 📴' : ''}${L.game === 'guess' ? ' ' + (p.role === 'referee' ? '⚖️ حكم' : p.role === 'spectator' ? '👀 مشاهد' : (p.team === 'B' ? '🅱️' : '🅰️') + ' لاعب') : L.game === 'hotseat' ? ' ' + (p.role === 'referee' ? '⚖️ حكم' : p.role === 'spectator' ? '👀 مشاهد' : '🎤 لاعب') : L.game === 'dropcard' || L.game === 'hidden' || L.game === 'insight' || L.game === 'wink' || L.game === 'imposter' || L.game === 'arena' || L.game === 'forbidden' || L.game === 'pretend' || L.game === 'bus' ? ' ' + (p.role === 'spectator' ? '👀 مشاهد' : p.role === 'referee' ? '⚖️ حكم' : '🎤 لاعب') : ''}</span>
       ${L.game === 'guess' && p.id === this.playerId ? `<span class="lobby-tools">
         <button class="btn small" onclick="App.setRole('player','A')">🅰️ لاعب</button>
         <button class="btn small" onclick="App.setRole('player','B')">🅱️ لاعب</button>
@@ -296,6 +484,36 @@ const App = {
         <button class="btn small" onclick="App.setRole('player')">🎤 لاعب</button>
         <button class="btn small" onclick="App.setRole('spectator')">👀 مشاهد</button>
       </span>` : ''}
+      ${L.game === 'insight' && p.id === this.playerId ? `<span class="lobby-tools">
+        <button class="btn small" onclick="App.setRole('player')">🎤 لاعب</button>
+        <button class="btn small" onclick="App.setRole('spectator')">👀 مشاهد</button>
+      </span>` : ''}
+      ${L.game === 'wink' && p.id === this.playerId ? `<span class="lobby-tools">
+        <button class="btn small" onclick="App.setRole('player')">🎤 لاعب</button>
+        <button class="btn small" onclick="App.setRole('referee')">⚖️ حكم</button>
+        <button class="btn small" onclick="App.setRole('spectator')">👀 مشاهد</button>
+      </span>` : ''}
+      ${L.game === 'imposter' && p.id === this.playerId ? `<span class="lobby-tools">
+        <button class="btn small" onclick="App.setRole('player')">🎤 لاعب</button>
+        <button class="btn small" onclick="App.setRole('spectator')">👀 مشاهد</button>
+      </span>` : ''}
+      ${L.game === 'arena' && p.id === this.playerId ? `<span class="lobby-tools">
+        <button class="btn small" onclick="App.setRole('player')">🎤 لاعب</button>
+        <button class="btn small" onclick="App.setRole('spectator')">👀 مشاهد</button>
+      </span>` : ''}
+      ${L.game === 'forbidden' && p.id === this.playerId ? `<span class="lobby-tools">
+        <button class="btn small" onclick="App.setRole('player')">🎤 لاعب</button>
+        <button class="btn small" onclick="App.setRole('spectator')">👀 مشاهد</button>
+      </span>` : ''}
+      ${L.game === 'pretend' && p.id === this.playerId ? `<span class="lobby-tools">
+        <button class="btn small" onclick="App.setRole('player')">🎤 لاعب</button>
+        <button class="btn small" onclick="App.setRole('spectator')">👀 مشاهد</button>
+      </span>` : ''}
+      ${L.game === 'bus' && p.id === this.playerId ? `<span class="lobby-tools">
+        <button class="btn small" onclick="App.setRole('player')">🎤 لاعب</button>
+        <button class="btn small" onclick="App.setRole('referee')">⚖️ حكم</button>
+        <button class="btn small" onclick="App.setRole('spectator')">👀 مشاهد</button>
+      </span>` : ''}
       ${this.isHost ? `<span class="lobby-tools">
         <button class="btn small" title="قدّم" ${i === 0 ? 'disabled' : ''} onclick="App.moveSeat(${i},-1)">▲</button>
         <button class="btn small" title="أخّر" ${i === L.players.length - 1 ? 'disabled' : ''} onclick="App.moveSeat(${i},1)">▼</button>
@@ -304,7 +522,7 @@ const App = {
       </span>` : ''}
       </li>`).join('');
     const n = L.players.length;
-    const need = (L.game === 'guess' || L.game === 'hotseat' || L.game === 'dropcard' || L.game === 'hidden') ? ''
+    const need = (L.game === 'guess' || L.game === 'hotseat' || L.game === 'dropcard' || L.game === 'hidden' || L.game === 'insight' || L.game === 'wink' || L.game === 'imposter' || L.game === 'arena' || L.game === 'forbidden' || L.game === 'pretend' || L.game === 'bus') ? ''
       : L.game === 'uno' ? (n < 2 ? ` — need ${2 - n} more` : '')
       : L.game === 'domino' ? (n < 2 ? ' — محتاج لاعب كمان (2-4)' : n > 4 ? ' — أقصى عدد 4' : '')
       : (n < 5 ? ` — need ${5 - n} more (٥-١٥ لاعباً)` : '');
