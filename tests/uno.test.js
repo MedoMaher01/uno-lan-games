@@ -75,7 +75,7 @@ test('stacking: equal-or-higher only, totals accumulate', () => {
   assert.equal(g2.pendingStack.total, 16); assert.equal(g2.pendingStack.minValue, 10);
 });
 
-test('Mercy Rule: knockout at 25 cards in the middle of drawing a stack', () => {
+test('Mercy Rule: full forced draw lands first — 24 + 6 dies with 30 (24+6 in the event)', () => {
   const g = game(3);
   setup(g, { hands: [nums('red', 3), nums('blue', 24), nums('green', 3)], top: C('red', 'num', 4), color: 'red', turn: 1 });
   g.pendingStack = { total: 6, minValue: 2, fromId: 'p0' };
@@ -84,8 +84,12 @@ test('Mercy Rule: knockout at 25 cards in the middle of drawing a stack', () => 
   const victim = g.players[1];
   assert.equal(victim.eliminated, true);
   assert.equal(victim.hand.length, 0);
-  assert.equal(victim.setAside.length, 25, 'stopped exactly at 25');
-  assert.ok(r.events.some(e => e.type === 'knockout' && e.playerId === 'p1'));
+  assert.equal(victim.setAside.length, 30, 'drew the whole stack before dying');
+  const ko = r.events.find(e => e.type === 'knockout' && e.playerId === 'p1');
+  assert.ok(ko);
+  assert.equal(ko.beforeCount, 24);
+  assert.equal(ko.drawnCount, 6);
+  assert.equal(ko.handCount, 30, 'report total = 24+6');
   assert.equal(g.phase, 'playing', 'game continues with 2 active players');
 });
 
@@ -292,7 +296,7 @@ test('double deck: buildDeck(true) = 336 cards, exactly two of every card', () =
   assert.equal(new Set(dbl.map(c => c.id)).size, 336, 'all card ids unique');
 });
 
-test('double deck: mercy limit 35 — 25..34 cards survive, knockout exactly at 35', () => {
+test('double deck: mercy limit 35 — full draw lands, death total counts every card', () => {
   const players = [0, 1, 2].map(i => ({ id: 'p' + i, name: 'P' + i }));
   const g = new UnoGame(players, { rng: mulberry32(7), doubleDeck: true });
   assert.equal(g.mercyLimit, 35);
@@ -312,7 +316,9 @@ test('double deck: mercy limit 35 — 25..34 cards survive, knockout exactly at 
   const r = g.drawStack('p0');
   assert.ok(r.ok);
   assert.equal(victim.eliminated, true);
-  assert.equal(victim.setAside.length, 35, 'stopped exactly at 35, not 25');
+  assert.equal(victim.setAside.length, 50, '20 + full 30 stack, then knockout');
+  const ko = r.events.find(e => e.type === 'knockout');
+  assert.equal(ko.beforeCount, 20); assert.equal(ko.drawnCount, 30); assert.equal(ko.handCount, 50);
 });
 
 test('double deck: 34 cards is NOT a knockout; normal mode still knocks out at 25', () => {
@@ -498,8 +504,8 @@ test('rounds mode: totalRounds clamped, single/match modes unaffected', () => {
   assert.equal(new UnoGame(players, { mode: 'match' }).totalRounds, null);
 });
 
-test('color choice: every wild and the +4 require a chosen color and apply it', () => {
-  for (const [kind, cardColor] of [['wildRev4', null], ['roulette', null], ['wild6', null], ['wild10', null], ['draw4c', 'red']]) {
+test('color choice: every WILD requires a chosen color and applies it', () => {
+  for (const [kind, cardColor] of [['wildRev4', null], ['roulette', null], ['wild6', null], ['wild10', null]]) {
     const g = game(3);
     const card = C(cardColor, kind);
     setup(g, { hands: [[card, ...nums('red', 2)], nums('blue', 3), nums('green', 3)], top: C('red', 'num', 4), color: 'red', turn: 0 });
@@ -525,8 +531,8 @@ test('color choice: stacking a +10 on a stack still asks for and applies the col
   assert.equal(g.currentPlayer().id, 'p2');
 });
 
-test('color choice: a drawn +6/+10/+4 awaits the color choice before resolving', () => {
-  for (const [kind, cardColor] of [['wild6', null], ['wild10', null], ['draw4c', 'red']]) {
+test('color choice: a drawn wild +6/+10 awaits the color choice before resolving', () => {
+  for (const [kind, cardColor] of [['wild6', null], ['wild10', null]]) {
     const g = game(3);
     const drawn = C(cardColor, kind);
     // drawPile pops from the end; p0 holds only unplayable blue numbers on red
@@ -540,4 +546,55 @@ test('color choice: a drawn +6/+10/+4 awaits the color choice before resolving',
     assert.equal(g.awaiting, null);
     assert.equal(g.currentPlayer().id, 'p1', kind + ' turn continues to the next player');
   }
+});
+
+test('Mercy report example: 24 cards + forced 10 = dies with 34 (24+10)', () => {
+  const g = game(3);
+  setup(g, { hands: [nums('red', 3), nums('blue', 24), nums('green', 3)], top: C('red', 'num', 4), color: 'red', turn: 1 });
+  g.pendingStack = { total: 10, minValue: 2, fromId: 'p0' };
+  const r = g.drawStack('p1');
+  assert.ok(r.ok);
+  const ko = r.events.find(e => e.type === 'knockout' && e.playerId === 'p1');
+  assert.ok(ko, 'knockout event emitted for the host report');
+  assert.equal(ko.beforeCount, 24);
+  assert.equal(ko.drawnCount, 10);
+  assert.equal(ko.handCount, 34);
+  assert.equal(g.players[1].eliminated, true);
+});
+
+test('ordinary coloured +4: NO colour choice — keeps its own colour', () => {
+  const g = game(3);
+  const plus4 = C('red', 'draw4c');
+  setup(g, { hands: [[plus4, ...nums('red', 2)], nums('blue', 3), nums('green', 3)], top: C('red', 'num', 4), color: 'red', turn: 0 });
+  const r = g.playCard('p0', plus4.id, {});
+  assert.ok(r.ok, 'plays without any chosen colour');
+  assert.equal(g.currentColor, 'red', 'colour stays the card colour');
+  assert.equal(g.pendingStack.total, 4);
+  // even a bogus chosenColor from a client is ignored
+  const g2 = game(3);
+  const p4b = C('blue', 'draw4c');
+  setup(g2, { hands: [[p4b, ...nums('blue', 2)], nums('red', 3), nums('green', 3)], top: C('blue', 'num', 4), color: 'blue', turn: 0 });
+  assert.ok(g2.playCard('p0', p4b.id, { chosenColor: 'yellow' }).ok);
+  assert.equal(g2.currentColor, 'blue', 'chosen colour ignored for coloured +4');
+});
+
+test('ordinary coloured +4 stacking and drawn +4 resolve with no colour choice', () => {
+  // stacking a coloured +4 onto a stack
+  const g = game(3);
+  const plus4 = C('red', 'draw4c');
+  setup(g, { hands: [nums('red', 3), [plus4, ...nums('blue', 2)], nums('green', 3)], top: C('red', 'draw2'), color: 'red', turn: 1 });
+  g.pendingStack = { total: 2, minValue: 2, fromId: 'p0' };
+  assert.ok(g.playCard('p1', plus4.id, {}).ok, 'stacks without colour choice');
+  assert.equal(g.pendingStack.total, 6);
+  assert.equal(g.currentColor, 'red');
+  // drawn coloured +4: auto-resolves, never awaits a colour
+  const g2 = game(3);
+  const drawn = C('red', 'draw4c');
+  setup(g2, { hands: [nums('blue', 2), nums('green', 3), nums('yellow', 3)], top: C('red', 'num', 4), color: 'red', turn: 0, draw: [...nums('blue', 10), drawn] });
+  const r = g2.drawForTurn('p0', {});
+  assert.ok(r.ok);
+  assert.equal(g2.awaiting, null, 'no colour choice awaited');
+  assert.equal(g2.currentColor, 'red');
+  assert.equal(g2.pendingStack.total, 4, 'next player faces +4');
+  assert.equal(g2.currentPlayer().id, 'p1');
 });

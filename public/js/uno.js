@@ -53,7 +53,10 @@ const UnoUI = {
           break;
         case 'drawOne': SoundFX.draw(); break;
         case 'drawStack': SoundFX.draw(); App.toast(`🃏 ${this.nameOf(e.playerId)} سحب +${e.count}`, 2400); break;
-        case 'knockout': SoundFX.buzzer(); App.toast(`💀 ${this.nameOf(e.playerId)} is KNOCKED OUT by the Mercy Rule!`, 3800); break;
+        case 'knockout': SoundFX.buzzer(); App.toast(e.beforeCount != null && e.drawnCount
+          ? `💀 ${this.nameOf(e.playerId)} مات بـ${e.handCount} ورقة (${e.beforeCount}+${e.drawnCount}) — Mercy Rule!`
+          : `💀 ${this.nameOf(e.playerId)} مات بـ${e.handCount} ورقة — Mercy Rule!`, 5000); break;
+        case 'drewTurn': if (e.count > 1) App.toast(`🂠 ${this.nameOf(e.playerId)} سحب ${e.count} ورقات لحد ما لقى لعبة`, 2600); break;
         case 'roulette': {
           let i = 0; const iv = setInterval(() => { SoundFX.tick(); if (++i > 7) clearInterval(iv); }, 110);
           App.toast(`🎯 Color Roulette on ${this.nameOf(e.targetId)} — hunting ${COLOR_NAME[e.color]}… drew ${e.revealed.length}`, 3400);
@@ -114,6 +117,7 @@ const UnoUI = {
     if (me) for (const card of me.hand) {
       const div = document.createElement('div');
       div.className = 'u-card ' + (myTurn && !st.awaiting ? (legal.has(card.id) ? 'legal' : 'illegal') : '');
+      div.dataset.cardId = card.id;
       div.innerHTML = cardSVG(card, 76);
       div.onclick = () => this.tapCard(card, legal.has(card.id), div);
       hand.appendChild(div);
@@ -201,7 +205,8 @@ const UnoUI = {
     if (!isLegal) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); SoundFX.draw(); return; }
     const sendPlay = extra => App.action('play', { cardId: card.id, calledUno: this.unoArmed, ...extra });
     this.unoArmed = false;
-    if (['wildRev4', 'roulette', 'wild6', 'wild10', 'draw4c'].includes(card.kind)) {
+    // Colour choice is for WILDS only — ordinary coloured +4 keeps its colour.
+    if (['wildRev4', 'roulette', 'wild6', 'wild10'].includes(card.kind)) {
       this.pickColor(color => sendPlay({ chosenColor: color }));
     } else if (card.kind === 'num' && card.value === 7) {
       this.pickTarget('Choose whose hand to swap with', t => sendPlay({ targetId: t }));

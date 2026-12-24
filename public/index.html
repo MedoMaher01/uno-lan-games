@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>LAN Games — 14 لعبة جماعية على نفس الواي فاي، بدون نت</title>
+<title>LAN Games — 17 لعبة جماعية على نفس الواي فاي، بدون نت</title>
 <meta name="theme-color" content="#141a2e">
-<meta name="description" content="14 لعبة جماعية على الشبكة المحلية: UNO ومافيا ودومينو وتخمين وغيرها — بدون إنترنت.">
+<meta name="description" id="metaDesc" content="17 لعبة جماعية على الشبكة المحلية: UNO ومافيا ودومينو وتخمين وغيرها — بدون إنترنت.">
 <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -14,15 +14,19 @@
     <div id="brand">🎮 LAN Games</div>
     <div id="roomBadge" class="hidden">Room <b id="roomCodeBadge"></b></div>
     <button id="muteBtn" title="Sound on/off">🔊</button>
+    <button id="handEditBtn" class="hidden" title="رتّب إيدك يدوياً / Reorder your hand" aria-pressed="false">↕️ ترتيب الإيد</button>
     <button id="topbarLeaveBtn" class="hidden" title="Leave Room — اخرج من الغرفة">🚪 Leave</button>
   </header>
+  <!-- ⚡ Secret powers: private panel at the TOP of the screen only —
+       never anywhere near the UNO draw pile (bottom centre red line). -->
+  <div id="powersBar" class="hidden" data-no-i18n></div>
 
   <!-- HOME -->
   <section id="screen-home" class="screen">
     <div class="hero">
       <h1>العبوا مع بعض.<br><span class="dim">من غير نت خالص.</span></h1>
       <div class="hero-chips">
-        <span class="chip">🎮 14 لعبة</span>
+        <span class="chip" id="gamesCountChip">🎮 17 لعبة</span>
         <span class="chip">📶 نفس الواي فاي أو الهوت سبوت</span>
         <span class="chip">📱 كل واحد من موبايله</span>
       </div>
@@ -48,12 +52,7 @@
             <option value="spectator">👀 مشاهد</option>
           </select>
         </label>
-        <label>فريقك:
-          <select id="teamSelect">
-            <option value="A">🅰️ الفريق أ</option>
-            <option value="B">🅱️ الفريق ب</option>
-          </select>
-        </label>
+        <p class="hint">الفريق بيتحدد من جوه الروم في اللوبي، مش قبل الدخول.</p>
       </div>
     </div>
     <div class="game-cat">
@@ -63,6 +62,9 @@
       <button class="big-btn uno-btn game-card" id="createUnoBtn"><span class="g-icon" aria-hidden="true">🃏</span><span class="g-body"><span class="g-title">UNO — Show 'Em No Mercy</span><small>168 كارت، تكديس وخروج عند 25 كارت</small></span><span class="g-players">👥 2–15</span></button>
       <button class="big-btn mafia-btn game-card" id="createMafiaBtn"><span class="g-icon" aria-hidden="true">🌙</span><span class="g-body"><span class="g-title">مافيا</span><small>ستايل محمد عدنان — راوي آلي وأدوار سرية</small></span><span class="g-players">👥 5–15</span></button>
       <button class="big-btn domino-btn game-card" id="createDominoBtn"><span class="g-icon" aria-hidden="true">🁢</span><span class="g-body"><span class="g-title">دومينو مصري</span><small>سلسلة واحدة بطرفين — راوندات أو نقط</small></span><span class="g-players">👥 2–4</span></button>
+      <button class="big-btn basra-btn game-card" id="createBasraBtn"><span class="g-icon" aria-hidden="true">🃏</span><span class="g-body"><span class="g-title">بصرة (كوتشينة)</span><small>فرق أو كل واحد ضد الكل — الولد يقش، الكومي، والبصرة بـ10</small></span><span class="g-players">👥 2–12</span></button>
+      <button class="big-btn shayeb-btn game-card" id="createShayebBtn"><span class="g-icon" aria-hidden="true">👴</span><span class="g-body"><span class="g-title">الشايب</span><small>ارمي الأزواج واسحب من اللي قبلك — اللي يفضل معاه الشايب يخسر</small></span><span class="g-players">👥 3–8</span></button>
+      <button class="big-btn ashak-btn game-card" id="createAshakBtn"><span class="g-icon" aria-hidden="true">🤥</span><span class="g-body"><span class="g-title">أشك</span><small>ارمي مقلوب وقول الرقم — صادق ولا كداب؟ كروت أو دومينو</small></span><span class="g-players">👥 3–8</span></button>
       </div>
     </div>
     <div class="game-cat">
@@ -115,6 +117,31 @@
     <p id="lobbyDeckInfo" class="hint" style="text-align:center"></p>
     <div id="hostControls" class="hidden">
       <h3 class="lobby-h">⚙️ إعدادات اللعبة <span class="hint">(الهوست بس)</span></h3>
+      <div id="switchGameBox" class="opt-box" dir="rtl" lang="ar">
+        <label>🔀 بدّل اللعبة من غير ما تخرج من الروم:
+          <select id="switchGameSelect">
+            <option value="uno">🃏 UNO — Show 'Em No Mercy</option>
+            <option value="mafia">🌙 مافيا</option>
+            <option value="domino">🁢 دومينو مصري</option>
+            <option value="basra">🃏 بصرة (كوتشينة)</option>
+            <option value="shayeb">👴 الشايب</option>
+            <option value="ashak">🤥 أشك</option>
+            <option value="guess">🖼️ لعبة التخمين</option>
+            <option value="hotseat">🔥 الكرسي السخن</option>
+            <option value="hidden">🕵️ لا تنكشف</option>
+            <option value="wink">😉 غمزة</option>
+            <option value="imposter">🎨 الرسام الدخيل</option>
+            <option value="pretend">🎭 عامل حالك</option>
+            <option value="bus">🚌 أتوبيس كومبليت</option>
+            <option value="arena">⚔️ الكل ضد الكل</option>
+            <option value="forbidden">🚫 ممنوع تجاوب متلي</option>
+            <option value="dropcard">🃏 نزّل كارت لو عليك</option>
+            <option value="insight">💡 إنسايت — Insight</option>
+          </select>
+        </label>
+        <button id="switchGameBtn" class="btn small" type="button">بدّل اللعبة</button>
+        <p class="hint">نفس كود الروم ونفس اللاعبين. الأدوار والفرق والإعدادات هتتصفر لافتراضي اللعبة الجديدة وتتظبط من اللوبي. التبديل في اللوبي بس.</p>
+      </div>
       <div id="unoOptions" class="opt-box hidden">
         <label>Mode:
           <select id="modeSelect">
@@ -130,19 +157,23 @@
         </span>
         <label>الورق:
           <select id="deckSelect">
-            <option value="single">عادي — 168 كارت، خروج عند 25</option>
-            <option value="double">🃏🃏 ضعف الورق — 336 كارت، خروج عند 35</option>
+            <option value="single">عادي — كومة واحدة على الأقل، خروج عند 25 على الأقل</option>
+            <option value="double">🃏🃏 ضعف الورق — كومتين على الأقل، خروج عند 35 على الأقل</option>
             <option value="custom">🎛️ مخصص — حدد بنفسك</option>
           </select>
         </label>
         <span id="customDeckBox" class="hidden">
-          <label>نسخ الكومة:
+          <label>نسخ مطلوبة (التلقائي حد أدنى):
             <input id="deckCopiesInput" type="number" min="1" max="1000" step="1" value="3" inputmode="numeric">
           </label>
           <label>الخسارة عند:
             <input id="mercyLimitInput" type="number" min="8" max="100000" step="1" value="50" inputmode="numeric"> كارت
           </label>
         </span>
+        <label>كومات إضافية فوق التلقائي:
+          <input id="unoExtraDecksInput" type="number" min="0" max="20" step="1" value="0" inputmode="numeric">
+        </label>
+        <p class="hint">التلقائي حسب عدد اللاعبين: 2–6 كومة وحد رحمة 25، 7–11 كومتين وحد 35، 12–15 ثلاث كومات وحد 45. الزيادة فوقه بس، ومفيش نزول عنه.</p>
         <button id="addBotBtn" class="btn small">+ Add Bot 🤖</button>
       </div>
       <div id="mafiaOptions" class="opt-box hidden">
@@ -171,7 +202,11 @@
           <label>هدف النقط:
             <input id="dominoPointsInput" type="number" min="10" max="10000" step="10" value="100" inputmode="numeric">
           </label>
+          <label>حد أقصى للراوندات (0 = من غير حد — الهدف أو الحد أيهما أول):
+            <input id="dominoMaxRoundsInput" type="number" min="0" max="100" step="1" value="0" inputmode="numeric">
+          </label>
         </span>
+        <button class="btn small add-bot-btn">+ ضيف بوت 🤖</button>
       </div>
       <div id="guessOptions" class="opt-box hidden" dir="rtl" lang="ar">
         <label>المود:
@@ -340,9 +375,77 @@
           <input id="dropVoteSecondsInput" type="number" min="0" max="1800" step="15" value="0" inputmode="numeric">
         </label>
       </div>
+      <div id="basraOptions" class="opt-box hidden" dir="rtl" lang="ar">
+        <label>المود:
+          <select id="basraModeSelect">
+            <option value="teams">👥 فرق — فريق أ ضد فريق ب</option>
+            <option value="ffa">⚔️ كل واحد ضد الكل — نقط فردية</option>
+          </select>
+        </label>
+        <label>كومات إضافية فوق التلقائي:
+          <input id="basraExtraDecksInput" type="number" min="0" max="20" step="1" value="0" inputmode="numeric">
+        </label>
+        <p class="hint" id="basraDeckInfo"></p>
+        <label>هدف النقط للجيم:
+          <select id="basraTargetSelect">
+            <option value="51">51 — سريع</option>
+            <option value="101" selected>101 — العادي</option>
+            <option value="121">121 — طويل</option>
+          </select>
+        </label>
+        <label>حد أقصى للراوندات (0 = من غير حد — هدف النقط أو الحد أيهما أول):
+          <input id="basraRoundsInput" type="number" min="0" max="100" step="1" value="0" inputmode="numeric">
+        </label>
+        <p class="hint">لحد 12 لاعب. الكومات التلقائية: 1–4 لاعبين كومة، 5–8 كومتين، 9–12 ثلاث كومات، وممنوع النزول عنها. في وضع الفرق عيّن 🅰️/🅱️ من قائمة اللاعبين في اللوبي.</p><button class="btn small add-bot-btn">+ ضيف بوت 🤖</button>
+      </div>
+      <div id="shayebOptions" class="opt-box hidden" dir="rtl" lang="ar">
+        <label>عدد الراوندات:
+          <input id="shayebRoundsInput" type="number" min="1" max="100" step="1" value="5" inputmode="numeric">
+        </label>
+        <p class="hint">شايب الكبة بس اللي في الكومة.</p><button class="btn small add-bot-btn">+ ضيف بوت 🤖</button>
+      </div>
+      <div id="ashakOptions" class="opt-box hidden" dir="rtl" lang="ar">
+        <label>النسخة:
+          <select id="ashakModeSelect">
+            <option value="cards" selected>🃏 أشك كروت — الإعلان برقم الكارت</option>
+            <option value="domino">🁢 أشك دومينو — الإعلان بالرقم</option>
+          </select>
+        </label>
+        <label>عدد الراوندات:
+          <input id="ashakRoundsInput" type="number" min="1" max="100" step="1" value="3" inputmode="numeric">
+        </label>
+        <button class="btn small add-bot-btn">+ ضيف بوت 🤖</button>
+      </div>
+      <div id="punishmentOptions" class="opt-box hidden" dir="rtl" lang="ar">
+        <label>😈 نظام العقاب (اختياري — ألعاب الطاولة):
+          <select id="punishmentEnabledSelect">
+            <option value="0" selected>من غير عقاب</option>
+            <option value="1">في عقاب — كل واحد يضيف عقاب في السر</option>
+          </select>
+        </label>
+        <span id="punishmentTimingBox" class="hidden">
+          <label>توقيت التنفيذ:
+            <select id="punishmentTimingSelect">
+              <option value="end" selected>🏁 بعد كل الراوندات — الخسران العام بأقل مجموع</option>
+              <option value="round">🔁 بعد كل راوند — خسران الراوند، والنهائي للخسران العام</option>
+            </select>
+          </label>
+          <p class="hint">قبل الجيم وبعد كل راوند وسيط كل لاعب يضيف عقاب في السر من تلفونه، والبول بيتراكم. العقاب المسحوب بيظهر للكل مع اسم الخسران، من غير اسم اللي كتبه. البوت يضيف عقاب جاهز لكن العقاب ميتنفذش عليه أبداً؛ لو البوت الخسران لوحده مفيش تنفيذ في الراوند/النهائي ده.</p>
+        </span>
+      </div>
+      <div id="powersOptions" class="opt-box hidden" dir="rtl" lang="ar">
+        <label>⚡ مود القوى السرية (اختياري — ألعاب الطاولة):
+          <select id="powersEnabledSelect">
+            <option value="0" selected>من غير قوى سرية</option>
+            <option value="1">⚡ شغّال — قدرات سرية حسب ترتيب كل راوند</option>
+          </select>
+        </label>
+        <p class="hint">⚠️ المود ده محتاج راوندين على الأقل عشان يشتغل فعلياً: الراوند الأول من غير قوى، وبعده الترتيب يوزع قدرات سرية (الأول يختار قوة كبيرة، والأخير ياخد إعاقة سرية) للراوند اللي بعده بس. الكل يعرف إن المود شغال من اللوبي، لكن محدش يعرف قدرة أو إعاقة غيره.</p>
+      </div>
       <button id="startBtn" class="big-btn go-btn">▶ Start Game</button>
     </div>
     <p id="waitHost" class="wait-host hidden">⏳ مستنيين الهوست يبدأ اللعبة…</p>
+    <p id="powersLobbyNotice" class="hint hidden" style="text-align:center">⚡ مود القوى السرية شغال في الغرفة دي — الراوند الأول من غير قوى، وبعده كل واحد ياخد قدرة أو إعاقة سرية على تلفونه حسب ترتيبه. محتاج راوندين على الأقل عشان يبان تأثيره.</p>
     <p style="text-align:center"><a class="btn small" href="/host" target="_blank" style="display:inline-block;text-decoration:none">📺 افتح شاشة الهوست على اللابتوب</a></p>
   </section>
 
@@ -536,11 +639,47 @@
     <ul id="pretendLog" class="mafia-log"></ul>
   </section>
 
+  <!-- بصرة (كوتشينة) -->
+  <section id="screen-basra" class="screen hidden" dir="rtl" lang="ar">
+    <div id="basraBoard"></div>
+    <div id="basraTable"></div>
+    <div id="basraStatus" class="status-line"></div>
+    <div id="basraActions"></div>
+    <div id="basraHand"></div>
+    <ul id="basraLog" class="mafia-log"></ul>
+  </section>
+
+  <!-- الشايب -->
+  <section id="screen-shayeb" class="screen hidden" dir="rtl" lang="ar">
+    <div id="shayebBoard"></div>
+    <div id="shayebStatus" class="status-line"></div>
+    <div id="shayebFan"></div>
+    <div id="shayebActions"></div>
+    <div id="shayebHand"></div>
+    <ul id="shayebLog" class="mafia-log"></ul>
+  </section>
+
+  <!-- أشك -->
+  <section id="screen-ashak" class="screen hidden" dir="rtl" lang="ar">
+    <div id="ashakBoard"></div>
+    <div id="ashakPile"></div>
+    <div id="ashakStatus" class="status-line"></div>
+    <div id="ashakActions"></div>
+    <div id="ashakHand"></div>
+    <ul id="ashakLog" class="mafia-log"></ul>
+  </section>
+
+  <!-- ⚡ القوى السرية: اختيار سري / اختيار كارت (صاحب القدرة بس) -->
+  <div id="powersOverlay" class="overlay hidden" data-no-i18n><div class="modal-box" id="powersBox"></div></div>
+  <!-- 😈 نظام العقاب: تسليم سري / كشف العقاب -->
+  <div id="punishOverlay" class="overlay hidden" dir="rtl" lang="ar"><div class="modal-box" id="punishBox"></div></div>
       <!-- MODAL -->
   <div id="modal" class="overlay hidden"><div class="modal-box" id="modalBox"></div></div>
   <div id="toast" aria-live="polite"></div>
 </div>
+<script src="/js/i18n.js"></script>
 <script src="/js/sound.js"></script>
+<script src="/js/hand-order.js"></script>
 <script src="/js/vendor/qrcode-generator.js"></script>
 <script src="/js/reel.js"></script>
 <script src="/js/app.js"></script>
@@ -555,6 +694,7 @@
 <script src="/js/wink.js"></script>
 <script src="/js/insight.js"></script>
 <script src="/js/imposter.js"></script>
+<script src="/js/egyptian.js"></script>
 <script src="/js/arena.js"></script>
 <script src="/js/forbidden.js"></script>
 <script src="/js/pretend.js"></script>

@@ -38,13 +38,25 @@
   .rules-box li { font-size: 14.5px; line-height: 1.7; margin-bottom: 7px; }
   .rules-box li:last-child { margin-bottom: 0; }
   .back-link { display: inline-block; text-decoration: none; }
+  html[lang="en"] #guideAr { display: none; }
+  html[lang="ar"] #guideEn { display: none; }
 </style>
 </head>
 <body>
-<div class="guide-wrap">
+<div class="guide-wrap" id="guideAr" data-no-i18n>
   <a class="btn small back-link" href="/">⬅ رجوع للعبة</a>
 
-  <h1>📖 شرح الكروت</h1>
+  <h1>📖 شرح الألعاب</h1>
+  <div class="rules-box">
+    <ul>
+      <li><b>🌐 اللغة لكل جهاز:</b> زرار تبديل اللغة بيبدل واجهة جهازك بس بين العربي والإنجليزي وبيتحفظ محلياً على نفس الجهاز، وبيبدل اتجاه الصفحة RTL/LTR. تغييرك للغة ميأثرش على أي لاعب تاني ولا على شاشة الهوست، وكل جهاز يقدر يختار لغته لوحده. أسماء اللاعبين بتفضل زي ما اتكتبت بالظبط. بنوك المحتوى العربي (الأسئلة والمواقف والكلمات) بتفضل محتوى عربي، لكن الواجهة والإشعارات وتقرير الأحداث ورسائل الخطأ حوالينها بتترجم.</li>
+      <li><b>🔀 تبديل اللعبة من جوه الروم:</b> الهوست من تلفونه أو من شاشة العرض يقدر يبدل اللعبة وهو في اللوبي من غير ما يخرج أو يعمل روم جديدة — نفس الكود ونفس اللاعبين. الأدوار والفرق والإعدادات بتتصفر لافتراضي اللعبة الجديدة وبعدين تتظبط من اللوبي. البوتات بتفضل بس لو اللعبة الجديدة بتدعمها وفي حدود عددها، والزائد بيتمسح. لو البشر أكتر من حد اللعبة الجديدة التبديل بيتمنع برسالة واضحة. مفيش تبديل أثناء اللعب؛ بس في اللوبي أو بعد نهاية الماتش والرجوع للوبي.</li>
+      <li><b>👥 الفريق من اللوبي:</b> قبل دخول الروم بتختار دورك بس (لاعب/حكم/مشاهد حسب اللعبة). الفريق 🅰️/🅱️ بيتحدد من جوه الروم في اللوبي في الألعاب اللي فيها فرق، وانت تقدر تغير فريقك والهوست يقدر يعيّن فرق الكل (بما فيهم البوتات) من تلفونه أو شاشة العرض.</li>
+      <li><b>↕️ ترتيب الإيد يدوياً:</b> في أونو وبصرة/كوتشينة ودومينو والشايب وأشك، زرار «ترتيب الإيد» فوق جنب زرار الصوت وزرار مغادرة الغرفة. دوسه وحرّك الكروت/البلاطات بالسحب باللمس أو الماوس، أو بالأسهم اللي بتظهر على كل كارت. وانت في وضع الترتيب التاپ على الكارت ميلعبوش. الترتيب بيتحفظ محلياً لكل لاعب/لعبة على جهازك وبيصمد مع السحب واللعب وإعادة الاتصال؛ الكارت الجديد بييجي في الآخر واللي اتلعب بيختفي.</li>
+    </ul>
+  </div>
+
+  <h2>🃏 شرح كروت UNO</h2>
   <p class="hint">UNO Show 'Em No Mercy — اللعبة دي فيها <b>168 كارت</b>. الكارت بيتلعب لو طابق <b>اللون الحالي</b>، أو <b>نفس الرقم</b>، أو <b>نفس الرمز</b> — والكروت البرية (Wild) بتتلعب على أي حاجة.</p>
 
   <h2>🔢 كروت الأرقام (0 – 9)</h2>
@@ -92,7 +104,7 @@
     <div class="mini" style="background:#f9a825"><span class="sym">+4</span><span class="lbl">DRAW</span></div>
     <div class="g-text">
       <div class="g-name">اسحب 4 الملون — Draw Four <span class="dots"><i style="background:#d32f2f"></i><i style="background:#f9a825"></i><i style="background:#2e7d32"></i><i style="background:#1565c0"></i></span> <span class="count">×2 بكل لون</span> <span class="pts">• 30 نقطة</span></div>
-      <p>زي +2 بس العقوبة 4 كروت. وهو كارت ملون عادي: بيتلعب على لونه (أو على +4 تاني)، واللون الحالي بيبقى لونه.</p>
+      <p>زي +2 بس العقوبة 4 كروت. وهو كارت ملون عادي: بيتلعب على لونه (أو على +4 تاني)، واللون الحالي بيبقى لونه — <b>مفيش اختيار لون مع الـ+4 العادي</b>؛ اختيار اللون من كروت <b>الوايلد بس</b> (Wild +4 العكسي، +6، +10، وروليت الألوان).</p>
     </div>
   </div>
 
@@ -153,7 +165,8 @@
     <ul>
       <li><b>التجميع (Stacking):</b> لما يكون عليك عقوبة سحب، تقدر تردّ بكارت سحب قيمته <b>زي اللي عليك أو أعلى</b> — العقوبة بتتراكم وبتتنقل للي بعدك. لو معندكش ردّ، بتسحب المجموع كله وبيفوّت دورك.</li>
       <li><b>اسحب لحد ما تلاقي:</b> لو معندكش كارت ينفع يتلعب، بتفضل تسحب كارت ورا كارت لحد ما يطلع لك كارت صالح — وبيتلعب <b>فوراً</b>.</li>
-      <li><b>قاعدة الرحمة (Mercy Rule) 💀:</b> لو كروتك وصلت <b>25 كارت أو أكتر</b> في أي لحظة — حتى وانت بتسحب — بتخرج من الجولة فوراً! الجولة بتخلص لما لاعب يفضّي إيدك أو يفضل لاعب واحد بس واقف، والفايز بياخد <b>+250 نقطة</b> عن كل لاعب خرج بقاعدة الرحمة.</li>
+      <li><b>الكومات الديناميكية:</b> عدد كومات أونو بيزيد تلقائياً مع عدد اللاعبين وممنوع ينزل عن الحد التلقائي: <b>2–6 لاعبين = كومة 168 كارت وحد رحمة 25</b>، <b>7–11 = كومتين 336 وحد 35</b>، <b>12–15 = ثلاث كومات 504 وحد 45</b>. الهوست يقدر يزود كومات إضافية فوق التلقائي، وأوضاع ضعف الورق/المخصص بتشتغل كطلب زيادة فوق الحد ومتنزلش عنه أبداً. اللوبي بيبين للهوست عدد الكومات الفعلي وسبب الحد التلقائي.</li>
+      <li><b>قاعدة الرحمة (Mercy Rule) 💀:</b> لو كروتك وصلت لحد الرحمة الفعلي (<b>25 أو 35 أو 45</b> حسب عدد اللاعبين/الكومات، أو أعلى لو الهوست طلب حد مخصص أكبر) في أي لحظة — حتى وانت بتسحب — بتخرج من الجولة فوراً! الجولة بتخلص لما لاعب يفضّي إيدك أو يفضل لاعب واحد بس واقف، والفايز بياخد <b>+250 نقطة</b> عن كل لاعب خرج بقاعدة الرحمة.</li>
       <li><b>أونو! (UNO):</b> لما تلعب وتسيب في إيدك كارت واحد، لازم تكون دايس زرار <b>UNO!</b> قبل ما تلعب. لو نسيت، أي خصم يقدر يدوس <b>Catch</b> قبلك — وبتسحب <b>كارتين عقوبة</b>.</li>
       <li><b>النقاط:</b> الفايز بيجمع قيمة كروت اللي فاضلة في إيدين الباقيين: الأرقام بقيمتها، التخطي والعكس و+2 بـ20، +4 الملون وتخطي الجميع والتخلص من الكل بـ30، وكل الكروت البرية بـ50 — ده غير +250 عن كل خروج بقاعدة الرحمة. وفي نظام الماتش، أول واحد يوصل 1000 نقطة يكسب.</li>
     </ul>
@@ -216,7 +229,7 @@
   <p class="hint">كل طرف معاه صورة سرية والطرف التاني لازم يخمنها بأسئلة أيوه/لأ. فردي (2 ضد بعض) أو تيم (فريق ضد فريق)، ولازم حكم واحد يدير الماتش.</p>
   <div class="rules-box">
     <ul>
-      <li><b>الأدوار:</b> قبل البداية كل واحد يختار: 🎤 <b>لاعب</b> (واختار فريقك 🅰️/🅱️) أو ⚖️ <b>حكم</b> أو 👀 <b>مشاهد</b>. الحكم واحد بالظبط.</li>
+      <li><b>الأدوار والفرق:</b> قبل دخول الروم بتختار دورك بس. جوه اللوبي كل واحد يظبط دوره 🎤 <b>لاعب</b> أو ⚖️ <b>حكم</b> أو 👀 <b>مشاهد</b>، وفي مود التيم يختار فريقه 🅰️/🅱️ من اللوبي (والهوست يقدر يعيّن فرق الكل). الحكم واحد بالظبط.</li>
       <li><b>الشاشات:</b> اللاعب يشوف على موبايله الصورة اللي <b>خصمه</b> بيخمنها (عشان يجاوب) و<b>اسمها مكتوب تحتها بوضوح</b>، ومبيشوفش صورته هو أبداً. المشاهدين والحكم يشوفوا الصورتين بأسمائهم والتقرير. اللي بيخمن ميشوفش لا الصورة ولا الاسم. <b>شاشة الهوست الكبيرة تعرض التقرير بس من غير صور ولا أسماء</b> عشان اللعيبة متعرفش.</li>
       <li><b>الأسئلة:</b> الطرف اللي عليه الدور يسأل سؤال أيوه/لأ، الحكم <b>يأكد</b> السؤال (أو يرفضه لو مكرر — <b>نفس السؤال ميتسألش مرتين</b>)، والطرف التاني يجاوب. كل الأسئلة بتتسجل في التقرير.</li>
       <li><b>التخمين:</b> في دورك تقدر تخمن بدل ما تسأل. <b>عدد التخمينات النهائية لكل طرف في الراوند يحدده الهوست قبل البداية</b> (مثلاً 3 أو 5). الحكم يقول صح أو غلط. الصح ينهي الراوند ويكسبك <b>100 نقطة ناقص 5 عن كل سؤال سألته في الراوند</b> (أقل حاجة 10). الغلط بيحرق تخمين ويضيّع دورك، ولو تخمينات الطرفين خلصت الراوند بيخلص من غير فائز.</li>
@@ -349,7 +362,222 @@
     </ul>
   </div>
 
+  
+  <h2>🃏 بصرة (كوتشينة)</h2>
+  <p class="hint">الكوتشينة المصرية من <b>2 لـ12 لاعب</b> + مشاهدين وبوتات، بوضعين من اللوبي: <b>👥 فرق</b> (فريق أ ضد فريق ب، متوازنين قدر الإمكان وترتيب اللعب بيبدّل بين الفريقين) أو <b>⚔️ كل واحد ضد الكل</b> بنقط فردية. الفريق بيتعيّن من اللوبي، والبوتات شغالة في الوضعين وبعدد كبير.</p>
+  <div class="rules-box">
+    <ul>
+      <li><b>الكومات الديناميكية:</b> كومة 52 لكل 4 لاعبين تلقائياً ومن غير تدخل: <b>1–4 لاعبين كومة، 5–8 كومتين، 9–12 ثلاث كومات</b> — أول ما العدد يعدي 4 الكومات بتتضاعف لوحدها. الهوست يقدر يزود كومات إضافية فوق الحد التلقائي وينقص الإضافي لحد صفر، بس المجموع <b>مينزلش عن التلقائي أبداً</b>.</li>
+      <li><b>التوزيع:</b> 4 كروت لكل لاعب و4 مكشوفين على الأرض، والأرض الافتتاحية مفيهاش ولد ولا 7 ديناري. لما الأيادي تفضى يتوزع 4 تانيين. آخر توزيع لو الكومة مكفتش 4 لكل واحد، الباقي بيتوزع كارت كارت بالترتيب بدءاً من اللي بعد الموزع لحد ما يخلص، واللي إيده فضيت بيعدي دوره لحد ما كل الأيادي تفضى وينتهي الراوند بعدل.</li>
+      <li><b>الأكل:</b> الكارت الرقمي ياخد من الأرض كل اللي بنفس رقمه، وكمان أي مجموعات مجموعها يساوي رقمه (الآص بـ1) — مثلاً 8 تاخد 8 و(1+7) و(3+5) مرة واحدة. البنت تاخد البنات بس، والشايب ياخد الشوايب بس، والصور مبتدخلش في المجاميع.</li>
+      <li><b>الولد يقش:</b> الولد (J) ياخد الأرض كلها، بس عمره ما يعمل بصرة. و<b>7 الديناري (الكومي)</b> ياخد الأرض كلها، ويبقى بصرة بس لو الأرض كلها أرقام مجموعها 10 أو أقل.</li>
+      <li><b>البصرة:</b> تفضي الأرض بكارت واحد غير الولد = <b>بصرة +10</b>. الأرض الافتتاحية مفيهاش ولد ولا كومي أبداً. اللي يفضل على الأرض آخر الراوند يروح لآخر واحد أكل، من غير بصرة.</li>
+      <li><b>النقط:</b> الأغلبية يعني أكتر من نص إجمالي كروت الراوند كلها (مع تعدد الكومات النص بيتحسب من المجموع الكلي) = <b>30</b>، والتعادل في النص بالظبط محدش ياخدها. نقط الآص والولد و2 التريفل و10 الديناري بتتحسب <b>لكل نسخة</b> في كل كومة: كل آص 1، كل ولد 1، كل 2 تريفل 2، كل 10 ديناري 3، وكل بصرة <b>+10</b>. في وضع الفرق النقط للفريق، وفي كل واحد ضد الكل النقط فردية. الجيم لهدف يختاره الهوست (الافتراضي 101)، والهوست يقدر يحط <b>حد أقصى للراوندات</b> — الجيم يخلص عند الهدف أو الحد أيهما أول، والتعادل التام عند الحد فوز مشترك. نظام العقاب الاختياري شغال في الوضعين.</li>
+    </ul>
+  </div>
+
+  <h2>👴 الشايب</h2>
+  <p class="hint">من <b>3 لـ8 لاعبين</b> + مشاهدين وبوتات. الكومة 49 كارت: الشوايب كلهم بره ما عدا <b>شايب الكبة</b>، والكروت تتوزع كلها.</p>
+  <div class="rules-box">
+    <ul>
+      <li><b>الأزواج:</b> أي زوجين بنفس الرقم (مهما كان النوع) يترموا مكشوفين لوحدهم بعد التوزيع وبعد كل سحبة.</li>
+      <li><b>السحب:</b> في دورك اسحب كارت مقلوب من مروحة اللي قبلك (إيده بتتخلط الأول) — لو عمل زوج يترمي. اللي إيده تفضى يخرج في أمان بترتيب خروجه.</li>
+      <li><b>الخسارة والنقط:</b> آخر واحد يفضل معاه كارت واحد هو الشايب ويخسر الراوند. النقط بترتيب الخروج (4 لاعبين: 300/150/75 والخسران 25)، والجيم على راوندات يختارها الهوست (الافتراضي 5).</li>
+    </ul>
+  </div>
+
+  <h2>🤥 أشك (كروت ودومينو)</h2>
+  <p class="hint">لعبة الكدب المصرية من <b>3 لـ8 لاعبين</b> + مشاهدين وبوتات، بنسختين يختار الهوست بينهم: <b>أشك كروت</b> (52 كارت، الإعلان <b>برقم الكارت</b> A، 2 لحد 10، J، Q، K — الشكل واللون مالهمش دعوة) و<b>أشك دومينو</b> (28 بلاطة، الإعلان برقم والبلاطة صادقة لو الرقم على أي طرف منها).</p>
+  <div class="rules-box">
+    <ul>
+      <li><b>الرمي:</b> الورق يتوزع كله بالتساوي. اللي يبدأ الكومة يرمي مقلوبين ويعلن الرقم (كروت: 1-4، دومينو: 1-<b>7</b> بلاطات)، وكل اللي بعده يرمي على نفس الإعلان — صادق لو كل اللي رماه من نفس الرقم المعلن، أو كداب، محدش يعرف.</li>
+      <li><b>أشك!:</b> بدل ما ترمي، اللي عليه الدور يقدر يقول «أشك» على رمية اللي قبله فتتكشف: لو فيها كدب، الكداب يشيل الكومة كلها واللي شك يبدأ كومة جديدة؛ ولو صادقة، اللي شك هو اللي يشيل الكومة والصادق يبدأ من جديد.</li>
+      <li><b>عدّي دوري ⏭️:</b> لو مش معاك أو مش عايز تلعب، عدّي دورك — بشرط الكومة مش فاضية (اللي بيبدأ كومة جديدة لازم يرمي). لو <b>كل اللاعبين عدّوا ورا بعض</b> من آخر رمية، بيظهر <b>تصويت</b>: الكومة كلها «تموت» وتتشال من اللعبة نهائياً؟ لازم <b>الكل يوافق</b> — لو وافقوا الكومة تموت واللي عليه الدور يبدأ كومة جديدة؛ ولو حد رفض الكومة تفضل واللي عليه الدور لازم يرمي أو يقول أشك (مفيش تعدية تاني لحد ما حد يرمي).</li>
+      <li><b>الفوز:</b> تخلص ورقك في رمية مبيكسبكش فوراً — لازم اللي بعدك يصدّقك (يلعب أو يعدّي أو يدوس صدّقته) أو يشك ويطلع غلطان. لو شك وطلعت كداب تشيل الكومة والراوند يكمل. كسبان الراوند +100، والجيم على راوندات (الافتراضي 3).</li>
+    </ul>
+  </div>
+
+  <h2>😈 نظام العقاب (اختياري — ألعاب الطاولة)</h2>
+  <p class="hint">في <b>أونو، دومينو، بصرة، الشايب، وأشك</b> الهوست يقدر يشغّل نظام عقاب اختياري من اللوبي، ويختار التوقيت: <b>بعد كل راوند</b> أو <b>بعد كل الراوندات</b>. عدد الراوندات نفسه قابل للتحديد من الهوست في كل ألعاب الطاولة (بصرة/دومينو بنظام النقط: الراوندات حد أقصى — الهدف أو الحد أيهما أول). والبوتات بتتضاف في كل ألعاب الطاولة من موبايل الهوست أو من شاشة العرض نفسها وهي في اللوبي.</p>
+  <div class="rules-box">
+    <ul>
+      <li><b>التسليم السري:</b> قبل بداية الجيم كل لاعب بشري يضيف عقاب في السر من تلفونه، وبعد كل راوند وسيط كل لاعب يضيف عقاب جديد — البول بيتراكم طول الماتش. البوتات تضيف من قائمة عقابات خفيفة جاهزة. شاشة الهوست تبين بس <b>مين سلّم والعدد</b> — المحتوى ومين كتب ايه سر لحد التنفيذ، وحتى بعد التنفيذ اسم الكاتب مبيظهرش أبداً.</li>
+      <li><b>بعد كل راوند:</b> خسران الراوند (الأقل نقطاً/الخسران حسب اللعبة) ياخد عقاب عشوائي من البول بعد كل راوند وسيط، والعقاب المسحوب يتشال من البول.</li>
+      <li><b>بعد كل الراوندات:</b> مفيش تنفيذ بعد الراوندات الوسيطة — إضافات بس بتتراكم.</li>
+      <li><b>آخر راوند أياً كان التوقيت:</b> الخسران العام بأقل مجموع نقط في نهاية الماتش ياخد عقاب عشوائي من كل اللي اتضاف (ده بيحل محل عقاب الراوند الأخير، مش عقابين). لو البول فاضي التنفيذ يتخطى برسالة واضحة، والهوست يقدر يكمّل يدوياً لو حد اتأخر في التسليم عشان اللعبة متعلقش.</li>
+      <li><b>البوتات والعقاب:</b> البوت يضيف عقاب من القائمة الجاهزة لكن <b>العقاب ميتنفذش عليه أبداً</b>. لو البوت متعادل في الأقل مع بشر، الاختيار العشوائي من البشر المتعادلين بس ويتعلن التعادل والبوتات اللي كانت متعادلة. لو البوت هو الخسران الأقل لوحده (أو كل المرشحين بوتات) <b>مفيش تنفيذ في الراوند/النهائي ده</b> وبتظهر رسالة واضحة إن الخسران بوت، ومفيش عقاب بيتسحب من البول. ولو مفيش بشر مرشحين أصلاً مفيش تنفيذ.</li>
+    </ul>
+  </div>
+
+  <h2>⚡ مود القوى السرية (اختياري — ألعاب الطاولة)</h2>
+  <p class="hint">في <b>أونو، دومينو، بصرة، الشايب، وأشك (كروت ودومينو)</b> الهوست يقدر يشغّل مود القوى السرية من اللوبي (تلفون أو شاشة عرض). <b>الكل يعرف من اللوبي إن المود شغال</b> قبل ما يبدأ — دي موافقة الجميع — لكن قدرة أو إعاقة كل لاعب سر على تلفونه هو بس. <b>المود محتاج راوندين على الأقل</b> عشان يبان تأثيره.</p>
+  <div class="rules-box">
+    <ul>
+      <li><b>الراوند الأول نضيف:</b> من غير قوى ولا إعاقات — بداية عادلة للكل.</li>
+      <li><b>التوزيع حسب الترتيب:</b> بعد كل راوند وسيط، ترتيب الراوند يوزع للراوند اللي بعده بس: <b>الأول</b> يختار في السر قوة كبيرة من 3 خيارات، <b>التاني</b> قوة متوسطة من خيارين، <b>اللي في النص</b> قوة صغيرة عشوائية، و<b>الأخير</b> مبياخدش قوة وبياخد <b>إعاقة سرية</b> للراوند اللي بعده. التعادل في نفس المركز يعني نفس المستوى، ولو الكل متعادل مفيش توزيع أصلاً. بصرة فرق: الترتيب بالفريق وأعضاء الفريق نفس المستوى/الإعاقة.</li>
+      <li><b>السرية:</b> كل لاعب يشوف خياراته وقدرته وإعاقته على تلفونه بس في مرحلة اختيار سرية قبل الراوند اللي بعده (البوتات تختار لوحدها، والهوست يقدر يكمّل لو حد اتأخر). باقي اللاعبين وشاشة الهوست يعرفوا بس إن القدرات اتوزعت — مش مين خد ايه.</li>
+      <li><b>الإشعار العام:</b> لما حد يفعّل قدرة (أو إعاقته السلبية تشتغل) يظهر إشعار واحد بس: <b>«⚡ فلان استخدم قدرته»</b> — من غير اسم القدرة ولا الهدف ولا النتيجة، في التلفونات وشاشة الهوست وتقرير الأحداث. النتيجة الخاصة توصل لصاحب القدرة بس.</li>
+      <li><b>مفيش تراكم:</b> القدرات والإعاقات تنتهي بنهاية الراوند وتتوزع من جديد حسب ترتيب الراوند اللي بعده، وكل ماتش جديد يبدأ من الصفر. مفيش توزيع بعد الراوند الأخير.</li>
+      <li><b>التوازن:</b> القدرات مساعدة مش فوز مضمون — معلومات سرية وأفعال ودروع سلبية. الكبيرة استخدام واحد في الراوند، المتوسطة استخدامين أو مرة كل لفة، الصغيرة مرة كل لفة (اللفة = كل اللاعبين النشطين لعبوا دور). قدرات المعلومات تتفعل أي وقت، والأفعال في دور صاحبها بس، والدروع بتشتغل لوحدها. ايه القدرات بالظبط؟ دي المفاجأة — اكتشفوها وانتوا بتلعبوا.</li>
+      <li><b>مع نظام العقاب:</b> الاتنين يشتغلوا مع بعض عادي، والترتيب ثابت بين الراوندات: تسليم/كشف العقاب الأول، وبعده اختيار القدرات السرية، وبعده الراوند اللي بعده. اللعب محظور أثناء مراحل الاختيار.</li>
+    </ul>
+  </div>
+
   <p style="text-align:center; margin-top:26px"><a class="btn back-link" href="/">⬅ رجوع للعبة</a></p>
 </div>
+<script src="/js/i18n.js"></script>
+<div class="guide-wrap" id="guideEn" data-no-i18n hidden>
+  <a class="btn small back-link" href="/">⬅ Back to the game</a>
+  <h1>📖 Game Guide</h1>
+  <div class="rules-box"><ul>
+    <li><b>🌐 Language per device:</b> the language toggle switches only your device between Arabic and English, is saved locally on that device, and flips the page direction RTL/LTR. It never affects another player or the host display; every device chooses its own language. Player names stay exactly as written. Arabic content banks (questions, prompts and words) remain Arabic content, while the surrounding UI, notifications, event report and error messages translate.</li>
+    <li><b>🔀 Switch game inside the room:</b> the host, from their phone or the display screen, can switch games in the lobby without leaving or creating a new room — same code, same players. Roles, teams and settings reset to the new game defaults and are then adjusted in the lobby. Bots stay only if the new game supports them and within its cap; excess bots are removed. If the humans exceed the new game cap, switching is blocked with a clear message. No switching during play — lobby only, or after the match ends and you return to the lobby.</li>
+    <li><b>👥 Team from the lobby:</b> before entering a room you only pick your role (player/referee/spectator, per game). Team A/B is assigned inside the lobby in team games; you can change your own team and the host can assign everyone’s teams (bots included) from their phone or the display screen.</li>
+    <li><b>↕️ Manual hand ordering:</b> in UNO, Basra, Domino, Shayeb and Ashak, the “Order hand” button at the top sits beside the sound and Leave Room buttons. Tap it and move cards/tiles by touch or mouse drag, or with the arrows on each card. Tapping a card in edit mode never plays it. The order is saved locally per player/game on your device and survives draws, plays and reconnects; new cards append at the end and played cards disappear.</li>
+    <li><b>Host screen:</b> the big display shows only public information and the event report — never secret roles, words, pictures or hands. The host can remove players in the lobby only, never mid-game.</li>
+  </ul></div>
+
+  <h2>🃏 UNO No Mercy</h2>
+  <div class="rules-box"><ul>
+    <li>Match the current colour, number or symbol; wild cards play on anything. 7 swaps your whole hand with a chosen player still in the game; 0 rotates every hand in the play direction.</li>
+    <li>Draw penalties stack with an equal-or-higher draw card, otherwise you draw the full stack and miss your turn. Skip, Reverse, Skip Everyone and Discard All work as printed. Only wild cards ask you to choose a colour — an ordinary coloured +4 keeps its own colour.</li>
+    <li>Call UNO when you reach one card; if someone catches you first you draw 2. Colour Roulette makes the victim draw until they find the chosen colour (wilds do not count) and keep everything drawn.</li>
+    <li><b>Dynamic decks:</b> deck count rises automatically with player count and can never go below the automatic floor: 2–6 players = 1 deck of 168 cards, Mercy limit 25; 7–11 = 2 decks (336), limit 35; 12–15 = 3 decks (504), limit 45. The host may add extra decks above the floor; double-deck/custom modes act as requests above the floor and never drop below it. The lobby shows the host the effective deck count and why the floor is what it is. Reaching the Mercy limit after a forced draw knocks you out of the round.</li>
+  </ul></div>
+
+  <h2>🌙 Mafia</h2>
+  <div class="rules-box"><ul>
+    <li>Secret roles on each phone: mafia, doctor, detective and citizens (plus a godfather in larger games, who reads as innocent to the detective). The app narrates the night; the host screen stays public.</li>
+    <li>At night the mafia pick a victim, the doctor protects one player (never the same player two nights running), and the detective secretly checks one player. By day everyone discusses and votes someone out; their role is revealed. Town wins when all mafia are out; mafia win at parity.</li>
+  </ul></div>
+
+  <h2>🁢 Egyptian Domino</h2>
+  <div class="rules-box"><ul>
+    <li>2–4 players, double-six set. One single chain with two open ends only — no branches. Play a tile matching either end, draw from the boneyard only when you have no playable tile, and pass only when you cannot play and the boneyard is empty.</li>
+    <li>Emptying your hand wins the round and collects the pips left in everyone else’s hand; if the game blocks, the lowest pips in hand wins. The round winner starts the next round. Rounds mode or points-target mode, with an optional round cap. Bots are supported.</li>
+  </ul></div>
+
+  <h2>🖼️ Guessing Game</h2>
+  <div class="rules-box"><ul>
+    <li>Solo or teams (teams are assigned in the lobby), with an optional referee and spectators. The guesser must name the picture their side can see by asking yes/no questions; the referee confirms answers. The host screen shows only the report — no pictures or secrets during the round.</li>
+    <li>Each side has a hint card and a three-questions card, once per match. A pressure timer can force the pace. Correct guesses score more when fewer questions were needed.</li>
+  </ul></div>
+
+  <h2>🔥 Hot Seat — Who Said It / You’re Out</h2>
+  <div class="rules-box"><ul>
+    <li>One player sits in the hot seat with a secret word everyone else can see. Askers take turns asking questions; the hot-seat player must answer without saying the word — lying is forbidden, dodging is allowed.</li>
+    <li>A correct guess by an asker eliminates the hot-seat player; surviving the timer scores survival points and the chair rotates. The last player still hidden wins.</li>
+  </ul></div>
+
+  <h2>🃏 Drop a Card If It’s You</h2>
+  <div class="rules-box"><ul>
+    <li>Everyone starts with a hand of cards (5 by default). The turn player reads a situation; everyone secretly locks in “It’s me” (drop a card) or “Not me”. Claimants tell their story and the group votes whether it is convincing — a convincing story returns the card.</li>
+    <li>Cards are points: when a player runs out, the player holding the most cards wins.</li>
+  </ul></div>
+
+  <h2>🕵️ Hidden (Don’t Get Exposed)</h2>
+  <div class="rules-box"><ul>
+    <li>Everyone answers the same question — except one player, who secretly got a different question. Answers are revealed together; discuss, then vote for who had the odd question.</li>
+    <li>Catching the odd one out scores for correct voters; if the odd one survives the vote, they score instead.</li>
+  </ul></div>
+
+  <h2>💡 Insight</h2>
+  <div class="rules-box"><ul>
+    <li>Classic: one subject answers secretly and picks the best anonymous answer about them. Blackout: a chooser who cannot answer picks the best answer and the penalty wheel lands on a non-winner. Battle: everyone completes the prompt and votes anonymously (no self-votes).</li>
+    <li>Answers stay anonymous until the pick; authors score when their answer is chosen.</li>
+  </ul></div>
+
+  <h2>😉 Wink Killer</h2>
+  <div class="rules-box"><ul>
+    <li>Secret roles on each phone. Killers eliminate players by winking at them in real life; victims announce their own death. An optional detective can secretly check one player.</li>
+    <li>Accusations resolve immediately: a correct accusation exposes a killer and scores; a wrong one eliminates the accuser. Innocents win when all killers are caught; killers win at parity.</li>
+  </ul></div>
+
+  <h2>🎨 Imposter Artist</h2>
+  <div class="rules-box"><ul>
+    <li>Everyone sees the secret word except the imposter. Players take turns adding a few strokes to the shared drawing — ink per turn is limited — for two drawing cycles, then vote for the imposter.</li>
+    <li>If caught, the imposter gets one final guess at the word for bonus points; if the vote misses, the imposter scores for surviving.</li>
+  </ul></div>
+
+  <h2>🚌 Complete the Bus (Name / Animal / Object)</h2>
+  <div class="rules-box"><ul>
+    <li>A letter is chosen and everyone fills the category fields with words starting with that letter. Anyone with a complete valid sheet can hit Stop; unfinished fields cost points.</li>
+    <li>Unique answers score 10, duplicates 5, empty or wrong answers 0. Objections are settled by majority vote, and the host/referee can judge disputed answers.</li>
+  </ul></div>
+
+  <h2>⚔️ Everyone vs Everyone</h2>
+  <div class="rules-box"><ul>
+    <li>The same question appears on every phone at once. The first correct answer scores most, later correct answers score less by rank and delay; wrong answers score nothing. Answers stay secret until the reveal.</li>
+  </ul></div>
+
+  <h2>🚫 Don’t Answer Like Me</h2>
+  <div class="rules-box"><ul>
+    <li>Everyone answers the same challenge, but one forbidden answer is banned and duplicate answers score less: a unique correct answer scores most, duplicates score a little, and the forbidden or a wrong answer scores nothing. The reveal shows who duplicated whom and who fell into the forbidden answer.</li>
+  </ul></div>
+
+  <h2>🎭 Act It Out (Pretend)</h2>
+  <div class="rules-box"><ul>
+    <li>One secret actor must perform a mission everyone else can see; the actor knows they are the actor but never sees the mission. After a synced countdown the actor performs, the mission is revealed, and everyone discusses and votes.</li>
+    <li>Surviving all 4 missions scores big for the actor; catching them scores for correct voters. A wrong vote starts a new mission with the same actor.</li>
+  </ul></div>
+
+  <h2>🃏 Basra (Cards)</h2>
+  <div class="rules-box"><ul>
+    <li>2–12 players in two lobby modes: <b>Teams</b> (Team A vs Team B, balanced as far as possible, play order alternates between the teams) or <b>Free-for-all</b> with individual points. Teams are assigned in the lobby, and bots work in both modes and at large counts.</li>
+    <li><b>Dynamic decks:</b> one 52-card deck per 4 players automatically — 1–4 players = 1 deck, 5–8 = 2 decks, 9–12 = 3 decks. As soon as the count passes 4 the decks double by themselves. The host may add extra decks above the automatic floor and reduce the extra back to zero, but the total never goes below the automatic floor.</li>
+    <li><b>Dealing:</b> four cards to each player and four face-up on the table; the opening table never has a Jack or the 7 of Diamonds. When hands empty, four more are dealt. In the final partial deal, if the shoe cannot give everyone four, the remainder is dealt one by one in order starting after the dealer until it runs out, and empty hands are skipped until every hand is empty and the round ends fairly.</li>
+    <li>Capture table cards by matching rank or by a sum; face cards never take part in sums. A Jack sweeps the whole table (never a Basra); the 7 of Diamonds (Koomi) captures by sum up to 10. Clearing the table with a matching capture is a Basra, +10.</li>
+    <li><b>Scoring:</b> majority means more than half of all round cards (with multiple decks, half is counted from the grand total) and an exact half split scores nobody: majority +30. Ace, Jack, 2 of Clubs and 10 of Diamonds points count per copy in each deck: each Ace 1, each Jack 1, each 2 of Clubs 2, each 10 of Diamonds 3, and each Basra +10. In teams mode points go to the team; in free-for-all points are individual. Target points and/or a round cap end the match, and the optional punishment system works in both modes.</li>
+  </ul></div>
+
+  <h2>👴 Shayeb (Old Maid)</h2>
+  <div class="rules-box"><ul>
+    <li>49 cards — only the King of Hearts (the Shayeb) has no pair. Pairs are discarded automatically. On your turn, draw a face-down card from the previous player’s fan; if it completes a pair, throw the pair away.</li>
+    <li>The last player left holding the Shayeb loses the round; points follow finishing order over the chosen number of rounds. Bots are supported.</li>
+  </ul></div>
+
+  <h2>🤥 Ashak (Cards and Domino)</h2>
+  <div class="rules-box"><ul>
+    <li>A bluffing game. Cards mode: throw 1–4 cards face-down declaring a rank A–K (suit and colour do not matter). Domino mode: throw up to 7 tiles declaring a number; a tile is honest if that number is on either end. Everyone after you throws on the same declaration — honestly or lying.</li>
+    <li>Instead of throwing, call “Ashak” on the previous throw: if it contains a lie, the liar takes the whole pile and you start a new pile; if it was honest, you take the pile. You may pass only while the pile is non-empty and you did not start it. If everyone passes in a row, a unanimous vote can kill the pile permanently; one rejection keeps the pile and the next player must throw or challenge, with no passing until someone throws.</li>
+    <li>Emptying your hand wins only once the next player believes you (plays, passes or taps Believe) or challenges and is wrong.</li>
+  </ul></div>
+
+  <h2>😈 Punishment System (optional — table games)</h2>
+  <div class="rules-box"><ul>
+    <li>In UNO, Domino, Basra, Shayeb and Ashak the host can enable an optional punishment system in the lobby, timed after each round or after all rounds. Before the game, and after each intermediate round, every human secretly adds a punishment from their phone; the pool accumulates all match. The host screen shows only who submitted and the count — contents and authors stay secret, and the author is never shown even after execution.</li>
+    <li>After each intermediate round (per-round timing) the round loser draws a random punishment from the pool and the drawn one is removed. In the final round, whichever timing was chosen, the overall lowest-total loser draws one punishment from everything added — it replaces the last-round punishment, never two. Ties for lowest are announced and one tied loser is picked at random. If the pool is empty, execution is skipped with a clear message, and the host can force-continue if someone is late submitting.</li>
+    <li><b>Bots and punishment:</b> a bot adds a punishment from the preset list, but a punishment is never executed on it. If a bot ties for lowest with humans, the random pick is among the tied humans only and the tie and tied bots are announced. If the bot is the sole lowest loser (or every candidate is a bot) there is no execution that round/final, a clear message says the loser is a bot, and nothing is drawn from the pool. If there are no human candidates at all, there is no execution.</li>
+  </ul></div>
+
+  <h2>⚡ Secret Powers Mode (optional — table games)</h2>
+  <div class="rules-box"><ul>
+    <li>In UNO, Domino, Basra, Shayeb and Ashak (cards and domino) the host can enable Secret Powers in the lobby (phone or display). <b>Everyone knows from the lobby that the mode is on</b> before starting — that is the group's consent — but each player's power or handicap is secret on their own phone only. <b>The mode needs at least two rounds</b> to matter.</li>
+    <li><b>Round 1 is clean:</b> no powers, no handicaps — a fair start for everyone.</li>
+    <li><b>Dealt by ranking:</b> after each intermediate round, that round's ranking deals for the next round only: <b>1st</b> secretly picks a large power from 3 options, <b>2nd</b> a medium power from 2, <b>middle ranks</b> get a random small power, and <b>last place</b> gets no power but a <b>secret handicap</b> for the next round. Ties share the same level, and if everyone ties nothing is dealt. Basra teams rank by team; teammates share the level/handicap.</li>
+    <li><b>Secrecy:</b> each player sees their options, power and handicap only on their own phone during a secret choice phase before the next round (bots choose automatically; the host can force-complete if someone delays). Other players and the host display only learn that powers were dealt — never who got what.</li>
+    <li><b>The public notice:</b> when someone activates a power (or their passive handicap triggers) exactly one generic notice appears: <b>“⚡ name used their power”</b> — no power name, no target, no result — on phones, the host display and the event report. The private result reaches the owner only.</li>
+    <li><b>No accumulation:</b> powers and handicaps expire at round end and are redealt from the next ranking; every new match starts from zero. Nothing is dealt after the final round.</li>
+    <li><b>Balance:</b> powers help, they do not guarantee a win — secret information, actions and passive shields. Large = once per round, medium = twice per round or once per lap, small = once per lap (a lap = every active player has had a turn). Information powers work any time, actions only on your turn, shields trigger by themselves. What exactly are the powers? That is the surprise — discover them while playing.</li>
+    <li><b>With punishments:</b> both systems run together with a fixed between-round order: punishment submission/reveal first, then the secret power choice, then the next round. Play is blocked during choice phases.</li>
+  </ul></div>
+
+  <p style="text-align:center; margin-top:26px"><a class="btn back-link" href="/">⬅ Back to the game</a></p>
+</div>
+<script>
+(function () {
+  function syncGuideLang(lang) {
+    var en = lang === 'en';
+    var ar = document.getElementById('guideAr');
+    var enEl = document.getElementById('guideEn');
+    if (ar) ar.hidden = en;
+    if (enEl) enEl.hidden = !en;
+    document.title = en ? '📖 Game Guide — LAN Games' : '📖 شرح الألعاب — UNO + مافيا + دومينو + تخمين + كرسي سخن';
+  }
+  syncGuideLang(window.I18N ? window.I18N.lang : 'ar');
+  if (window.I18N && window.I18N.onChange) window.I18N.onChange(syncGuideLang);
+})();
+</script>
+
 </body>
 </html>

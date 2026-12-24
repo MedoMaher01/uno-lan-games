@@ -24,6 +24,12 @@ const { ImposterGame, CATEGORIES: IMPOSTER_CATEGORIES } = require('../engine/imp
 const { ArenaGame, CATEGORIES: ARENA_CATEGORIES } = require('../engine/arena.js');
 const { ForbiddenGame, CHALLENGES: FORBIDDEN_CHALLENGES } = require('../engine/forbidden.js');
 const { PretendGame, CATEGORIES: PRETEND_CATEGORIES } = require('../engine/pretend.js');
+const { BasraGame } = require('../engine/basra.js');
+const { ShayebGame } = require('../engine/shayeb.js');
+const { AshakGame } = require('../engine/ashak.js');
+const { PunishmentSystem, TABLE_GAMES, normalizePunishmentOptions,
+  roundLoserCandidates, finalLoserCandidates } = require('../engine/punishment.js');
+const { PowersSystem, normalizePowersOptions } = require('../engine/powers.js');
 
 const PORT = process.env.PORT || 3000;
 const UNO_MIN = 2, UNO_MAX = 15;
@@ -40,6 +46,10 @@ const IMPOSTER_MIN = 4, IMPOSTER_MAX_PLAYERS = 10, IMPOSTER_MAX = 20; // 4-10 pl
 const ARENA_MIN = 2, ARENA_MAX_PLAYERS = 16, ARENA_MAX = 25; // 2-16 players + spectators
 const FORBIDDEN_MIN = 2, FORBIDDEN_MAX_PLAYERS = 16, FORBIDDEN_MAX = 25; // 2-16 players + spectators
 const PRETEND_MIN = 4, PRETEND_MAX_PLAYERS = 10, PRETEND_MAX = 20; // 4-10 players + spectators
+const BASRA_MIN = 2, BASRA_MAX_PLAYERS = 12, BASRA_MAX = 25; // 2-12 players + spectators
+const SHAYEB_MIN = 3, SHAYEB_MAX_PLAYERS = 8, SHAYEB_MAX = 20; // 3-8 players + spectators
+const ASHAK_MIN = 3, ASHAK_MAX_PLAYERS = 8, ASHAK_MAX = 20; // 3-8 players + spectators
+const EGYPTIAN_GAMES = ['basra', 'shayeb', 'ashak']; // card games with bots
 // Disconnect grace: a phone that locks its screen or drops Wi-Fi for a few
 // seconds can rejoin with its token. After the grace expires the seat is
 // gone: in the lobby the player is removed (and never starts the game);
@@ -173,29 +183,46 @@ const newId = () => crypto.randomBytes(8).toString('hex');
 const newToken = () => crypto.randomBytes(16).toString('hex');
 
 function defaultUnoOptions() {
-  return { mode: 'single', totalRounds: 3, deckMode: 'single', deckCopies: 1, mercyLimit: 25, doubleDeck: false };
+  return { mode: 'single', totalRounds: 3, deckMode: 'single', deckCopies: 1, extraDecks: 0, mercyLimit: 25, doubleDeck: false,
+    punishmentEnabled: false, punishmentTiming: 'end', powersEnabled: false };
 }
-/** Validate/clamp host-chosen UNO options. deckMode: single (168/25),
- *  double (336/35), custom (host-chosen copies + knockout limit). */
-function normalizeUnoOptions(prev, patch) {
+/** Automatic UNO deck floor by player count: 2-6 -> 1 deck / mercy 25,
+ *  7-11 -> 2 / 35, 12-15 -> 3 / 45. The host may request more
+ *  (double/custom/extraDecks) but can never go below the automatic floor. */
+function unoAutoDecks(playerCount) {
+  const n = Math.max(0, Math.floor(+playerCount) || 0);
+  return n >= 12 ? 3 : n >= 7 ? 2 : 1;
+}
+function unoAutoMercy(autoDecks) { return autoDecks >= 3 ? 45 : autoDecks === 2 ? 35 : 25; }
+function normalizeUnoOptions(prev, patch, playerCount = 2) {
   const o = { ...prev, ...(patch || {}) };
   if (!['single', 'match', 'rounds'].includes(o.mode)) o.mode = 'single';
   o.totalRounds = Math.max(1, Math.min(Math.floor(+o.totalRounds) || 3, 100));
   if (!['single', 'double', 'custom'].includes(o.deckMode)) {
     o.deckMode = o.doubleDeck ? 'double' : 'single'; // legacy clients
   }
-  if (o.deckMode === 'single') { o.deckCopies = 1; o.mercyLimit = 25; }
-  else if (o.deckMode === 'double') { o.deckCopies = 2; o.mercyLimit = 35; }
+  let requestedCopies, requestedMercy;
+  if (o.deckMode === 'single') { requestedCopies = 1; requestedMercy = 25; }
+  else if (o.deckMode === 'double') { requestedCopies = 2; requestedMercy = 35; }
   else {
-    o.deckCopies = Math.max(1, Math.min(Math.floor(+o.deckCopies) || 1, MAX_DECK_COPIES));
-    o.mercyLimit = Math.max(8, Math.min(Math.floor(+o.mercyLimit) || 25, MAX_MERCY_LIMIT));
+    requestedCopies = Math.max(1, Math.min(Math.floor(+o.deckCopies) || 1, MAX_DECK_COPIES));
+    requestedMercy = Math.max(8, Math.min(Math.floor(+o.mercyLimit) || 25, MAX_MERCY_LIMIT));
   }
-  o.doubleDeck = o.deckMode === 'double';
-  return { mode: o.mode, totalRounds: o.totalRounds, deckMode: o.deckMode, deckCopies: o.deckCopies, mercyLimit: o.mercyLimit, doubleDeck: o.doubleDeck };
+  o.extraDecks = Math.max(0, Math.min(Math.floor(+o.extraDecks) || 0, MAX_DECK_COPIES));
+  const autoDeckCopies = unoAutoDecks(playerCount);
+  const effectiveDeckCopies = Math.min(MAX_DECK_COPIES,
+    Math.max(autoDeckCopies, requestedCopies) + o.extraDecks);
+  const effectiveMercyLimit = Math.max(requestedMercy, unoAutoMercy(autoDeckCopies));
+  o.doubleDeck = effectiveDeckCopies === 2;
+  return { mode: o.mode, totalRounds: o.totalRounds, deckMode: o.deckMode,
+    deckCopies: requestedCopies, extraDecks: o.extraDecks, mercyLimit: requestedMercy,
+    autoDeckCopies, effectiveDeckCopies, effectiveMercyLimit,
+    doubleDeck: o.doubleDeck, ...normalizePunishmentOptions(o), ...normalizePowersOptions(o) };
 }
 
 function defaultDominoOptions() {
-  return { mode: 'rounds', totalRounds: 3, targetPoints: 100 };
+  return { mode: 'rounds', totalRounds: 3, targetPoints: 100, maxRounds: 0,
+    punishmentEnabled: false, punishmentTiming: 'end', powersEnabled: false };
 }
 /** Validate/clamp host-chosen Domino options: rounds mode (host picks how
  *  many rounds) or points mode (first to the points target). */
@@ -204,7 +231,8 @@ function normalizeDominoOptions(prev, patch) {
   if (!['rounds', 'points'].includes(o.mode)) o.mode = 'rounds';
   o.totalRounds = Math.max(1, Math.min(Math.floor(+o.totalRounds) || 3, 100));
   o.targetPoints = Math.max(10, Math.min(Math.floor(+o.targetPoints) || 100, 10000));
-  return { mode: o.mode, totalRounds: o.totalRounds, targetPoints: o.targetPoints };
+  o.maxRounds = Math.max(0, Math.min(Math.floor(+o.maxRounds) || 0, 100)); // points-mode cap, 0 = none
+  return { mode: o.mode, totalRounds: o.totalRounds, targetPoints: o.targetPoints, maxRounds: o.maxRounds, ...normalizePunishmentOptions(o), ...normalizePowersOptions(o) };
 }
 
 function defaultGuessOptions() {
@@ -359,16 +387,53 @@ function normalizeBusOptions(prev, patch) {
   o.customField = String(o.customField || '').trim().slice(0, 30);
   return { totalRounds: o.totalRounds, writingSeconds: o.writingSeconds, letter: o.letter, fields: o.fields, customField: o.customField };
 }
-function makeRoom(game, hostName, hostRole, hostTeam) {
+function defaultBasraOptions() { return { mode: 'teams', extraDecks: 0, targetPoints: 101, totalRounds: 0, punishmentEnabled: false, punishmentTiming: 'end', powersEnabled: false }; }
+function basraAutoDecks(playerCount) { return Math.max(1, Math.ceil((Math.max(0, Math.floor(+playerCount) || 0)) / 4)); }
+function normalizeBasraOptions(prev, patch, playerCount = 2) {
+  const o = { ...prev, ...(patch || {}) };
+  if (!['teams', 'ffa'].includes(o.mode)) o.mode = 'teams';
+  o.extraDecks = Math.max(0, Math.min(Math.floor(+o.extraDecks) || 0, 20));
+  o.targetPoints = Math.max(21, Math.min(Math.floor(+o.targetPoints) || 101, 1000));
+  o.totalRounds = Math.max(0, Math.min(Math.floor(+o.totalRounds) || 0, 100)); // round cap, 0 = none
+  const autoDecks = basraAutoDecks(playerCount);
+  return { mode: o.mode, extraDecks: o.extraDecks, autoDecks,
+    effectiveDecks: autoDecks + o.extraDecks,
+    targetPoints: o.targetPoints, totalRounds: o.totalRounds, ...normalizePunishmentOptions(o), ...normalizePowersOptions(o) };
+}
+function defaultShayebOptions() { return { totalRounds: 5, punishmentEnabled: false, punishmentTiming: 'end', powersEnabled: false }; }
+function normalizeShayebOptions(prev, patch) {
+  const o = { ...prev, ...(patch || {}) };
+  o.totalRounds = Math.max(1, Math.min(Math.floor(+o.totalRounds) || 5, 100));
+  return { totalRounds: o.totalRounds, ...normalizePunishmentOptions(o), ...normalizePowersOptions(o) };
+}
+function defaultAshakOptions() { return { mode: 'cards', totalRounds: 3, punishmentEnabled: false, punishmentTiming: 'end', powersEnabled: false }; }
+function normalizeAshakOptions(prev, patch) {
+  const o = { ...prev, ...(patch || {}) };
+  if (!['cards', 'domino'].includes(o.mode)) o.mode = 'cards';
+  o.totalRounds = Math.max(1, Math.min(Math.floor(+o.totalRounds) || 3, 100));
+  return { mode: o.mode, totalRounds: o.totalRounds, ...normalizePunishmentOptions(o), ...normalizePowersOptions(o) };
+}
+function defaultOptionsFor(game) {
+  return game === 'uno' ? defaultUnoOptions() : game === 'domino' ? defaultDominoOptions()
+    : game === 'guess' ? defaultGuessOptions() : game === 'hotseat' ? defaultHotseatOptions()
+    : game === 'dropcard' ? defaultDropcardOptions() : game === 'hidden' ? defaultHiddenOptions()
+    : game === 'insight' ? defaultInsightOptions() : game === 'wink' ? defaultWinkOptions()
+    : game === 'imposter' ? defaultImposterOptions() : game === 'arena' ? defaultArenaOptions()
+    : game === 'forbidden' ? defaultForbiddenOptions() : game === 'pretend' ? defaultPretendOptions()
+    : game === 'bus' ? defaultBusOptions() : game === 'basra' ? defaultBasraOptions()
+    : game === 'shayeb' ? defaultShayebOptions() : game === 'ashak' ? defaultAshakOptions()
+    : { discussionSeconds: 60 };
+}
+function makeRoom(game, hostName, hostRole) {
   const room = {
     code: newCode(), game, hostId: null,
     players: new Map(), // id -> {id,name,token,isBot,ws,disconnectTimer} — Map order = seat order
     bannedTokens: new Set(), // kicked players can never rejoin with the same token
     watchers: new Set(), // host display screens (شاشة الهوست) — never players, public state only
-    engine: null, options: game === 'uno' ? defaultUnoOptions() : game === 'domino' ? defaultDominoOptions() : game === 'guess' ? defaultGuessOptions() : game === 'hotseat' ? defaultHotseatOptions() : game === 'dropcard' ? defaultDropcardOptions() : game === 'hidden' ? defaultHiddenOptions() : game === 'insight' ? defaultInsightOptions() : game === 'wink' ? defaultWinkOptions() : game === 'imposter' ? defaultImposterOptions() : game === 'arena' ? defaultArenaOptions() : game === 'forbidden' ? defaultForbiddenOptions() : game === 'pretend' ? defaultPretendOptions() : game === 'bus' ? defaultBusOptions() : { discussionSeconds: 60 },
+    engine: null, options: defaultOptionsFor(game), punishment: null, powers: null,
     timer: null, botTimer: null,
   };
-  const host = addPlayer(room, hostName, false, hostRole, hostTeam);
+  const host = addPlayer(room, hostName, false, hostRole);
   room.hostId = host.id;
   rooms.set(room.code, room);
   return { room, host };
@@ -384,15 +449,19 @@ function makeDisplayRoom(game) {
     players: new Map(),
     bannedTokens: new Set(),
     watchers: new Set(),
-    engine: null, options: game === 'uno' ? defaultUnoOptions() : game === 'domino' ? defaultDominoOptions() : game === 'guess' ? defaultGuessOptions() : game === 'hotseat' ? defaultHotseatOptions() : game === 'dropcard' ? defaultDropcardOptions() : game === 'hidden' ? defaultHiddenOptions() : game === 'insight' ? defaultInsightOptions() : game === 'wink' ? defaultWinkOptions() : game === 'imposter' ? defaultImposterOptions() : game === 'arena' ? defaultArenaOptions() : game === 'forbidden' ? defaultForbiddenOptions() : game === 'pretend' ? defaultPretendOptions() : game === 'bus' ? defaultBusOptions() : { discussionSeconds: 60 },
+    engine: null, options: defaultOptionsFor(game), punishment: null, powers: null,
     timer: null, botTimer: null,
   };
   rooms.set(room.code, room);
   return room;
 }
-function addPlayer(room, name, isBot, role, team) {
+function addPlayer(room, name, isBot, role) {
+  // Team is chosen inside the lobby, never before entering the room.
+  // New seats start balanced A/B by seat order; players/host can change it.
+  const seatedPlayers = [...room.players.values()].filter(x => x.role === 'player').length;
   const p = { id: newId(), name: String(name || 'Player').slice(0, 20), token: newToken(), isBot: !!isBot, ws: null, disconnectTimer: null, detached: false,
-    role: ['player', 'referee', 'spectator'].includes(role) ? role : 'player', team: team === 'B' ? 'B' : 'A' };
+    role: ['player', 'referee', 'spectator'].includes(role) ? role : 'player',
+    team: seatedPlayers % 2 === 0 ? 'A' : 'B' };
   room.players.set(p.id, p);
   return p;
 }
@@ -400,10 +469,16 @@ function addPlayer(room, name, isBot, role, team) {
 function send(ws, obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
 function lobbyState(room) {
   const ip = lanIp();
+  const playerCount = [...room.players.values()].filter(p => p.role === 'player').length;
+  const options = room.game === 'uno'
+    ? normalizeUnoOptions(room.options, {}, Math.max(playerCount, 2))
+    : room.game === 'basra'
+      ? normalizeBasraOptions(room.options, {}, Math.max(playerCount, 2))
+      : room.options;
   return {
     type: 'lobby', code: room.code, game: room.game, hostId: room.hostId,
     joinUrl: `http://${ip}:${PORT}/?room=${room.code}`,
-    options: room.options,
+    options,
     players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, isBot: p.isBot, connected: !!p.ws, role: p.role, team: p.team })),
     guessCategories: (room.game === 'guess' || room.game === 'hotseat') ? guessCategories() : undefined,
     hiddenCategories: room.game === 'hidden' ? hiddenCategories() : undefined,
@@ -431,20 +506,114 @@ function hostSafeEvents(events) {
     .map(e => (e.type === 'awaitingChoice' ? { ...e, card: undefined } : e)); // drawn card stays private until played
 }
 
+// ---------- نظام العقاب (table games, optional) ----------
+function punishPlayers(room) {
+  return [...room.players.values()].map(p => ({ id: p.id, name: p.name, isBot: p.isBot, role: p.role }));
+}
+function enginePeople(room) { return room.engine.people || room.engine.players || []; }
+/** Capture round-loser candidates at round end; draw the final
+ *  punishment the moment the match ends (it replaces any last-round
+ *  punishment — never two). Called before every state broadcast. */
+function punishObserve(room) {
+  const ps = room.punishment;
+  if (!ps || !ps.enabled || !room.engine) return;
+  if (room.engine.phase === 'roundOver' && ps.capturedRound !== room.engine.round) {
+    ps.capturedRound = room.engine.round;
+    ps.roundCandidates = roundLoserCandidates(room.game, room.engine);
+  }
+  if (room.engine.phase === 'matchOver' && !ps.finalReveal) {
+    ps.drawFor(finalLoserCandidates(room.game, room.engine), 'final', enginePeople(room));
+  }
+}
+function punishPublic(room) {
+  return room.punishment && room.punishment.enabled
+    ? room.punishment.publicState(punishPlayers(room)) : null;
+}
+/** Submission phase finished (all humans in, or host forced it). */
+function completePunishment(room) {
+  const ps = room.punishment;
+  if (!ps || ps.stage !== 'submit') return;
+  if (ps.context === 'pre') {
+    ps.stage = 'playing'; ps.context = null;
+    broadcastState(room, [{ type: 'punishmentDone' }]);
+  } else if (ps.timing === 'round') {
+    // Per-round timing: draw from the pool AFTER this round's additions.
+    ps.drawFor(ps.roundCandidates || [], 'round', enginePeople(room));
+    broadcastState(room, [{ type: 'punishmentReveal', reveal: ps.reveal }]);
+  } else {
+    startNextTableRound(room);
+  }
+}
+function beginBetweenPunishment(room) {
+  const ps = room.punishment;
+  const complete = ps.beginSubmit('between', punishPlayers(room));
+  if (complete) completePunishment(room);
+  else broadcastState(room, [{ type: 'punishmentSubmit', context: 'between' }]);
+}
+// ---------- ⚡ مود القوى السرية (table games, optional) ----------
+// Phase order between rounds is fixed: punishment submission/reveal
+// first, then the secret power choice, then the next round starts.
+function powersPublic(room) {
+  return room.powers && room.powers.enabled ? room.powers.publicState(room.engine) : null;
+}
+function powersPrivate(room, playerId) {
+  return room.powers && room.powers.enabled ? room.powers.privateState(playerId, room.engine) : null;
+}
+function startNextTableRound(room) {
+  const ps = room.punishment;
+  if (ps) { ps.stage = 'playing'; ps.context = null; ps.reveal = null; ps.capturedRound = null; ps.roundCandidates = null; }
+  const g = room.engine;
+  const min = { uno: UNO_MIN, domino: DOMINO_MIN, basra: BASRA_MIN, shayeb: SHAYEB_MIN, ashak: ASHAK_MIN }[room.game] || 2;
+  const active = room.game === 'uno'
+    ? g.players.filter(p => !p.removed).length : g.activePlayers().length;
+  if (active < min) { backToLobby(room); return; }
+  const pw = room.powers;
+  // Never start the round out from under a secret choice in progress
+  // (e.g. display next-round pressed while players are choosing).
+  if (pw && pw.enabled && pw.stage === 'choosing') { broadcastState(room, []); return; }
+  if (pw && pw.enabled && g.phase === 'roundOver' && pw.stage !== 'choosing' && pw.stage !== 'ready') {
+    const dist = pw.prepareDistribution(g, punishPlayers(room));
+    if (dist.needsChoice) {
+      broadcastState(room, [{ type: 'powersChoice' }]);
+      return;
+    }
+  }
+  if (pw && pw.enabled) pw.beforeRoundStart(g);
+  let events;
+  if (room.game === 'uno' || room.game === 'domino') {
+    g.startRound();
+    events = [...(g.lastEvents || [])];
+  } else {
+    const r = g.hostAdvance(true);
+    if (!r.ok) { broadcastState(room, []); return; }
+    events = [...r.events];
+  }
+  if (pw && pw.enabled && pw.stage === 'ready')
+    events.push(...pw.activate(g, punishPlayers(room)));
+  broadcastState(room, events);
+}
+
 function broadcastState(room, events = []) {
   if (!room.engine) return;
+  punishObserve(room);
+  if (room.powers && room.powers.enabled) room.powers.observe(room.engine);
+  const punishment = punishPublic(room);
+  const powersPub = powersPublic(room);
   for (const p of room.players.values()) {
     if (!p.ws) continue;
     // detective investigation results are private — filter those events per player;
     // events carrying `privateTo` go only to that player
     const safeEvents = events.filter(e => (e.type !== 'detectiveCheck' || e.playerId === p.id) && (!e.privateTo || e.privateTo === p.id));
     send(p.ws, { type: 'events', events: safeEvents });
-    send(p.ws, { type: 'state', state: room.engine.stateFor(p.id) });
+    // Each phone gets ONLY its own secret power state; the public part
+    // is generic (stage/lap) and identical for everyone.
+    send(p.ws, { type: 'state', state: { ...room.engine.stateFor(p.id), punishment,
+      powers: powersPrivate(room, p.id), powersPublic: powersPub } });
   }
   // host display screens: PUBLIC state + public events only
   if (room.watchers.size) {
     const safe = hostSafeEvents(events);
-    const pub = room.engine.publicState();
+    const pub = { ...room.engine.publicState(), punishment, powers: powersPub };
     for (const ws of room.watchers) {
       send(ws, { type: 'events', events: safe });
       send(ws, { type: 'state', state: pub });
@@ -515,7 +684,14 @@ function detachPlayer(room, player, reason) {
   if (room.hostId === player.id) transferHost(room);
   if (cleanupRoom(room)) return;
   broadcastLobby(room);
-  if (room.engine) broadcastState(room, events);
+  if (room.engine) {
+    const choiceDone = room.powers && room.powers.enabled
+      ? room.powers.handlePlayerRemoved(player.id) : false;
+    broadcastState(room, events);
+    if (room.punishment && room.punishment.stage === 'submit'
+        && room.punishment.isComplete(punishPlayers(room))) completePunishment(room);
+    else if (choiceDone) startNextTableRound(room);
+  }
 }
 /** Grace expired after a disconnect: the seat does not come back. */
 function onGraceExpired(room, player) {
@@ -530,6 +706,9 @@ function onGraceExpired(room, player) {
   // duty passes on if needed. The round never waits on a dead phone.
   player.isBot = true;
   player.token = newToken();
+  if (room.punishment) room.punishment.autoSubmitBot(player.id);
+  const powersChoiceDone = room.powers && room.powers.enabled
+    ? room.powers.handleConvertedToBot(player.id) : false;
   const r = room.engine.convertToBot(player.id);
   const ep = room.engine.playerById(player.id);
   if (ep) player.name = ep.name;
@@ -537,6 +716,9 @@ function onGraceExpired(room, player) {
   if (cleanupRoom(room)) return;
   broadcastLobby(room);
   broadcastState(room, r.ok ? r.events : []);
+  if (room.punishment && room.punishment.stage === 'submit'
+      && room.punishment.isComplete(punishPlayers(room))) completePunishment(room);
+  else if (powersChoiceDone) startNextTableRound(room);
 }
 /** Disconnected humans never start a game: prune them before dealing. */
 function pruneDisconnected(room) {
@@ -546,7 +728,48 @@ function pruneDisconnected(room) {
 }
 
 // ---------- bots (UNO) ----------
+function botPowerEvents(room, actorId) {
+  if (!room.powers || !room.powers.enabled || room.powers.stage !== 'playing') return [];
+  if (room.punishment && room.punishment.stage !== 'playing') return [];
+  try { return room.powers.botUse(actorId, room.engine, punishPlayers(room)); }
+  catch { return []; }
+}
 function driveBots(room) {
+  // No bot moves while punishments are being submitted/revealed, or
+  // while secret powers are being chosen.
+  if (room.punishment && room.punishment.stage !== 'playing') return;
+  if (room.powers && room.powers.enabled && room.powers.stage === 'choosing') return;
+  if (room.game === 'domino' && room.engine && room.engine.phase === 'playing') {
+    clearTimeout(room.botTimer);
+    room.botTimer = setTimeout(() => {
+      const g = room.engine;
+      if (!g || g.phase !== 'playing') return;
+      if (room.punishment && room.punishment.stage !== 'playing') return;
+      const actor = room.players.get(g.currentPlayer().id);
+      if (actor && actor.isBot) {
+        const pe = botPowerEvents(room, actor.id);
+        if (pe.length) { broadcastState(room, pe); return; }
+        const r = g.botTakeTurn(actor.id);
+        if (r.ok) broadcastState(room, r.events);
+      }
+    }, 800);
+    return;
+  }
+  if (EGYPTIAN_GAMES.includes(room.game) && room.engine && room.engine.phase === 'playing') {
+    clearTimeout(room.botTimer);
+    room.botTimer = setTimeout(() => {
+      const g = room.engine;
+      if (!g || g.phase !== 'playing') return;
+      const actor = room.players.get(g.currentPlayer().id);
+      if (actor && actor.isBot) {
+        const pe = botPowerEvents(room, actor.id);
+        if (pe.length) { broadcastState(room, pe); return; }
+        const r = g.botTakeTurn(actor.id);
+        if (r.ok) broadcastState(room, r.events);
+      }
+    }, 800);
+    return;
+  }
   if (room.game !== 'uno' || !room.engine || room.engine.phase !== 'playing') return;
   clearTimeout(room.botTimer);
   room.botTimer = setTimeout(() => {
@@ -555,6 +778,8 @@ function driveBots(room) {
     const actorId = g.awaiting ? g.awaiting.playerId : g.currentPlayer().id;
     const actor = room.players.get(actorId);
     if (actor && actor.isBot) {
+      const pe = botPowerEvents(room, actorId);
+      if (pe.length) { broadcastState(room, pe); return; }
       const r = g.botTakeTurn(actorId);
       if (r.ok) { broadcastState(room, r.events); return; }
     }
@@ -662,17 +887,17 @@ function startGame(room) {
   pruneDisconnected(room); // whoever is disconnected does not start the game
   const humansAndBots = [...room.players.values()];
   if (room.game === 'uno') {
-    const o = normalizeUnoOptions(defaultUnoOptions(), room.options);
+    const o = normalizeUnoOptions(defaultUnoOptions(), room.options, humansAndBots.length);
     room.options = o;
     room.engine = new UnoGame(
       humansAndBots.map(p => ({ id: p.id, name: p.name, isBot: p.isBot })),
-      { mode: o.mode, totalRounds: o.totalRounds, doubleDeck: o.doubleDeck, deckCopies: o.deckCopies, mercyLimit: o.mercyLimit });
+      { mode: o.mode, totalRounds: o.totalRounds, doubleDeck: o.effectiveDeckCopies === 2, deckCopies: o.effectiveDeckCopies, mercyLimit: o.effectiveMercyLimit });
   } else if (room.game === 'domino') {
     const o = normalizeDominoOptions(defaultDominoOptions(), room.options);
     room.options = o;
     room.engine = new DominoGame(
-      humansAndBots.map(p => ({ id: p.id, name: p.name })),
-      { mode: o.mode, totalRounds: o.totalRounds, targetPoints: o.targetPoints });
+      humansAndBots.map(p => ({ id: p.id, name: p.name, isBot: p.isBot })),
+      { mode: o.mode, totalRounds: o.totalRounds, targetPoints: o.targetPoints, maxRounds: o.maxRounds });
   } else if (room.game === 'guess') {
     const o = normalizeGuessOptions(defaultGuessOptions(), room.options);
     room.options = o;
@@ -742,8 +967,38 @@ function startGame(room) {
     room.engine = new BusGame(
       humansAndBots.map(p => ({ id: p.id, name: p.name, role: p.role })),
       { totalRounds: o.totalRounds, writingSeconds: o.writingSeconds, letter: o.letter === 'random' ? null : o.letter, fields: o.fields, customField: o.customField });
+  } else if (room.game === 'basra') {
+    const o = normalizeBasraOptions(defaultBasraOptions(), room.options, humansAndBots.filter(p => p.role === 'player').length);
+    room.options = o;
+    room.engine = new BasraGame(
+      humansAndBots.map(p => ({ id: p.id, name: p.name, isBot: p.isBot, role: p.role, team: p.team })),
+      { mode: o.mode, extraDecks: o.extraDecks, targetPoints: o.targetPoints, totalRounds: o.totalRounds });
+  } else if (room.game === 'shayeb') {
+    const o = normalizeShayebOptions(defaultShayebOptions(), room.options);
+    room.options = o;
+    room.engine = new ShayebGame(
+      humansAndBots.map(p => ({ id: p.id, name: p.name, isBot: p.isBot, role: p.role })),
+      { totalRounds: o.totalRounds });
+  } else if (room.game === 'ashak') {
+    const o = normalizeAshakOptions(defaultAshakOptions(), room.options);
+    room.options = o;
+    room.engine = new AshakGame(
+      humansAndBots.map(p => ({ id: p.id, name: p.name, isBot: p.isBot, role: p.role })),
+      { mode: o.mode, totalRounds: o.totalRounds });
   } else {
     room.engine = new MafiaGame(humansAndBots.map(p => ({ id: p.id, name: p.name })), { discussionSeconds: room.options.discussionSeconds });
+  }
+  // Optional punishment system (table games): everyone secretly adds a
+  // punishment before play begins; bots add a preset. Game actions are
+  // blocked server-side until submission completes or the host forces it.
+  room.powers = null;
+  if (TABLE_GAMES.includes(room.game) && room.options.powersEnabled)
+    room.powers = new PowersSystem(room.game, room.options, punishPlayers(room));
+  room.punishment = null;
+  if (TABLE_GAMES.includes(room.game) && room.options.punishmentEnabled) {
+    room.punishment = new PunishmentSystem(room.options, punishPlayers(room));
+    const complete = room.punishment.beginSubmit('pre', punishPlayers(room));
+    if (complete) { room.punishment.stage = 'playing'; room.punishment.context = null; }
   }
   broadcastLobby(room);
   broadcastState(room, [{ type: 'gameStart', game: room.game }]);
@@ -752,11 +1007,13 @@ function startGame(room) {
 function backToLobby(room) {
   // Players removed mid-game (kicked / left / disconnected) do not return
   // to the lobby list either.
-  if (room.engine && (room.game === 'uno' || room.game === 'domino' || room.game === 'guess' || room.game === 'hotseat' || room.game === 'dropcard' || room.game === 'hidden' || room.game === 'insight' || room.game === 'wink' || room.game === 'imposter' || room.game === 'arena' || room.game === 'forbidden' || room.game === 'pretend' || room.game === 'bus')) {
-    const list = (room.game === 'guess' || room.game === 'hotseat' || room.game === 'dropcard' || room.game === 'hidden' || room.game === 'insight' || room.game === 'wink' || room.game === 'imposter' || room.game === 'arena' || room.game === 'forbidden' || room.game === 'pretend' || room.game === 'bus') ? room.engine.people : room.engine.players;
+  if (room.engine && (room.game === 'uno' || room.game === 'domino' || room.game === 'guess' || room.game === 'hotseat' || room.game === 'dropcard' || room.game === 'hidden' || room.game === 'insight' || room.game === 'wink' || room.game === 'imposter' || room.game === 'arena' || room.game === 'forbidden' || room.game === 'pretend' || room.game === 'bus' || EGYPTIAN_GAMES.includes(room.game))) {
+    const list = (room.game === 'guess' || room.game === 'hotseat' || room.game === 'dropcard' || room.game === 'hidden' || room.game === 'insight' || room.game === 'wink' || room.game === 'imposter' || room.game === 'arena' || room.game === 'forbidden' || room.game === 'pretend' || room.game === 'bus' || EGYPTIAN_GAMES.includes(room.game)) ? room.engine.people : room.engine.players;
     for (const ep of list) if (ep.removed) room.players.delete(ep.id);
   }
   room.engine = null;
+  room.punishment = null;
+  room.powers = null;
   clearTimeout(room.timer); clearTimeout(room.botTimer); clearTimeout(room.guessTimer); clearTimeout(room.hotseatTimer); clearTimeout(room.dropcardTimer); clearTimeout(room.hiddenTimer); clearTimeout(room.partyTimer);
   if (!room.players.has(room.hostId)) transferHost(room);
   if (cleanupRoom(room)) return;
@@ -764,7 +1021,7 @@ function backToLobby(room) {
 }
 
 function applyOptions(room, options) {
-  if (room.game === 'uno') room.options = normalizeUnoOptions(room.options, options || {});
+  if (room.game === 'uno') room.options = normalizeUnoOptions(room.options, options || {}, [...room.players.values()].filter(p => p.role === 'player').length);
   else if (room.game === 'domino') room.options = normalizeDominoOptions(room.options, options || {});
   else if (room.game === 'guess') room.options = normalizeGuessOptions(room.options, options || {});
   else if (room.game === 'hotseat') room.options = normalizeHotseatOptions(room.options, options || {});
@@ -777,6 +1034,9 @@ function applyOptions(room, options) {
   else if (room.game === 'forbidden') room.options = normalizeForbiddenOptions(room.options, options || {});
   else if (room.game === 'pretend') room.options = normalizePretendOptions(room.options, options || {});
   else if (room.game === 'insight') room.options = normalizeInsightOptions(room.options, options || {});
+  else if (room.game === 'basra') room.options = normalizeBasraOptions(room.options, options || {}, [...room.players.values()].filter(p => p.role === 'player').length);
+  else if (room.game === 'shayeb') room.options = normalizeShayebOptions(room.options, options || {});
+  else if (room.game === 'ashak') room.options = normalizeAshakOptions(room.options, options || {});
   else if (options && options.discussionSeconds) {
     room.options.discussionSeconds = Math.max(15, Math.min(600, Math.floor(+options.discussionSeconds) || 60));
   }
@@ -858,11 +1118,103 @@ function tryStart(room, ws) {
     if (pls < BUS_MIN || pls > BUS_MAX_PLAYERS)
       return send(ws, { type: 'error', message: `اللعبة محتاجة من ${BUS_MIN} لـ${BUS_MAX_PLAYERS} لاعبين (الحكم والمشاهدين زيادة عادي)` });
   }
+  if (EGYPTIAN_GAMES.includes(room.game)) {
+    const pls = [...room.players.values()].filter(p => p.role === 'player').length;
+    const [min, max, label] = room.game === 'basra' ? [BASRA_MIN, BASRA_MAX_PLAYERS, 'البصرة']
+      : room.game === 'shayeb' ? [SHAYEB_MIN, SHAYEB_MAX_PLAYERS, 'الشايب']
+      : [ASHAK_MIN, ASHAK_MAX_PLAYERS, 'أشك'];
+    if (pls < min || pls > max)
+      return send(ws, { type: 'error', message: `${label} محتاجة من ${min} لـ${max} لاعبين (المشاهدين زيادة عادي، والبوتات لاعبين بيتحسبوا)` });
+    if (room.game === 'basra') {
+      const o = normalizeBasraOptions(defaultBasraOptions(), room.options, pls);
+      room.options = o;
+      if (o.mode === 'teams') {
+        const ps = [...room.players.values()].filter(p => p.role === 'player');
+        if (!ps.some(p => p.team === 'A') || !ps.some(p => p.team === 'B'))
+          return send(ws, { type: 'error', message: 'وضع الفرق في البصرة محتاج لاعب واحد على الأقل في كل فريق — ظبط الفرق من اللوبي' });
+      }
+    }
+  }
   startGame(room);
 }
 function handleGameAction(room, player, msg) {
   const g = room.engine;
   if (!g) return send(player.ws, { type: 'error', message: 'اللعبة لم تبدأ بعد' });
+  // ----- ⚡ secret powers (table games) -----
+  if (TABLE_GAMES.includes(room.game) && room.powers && room.powers.enabled) {
+    const pw = room.powers;
+    const punishBusy = room.punishment && room.punishment.enabled
+      && (room.punishment.stage === 'submit' || room.punishment.stage === 'reveal');
+    if (msg.action === 'choosePower') {
+      if (punishBusy) return send(player.ws, { type: 'error', message: 'استنوا العقاب يخلص الأول' });
+      const r = pw.choose(player.id, msg.powerId);
+      if (!r.ok) return send(player.ws, { type: 'error', message: r.error, messageEn: r.errorEn });
+      if (r.complete) startNextTableRound(room);
+      else broadcastState(room, []);
+      return;
+    }
+    if (msg.action === 'forcePowers') {
+      if (player.id !== room.hostId) return send(player.ws, { type: 'error', message: 'الهوست بس يقدر يكمّل' });
+      if (pw.stage === 'choosing') { pw.forceChoose(); startNextTableRound(room); }
+      return;
+    }
+    if (msg.action === 'usePower') {
+      if (punishBusy) return send(player.ws, { type: 'error', message: 'القوى بتشتغل وقت اللعب بس' });
+      const r = pw.use(player.id, g,
+        { targetId: msg.targetId, itemId: msg.itemId, choice: msg.choice }, punishPlayers(room));
+      if (!r.ok) return send(player.ws, { type: 'error', message: r.error, messageEn: r.errorEn });
+      broadcastState(room, r.events);
+      return;
+    }
+    if (msg.action === 'pickPower') {
+      const r = pw.pick(player.id, g, msg.itemId);
+      if (!r.ok) return send(player.ws, { type: 'error', message: r.error, messageEn: r.errorEn });
+      broadcastState(room, r.events);
+      return;
+    }
+    if (pw.stage === 'choosing')
+      return send(player.ws, { type: 'error', message: '⚡ استنوا الكل يختار قدرته السرية الأول — الهوست يقدر يكمّل لو حد اتأخر' });
+    if (pw.hasPendingPick(player.id))
+      return send(player.ws, { type: 'error', message: '⚡ اختار الكارت اللي هتحتفظ بيه الأول' });
+    if (msg.action === 'nextRound' && g.phase === 'roundOver'
+        && !(room.punishment && room.punishment.enabled)) {
+      if (player.id !== room.hostId)
+        return send(player.ws, { type: 'error', message: 'فقط المضيف يبدأ الراوند اللي بعده' });
+      startNextTableRound(room);
+      return;
+    }
+  }
+  // ----- punishment system (table games) -----
+  if (TABLE_GAMES.includes(room.game) && room.punishment && room.punishment.enabled) {
+    const ps = room.punishment;
+    if (msg.action === 'submitPunishment') {
+      const r = ps.submit(player.id, msg.text, punishPlayers(room));
+      if (!r.ok) return send(player.ws, { type: 'error', message: r.error });
+      if (r.complete) completePunishment(room);
+      else broadcastState(room, [{ type: 'punishmentSubmitted', playerId: player.id }]);
+      return;
+    }
+    if (msg.action === 'forcePunishment') {
+      if (player.id !== room.hostId) return send(player.ws, { type: 'error', message: 'الهوست بس يقدر يكمّل' });
+      if (ps.stage === 'submit') completePunishment(room);
+      return;
+    }
+    if (msg.action === 'continuePunishment') {
+      if (player.id !== room.hostId) return send(player.ws, { type: 'error', message: 'الهوست بس يقدر يكمّل' });
+      if (ps.stage === 'reveal') startNextTableRound(room);
+      return;
+    }
+    if (msg.action === 'nextRound' && g.phase === 'roundOver') {
+      if (player.id !== room.hostId) return send(player.ws, { type: 'error', message: 'فقط المضيف يبدأ الراوند اللي بعده' });
+      if (ps.stage === 'reveal') { startNextTableRound(room); return; }
+      if (ps.stage === 'submit') return send(player.ws, { type: 'error', message: 'استنوا تسليم العقابات يخلص الأول' });
+      beginBetweenPunishment(room);
+      return;
+    }
+    if (ps.stage === 'submit' || ps.stage === 'reveal')
+      return send(player.ws, { type: 'error', message: ps.stage === 'submit'
+        ? 'سلّموا العقابات الأول قبل ما اللعب يكمل' : 'شوفوا العقاب الأول، والهوست يكمّل' });
+  }
   let r = { ok: false, error: 'unknown action' };
   if (room.game === 'uno') {
     switch (msg.action) {
@@ -953,6 +1305,17 @@ function handleGameAction(room, player, msg) {
       case 'hostAdvance': r = call('hostAdvance', player.id === room.hostId); break;
       case 'nextRound': r = call('nextRound', player.id, player.id === room.hostId); break;
     }
+  } else if (EGYPTIAN_GAMES.includes(room.game)) {
+    switch (msg.action) {
+      case 'playCard': r = g.playCard ? g.playCard(player.id, msg.cardId) : { ok: false, error: 'unknown action' }; break;
+      case 'drawCard': r = g.drawCard ? g.drawCard(player.id, msg.index) : { ok: false, error: 'unknown action' }; break;
+      case 'throw': r = g.throwItems ? g.throwItems(player.id, msg.itemIds, msg.claim) : { ok: false, error: 'unknown action' }; break;
+      case 'challenge': r = g.challenge ? g.challenge(player.id) : { ok: false, error: 'unknown action' }; break;
+      case 'pass': r = g.pass ? g.pass(player.id) : { ok: false, error: 'unknown action' }; break;
+      case 'votePile': r = g.votePile ? g.votePile(player.id, !!msg.approve) : { ok: false, error: 'unknown action' }; break;
+      case 'concede': r = g.concede ? g.concede(player.id) : { ok: false, error: 'unknown action' }; break;
+      case 'nextRound': r = g.nextRound(player.id, player.id === room.hostId); break;
+    }
   } else if (room.game === 'dropcard') {
     switch (msg.action) {
       case 'setPrompt': r = g.setPrompt(player.id, msg.text); break;
@@ -981,6 +1344,85 @@ function handleGameAction(room, player, msg) {
   broadcastState(room, r.events || []);
 }
 
+
+// ---------- switch game inside the same room (lobby only) ----------
+const ALL_GAMES = ['uno','mafia','domino','basra','shayeb','ashak','guess','hotseat','hidden','wink','imposter','pretend','bus','arena','forbidden','dropcard','insight'];
+const GAME_LIMITS = {
+  uno: { players: UNO_MAX, total: UNO_MAX, bots: true },
+  mafia: { players: MAFIA_MAX, total: MAFIA_MAX, bots: false },
+  domino: { players: DOMINO_MAX, total: DOMINO_MAX, bots: true },
+  basra: { players: BASRA_MAX_PLAYERS, total: BASRA_MAX, bots: true },
+  shayeb: { players: SHAYEB_MAX_PLAYERS, total: SHAYEB_MAX, bots: true },
+  ashak: { players: ASHAK_MAX_PLAYERS, total: ASHAK_MAX, bots: true },
+  guess: { players: 18, total: GUESS_MAX, bots: false },
+  hotseat: { players: 18, total: HOTSEAT_MAX, bots: false },
+  hidden: { players: HIDDEN_MAX_PLAYERS, total: HIDDEN_MAX, bots: false },
+  wink: { players: WINK_MAX_PLAYERS, total: WINK_MAX, bots: false },
+  imposter: { players: IMPOSTER_MAX_PLAYERS, total: IMPOSTER_MAX, bots: false },
+  pretend: { players: PRETEND_MAX_PLAYERS, total: PRETEND_MAX, bots: false },
+  bus: { players: BUS_MAX_PLAYERS, total: BUS_MAX, bots: false },
+  arena: { players: ARENA_MAX_PLAYERS, total: ARENA_MAX, bots: false },
+  forbidden: { players: FORBIDDEN_MAX_PLAYERS, total: FORBIDDEN_MAX, bots: false },
+  dropcard: { players: 18, total: DROPCARD_MAX, bots: false },
+  insight: { players: INSIGHT_MAX_PLAYERS, total: INSIGHT_MAX, bots: false },
+};
+function clearRoomTimers(room) {
+  clearTimeout(room.timer); clearTimeout(room.botTimer); clearTimeout(room.guessTimer);
+  clearTimeout(room.hotseatTimer); clearTimeout(room.dropcardTimer);
+  clearTimeout(room.hiddenTimer); clearTimeout(room.partyTimer);
+}
+/** Host switches the game without leaving the room: same code, same
+ *  people. Lobby only (or straight after matchOver, which first returns
+ *  everyone to the lobby). Roles/teams/options reset to the new game's
+ *  defaults; bots stay only where supported and within the player cap. */
+function switchRoomGame(room, game, ws) {
+  if (!ALL_GAMES.includes(game)) return send(ws, { type: 'error', message: 'لعبة غير معروفة' });
+  if (game === room.game && !room.engine) { broadcastLobby(room); return; }
+  if (room.engine && room.engine.phase !== 'matchOver')
+    return send(ws, { type: 'error', message: 'تبديل اللعبة من اللوبي بس — خلصوا الماتش وارجعوا للوبي الأول' });
+  const humans = [...room.players.values()].filter(p => !p.isBot);
+  const limits = GAME_LIMITS[game];
+  if (humans.length > limits.players)
+    return send(ws, { type: 'error', message: `مينفعش تبدل للعبة دي: أقصى عدد لاعبين ${limits.players} وانتوا ${humans.length} بشر في الغرفة — قللوا العدد الأول` });
+  if (room.engine) {
+    // matchOver: removed seats do not return, exactly like backToLobby.
+    const list = room.engine.people || room.engine.players || [];
+    for (const ep of list) if (ep.removed) room.players.delete(ep.id);
+    room.engine = null;
+  }
+  room.punishment = null;
+  room.powers = null;
+  clearRoomTimers(room);
+  // Bots: keep only in table games and only up to the player cap.
+  const keepBots = limits.bots ? Math.max(0, limits.players - humans.length) : 0;
+  let botSeen = 0;
+  for (const p of [...room.players.values()]) {
+    if (!p.isBot) continue;
+    botSeen++;
+    if (botSeen > keepBots) room.players.delete(p.id);
+  }
+  room.game = game;
+  room.options = defaultOptionsFor(game);
+  let seat = 0;
+  for (const p of room.players.values()) {
+    p.role = 'player';
+    p.team = seat % 2 === 0 ? 'A' : 'B';
+    seat++;
+  }
+  if (!room.players.has(room.hostId)) transferHost(room);
+  broadcastLobby(room);
+}
+function setPlayerTeam(room, targetId, team, ws) {
+  if (room.engine) return send(ws, { type: 'error', message: 'تحديد الفريق من اللوبي بس' });
+  if (!['guess', 'basra'].includes(room.game))
+    return send(ws, { type: 'error', message: 'اللعبة دي مفيهاش فرق' });
+  const target = room.players.get(targetId);
+  if (!target || !['A', 'B'].includes(team)) return;
+  target.team = team;
+  if (target.role !== 'player') target.role = 'player';
+  broadcastLobby(room);
+}
+
 // ---------- WebSocket ----------
 const server = http.createServer(handleHttp);
 const wss = new WebSocketServer({ server });
@@ -992,8 +1434,8 @@ wss.on('connection', ws => {
     try {
       switch (msg.type) {
         case 'create': {
-          const game = ['mafia', 'domino', 'guess', 'hotseat', 'dropcard', 'hidden', 'insight', 'wink', 'imposter', 'arena', 'forbidden', 'pretend', 'bus'].includes(msg.game) ? msg.game : 'uno';
-          const made = makeRoom(game, msg.name, msg.role, msg.team);
+          const game = ['mafia', 'domino', 'guess', 'hotseat', 'dropcard', 'hidden', 'insight', 'wink', 'imposter', 'arena', 'forbidden', 'pretend', 'bus', 'basra', 'shayeb', 'ashak'].includes(msg.game) ? msg.game : 'uno';
+          const made = makeRoom(game, msg.name, msg.role);
           room = made.room; player = made.host; player.ws = ws;
           send(ws, { type: 'created', code: room.code, playerId: player.id, token: player.token });
           broadcastLobby(room);
@@ -1003,9 +1445,9 @@ wss.on('connection', ws => {
           const r = rooms.get(String(msg.code || '').toUpperCase());
           if (!r) return send(ws, { type: 'error', message: 'Room not found / الغرفة غير موجودة' });
           if (r.engine) return send(ws, { type: 'error', message: 'Game already started / اللعبة بدأت' });
-          const max = r.game === 'uno' ? UNO_MAX : r.game === 'domino' ? DOMINO_MAX : r.game === 'guess' ? GUESS_MAX : r.game === 'hotseat' ? HOTSEAT_MAX : r.game === 'dropcard' ? DROPCARD_MAX : r.game === 'hidden' ? HIDDEN_MAX : r.game === 'insight' ? INSIGHT_MAX : r.game === 'wink' ? WINK_MAX : r.game === 'imposter' ? IMPOSTER_MAX : r.game === 'arena' ? ARENA_MAX : r.game === 'forbidden' ? FORBIDDEN_MAX : r.game === 'pretend' ? PRETEND_MAX : r.game === 'bus' ? BUS_MAX : MAFIA_MAX;
+          const max = r.game === 'uno' ? UNO_MAX : r.game === 'domino' ? DOMINO_MAX : r.game === 'guess' ? GUESS_MAX : r.game === 'hotseat' ? HOTSEAT_MAX : r.game === 'dropcard' ? DROPCARD_MAX : r.game === 'hidden' ? HIDDEN_MAX : r.game === 'insight' ? INSIGHT_MAX : r.game === 'wink' ? WINK_MAX : r.game === 'imposter' ? IMPOSTER_MAX : r.game === 'arena' ? ARENA_MAX : r.game === 'forbidden' ? FORBIDDEN_MAX : r.game === 'pretend' ? PRETEND_MAX : r.game === 'bus' ? BUS_MAX : r.game === 'basra' ? BASRA_MAX : r.game === 'shayeb' ? SHAYEB_MAX : r.game === 'ashak' ? ASHAK_MAX : MAFIA_MAX;
           if (r.players.size >= max) return send(ws, { type: 'error', message: 'Room is full / الغرفة ممتلئة' });
-          room = r; player = addPlayer(room, msg.name, false, msg.role, msg.team); player.ws = ws;
+          room = r; player = addPlayer(room, msg.name, false, msg.role); player.ws = ws;
           send(ws, { type: 'joined', code: room.code, playerId: player.id, token: player.token });
           broadcastLobby(room);
           break;
@@ -1020,12 +1462,18 @@ wss.on('connection', ws => {
           clearTimeout(player.disconnectTimer); player.disconnectTimer = null;
           send(ws, { type: 'joined', code: room.code, playerId: player.id, token: player.token });
           broadcastLobby(room);
-          if (room.engine) { send(ws, { type: 'state', state: room.engine.stateFor(player.id) }); }
+          if (room.engine) {
+            send(ws, { type: 'state', state: { ...room.engine.stateFor(player.id),
+              punishment: punishPublic(room),
+              powers: powersPrivate(room, player.id), powersPublic: powersPublic(room) } });
+          }
           break;
         }
         case 'addBot': {
-          if (!room || player.id !== room.hostId || room.game !== 'uno' || room.engine) return;
-          if (room.players.size >= UNO_MAX) return send(ws, { type: 'error', message: `Max ${UNO_MAX} players` });
+          if (!room || player.id !== room.hostId || !TABLE_GAMES.includes(room.game) || room.engine) return;
+          const botCap = room.game === 'uno' ? UNO_MAX : room.game === 'domino' ? DOMINO_MAX : room.game === 'basra' ? BASRA_MAX_PLAYERS : room.game === 'shayeb' ? SHAYEB_MAX_PLAYERS : ASHAK_MAX_PLAYERS;
+          if ([...room.players.values()].filter(p => p.role === 'player').length >= botCap)
+            return send(ws, { type: 'error', message: `أقصى عدد لاعبين ${botCap}` });
           const bot = addPlayer(room, '🤖 Bot ' + [...room.players.values()].filter(p => p.isBot).length, true);
           bot.name = '🤖 Bot ' + [...room.players.values()].filter(p => p.isBot).length;
           broadcastLobby(room);
@@ -1044,10 +1492,23 @@ wss.on('connection', ws => {
         }
         case 'setRole': {
           // Guessing game: pick لاعب / حكم / مشاهد (+ team) in the lobby.
-          if (!room || !player || (room.game !== 'guess' && room.game !== 'hotseat' && room.game !== 'dropcard' && room.game !== 'hidden' && room.game !== 'insight' && room.game !== 'wink' && room.game !== 'imposter' && room.game !== 'arena' && room.game !== 'forbidden' && room.game !== 'pretend' && room.game !== 'bus') || room.engine) return;
+          if (!room || !player || (room.game !== 'guess' && room.game !== 'hotseat' && room.game !== 'dropcard' && room.game !== 'hidden' && room.game !== 'insight' && room.game !== 'wink' && room.game !== 'imposter' && room.game !== 'arena' && room.game !== 'forbidden' && room.game !== 'pretend' && room.game !== 'bus' && !EGYPTIAN_GAMES.includes(room.game)) || room.engine) return;
           if (['player', 'referee', 'spectator'].includes(msg.role)) player.role = msg.role;
-          if (msg.team === 'A' || msg.team === 'B') player.team = msg.team;
           broadcastLobby(room);
+          break;
+        }
+        case 'setTeam': {
+          if (!room || !player) return;
+          const targetId = msg.playerId || player.id;
+          if (targetId !== player.id && player.id !== room.hostId)
+            return send(ws, { type: 'error', message: 'تقدر تغير فريقك انت بس — الهوست يقدر يغير فرق الكل' });
+          setPlayerTeam(room, targetId, msg.team, ws);
+          break;
+        }
+        case 'switchGame': {
+          if (!room || player.id !== room.hostId)
+            return send(ws, { type: 'error', message: 'الهوست بس يقدر يبدل اللعبة من جوه الروم' });
+          switchRoomGame(room, msg.game, ws);
           break;
         }
         case 'kick': {
@@ -1073,7 +1534,7 @@ wss.on('connection', ws => {
           const name = String(msg.name || '').trim().slice(0, 20);
           if (!b || !b.isBot || !name) return;
           b.name = name;
-          if (room.engine && room.game === 'uno') {
+          if (room.engine && TABLE_GAMES.includes(room.game)) {
             const ep = room.engine.playerById(b.id);
             if (ep) ep.name = name;
             broadcastState(room, []);
@@ -1106,13 +1567,14 @@ wss.on('connection', ws => {
           r.watchers.add(ws);
           send(ws, { type: 'watching', code: r.code, game: r.game });
           send(ws, lobbyState(r));
-          if (r.engine) send(ws, { type: 'state', state: r.engine.publicState() });
+          if (r.engine) send(ws, { type: 'state', state: { ...r.engine.publicState(),
+            punishment: punishPublic(r), powers: powersPublic(r) } });
           break;
         }
         case 'displayCreate': {
           // 🎬 Create the room FROM the display screen: it opens straight
           // on this screen (QR + code for phones), display-only, not a player.
-          const game = ['mafia', 'domino', 'guess', 'hotseat', 'dropcard', 'hidden', 'insight', 'wink', 'imposter', 'arena', 'forbidden', 'pretend', 'bus'].includes(msg.game) ? msg.game : 'uno';
+          const game = ['mafia', 'domino', 'guess', 'hotseat', 'dropcard', 'hidden', 'insight', 'wink', 'imposter', 'arena', 'forbidden', 'pretend', 'bus', 'basra', 'shayeb', 'ashak'].includes(msg.game) ? msg.game : 'uno';
           if (watchRoom) { watchRoom.watchers.delete(ws); if (watchRoom.displayWs === ws) { watchRoom.displayWs = null; cleanupRoom(watchRoom); } }
           const r = makeDisplayRoom(game);
           watchRoom = r;
@@ -1137,6 +1599,48 @@ wss.on('connection', ws => {
           tryStart(watchRoom, ws);
           break;
         }
+        case 'displayAddBot': {
+          // Host display adds bots to table games in the lobby.
+          if (!watchRoom || watchRoom.displayWs !== ws || watchRoom.engine) return;
+          if (!TABLE_GAMES.includes(watchRoom.game))
+            return send(ws, { type: 'error', message: 'البوتات في ألعاب الطاولة بس' });
+          const cap = watchRoom.game === 'uno' ? UNO_MAX : watchRoom.game === 'domino' ? DOMINO_MAX
+            : watchRoom.game === 'basra' ? BASRA_MAX_PLAYERS : watchRoom.game === 'shayeb' ? SHAYEB_MAX_PLAYERS : ASHAK_MAX_PLAYERS;
+          if ([...watchRoom.players.values()].filter(p => p.role === 'player').length >= cap)
+            return send(ws, { type: 'error', message: `أقصى عدد لاعبين ${cap}` });
+          const bot = addPlayer(watchRoom, '🤖 Bot', true);
+          bot.name = '🤖 Bot ' + [...watchRoom.players.values()].filter(p => p.isBot).length;
+          broadcastLobby(watchRoom);
+          break;
+        }
+        case 'displaySwitchGame': {
+          if (!watchRoom || watchRoom.displayWs !== ws) return;
+          switchRoomGame(watchRoom, msg.game, ws);
+          break;
+        }
+        case 'displaySetTeam': {
+          if (!watchRoom || watchRoom.displayWs !== ws) return;
+          setPlayerTeam(watchRoom, msg.playerId, msg.team, ws);
+          break;
+        }
+        case 'displayPunishForce': {
+          if (!watchRoom || watchRoom.displayWs !== ws) return;
+          if (watchRoom.punishment && watchRoom.punishment.stage === 'submit') completePunishment(watchRoom);
+          break;
+        }
+        case 'displayPowersForce': {
+          if (!watchRoom || watchRoom.displayWs !== ws) return;
+          if (watchRoom.powers && watchRoom.powers.enabled && watchRoom.powers.stage === 'choosing') {
+            watchRoom.powers.forceChoose();
+            startNextTableRound(watchRoom);
+          }
+          break;
+        }
+        case 'displayPunishContinue': {
+          if (!watchRoom || watchRoom.displayWs !== ws) return;
+          if (watchRoom.punishment && watchRoom.punishment.stage === 'reveal') startNextTableRound(watchRoom);
+          break;
+        }
         case 'displayKick': {
           if (!watchRoom || watchRoom.displayWs !== ws) return;
           if (watchRoom.engine) return send(ws, { type: 'error', message: 'الطرد في اللوبي بس — ممنوع أثناء اللعب' });
@@ -1147,6 +1651,21 @@ wss.on('connection', ws => {
         case 'displayNextRound': {
           if (!watchRoom || watchRoom.displayWs !== ws || !watchRoom.engine) return;
           const g = watchRoom.engine;
+          if (TABLE_GAMES.includes(watchRoom.game) && watchRoom.powers && watchRoom.powers.enabled
+              && watchRoom.powers.stage === 'choosing') {
+            break; // secret choice in progress — force-complete is its own button
+          }
+          if (TABLE_GAMES.includes(watchRoom.game) && watchRoom.punishment && watchRoom.punishment.enabled
+              && g.phase === 'roundOver') {
+            if (watchRoom.punishment.stage === 'reveal') startNextTableRound(watchRoom);
+            else if (watchRoom.punishment.stage === 'playing') beginBetweenPunishment(watchRoom);
+            break;
+          }
+          if (TABLE_GAMES.includes(watchRoom.game) && watchRoom.powers && watchRoom.powers.enabled
+              && g.phase === 'roundOver') {
+            startNextTableRound(watchRoom);
+            break;
+          }
           if (watchRoom.game === 'hotseat') {
             const r = g.nextSeat(null, true);
             if (!r.ok) return send(ws, { type: 'error', message: r.error });
@@ -1165,6 +1684,10 @@ wss.on('connection', ws => {
             broadcastState(watchRoom, r.events);
           } else if (watchRoom.game === 'guess') {
             const r = g.nextRound(null, true);
+            if (!r.ok) return send(ws, { type: 'error', message: r.error });
+            broadcastState(watchRoom, r.events);
+          } else if (EGYPTIAN_GAMES.includes(watchRoom.game)) {
+            const r = g.hostAdvance(true);
             if (!r.ok) return send(ws, { type: 'error', message: r.error });
             broadcastState(watchRoom, r.events);
           } else if ((watchRoom.game === 'uno' || watchRoom.game === 'domino') && g.phase === 'roundOver') {
@@ -1214,7 +1737,7 @@ server.listen(PORT, '0.0.0.0', () => {
   const ip = lanIp();
   console.log('==================================================');
   console.log('  🎮  LAN Games Server is running!');
-  console.log('  UNO Show \'Em No Mercy  +  Mafia (محمد عدنان ستايل)  +  Domino (دومينو مصري)  +  Guess (لعبة التخمين)  +  Hot Seat (الكرسي السخن)  +  Drop a Card (نزّل كارت لو عليك)  +  Don\'t Get Exposed (لا تنكشف)  +  Insight (إنسايت)  +  Wink Murder (غمزة)  +  Fake Artist (الرسام الدخيل)  +  أتوبيس كومبليت (اسم حيوان جماد)  +  All vs All (الكل ضد الكل)  +  ممنوع تجاوب متلي  +  عامل حالك (Act Like You Know)');
+  console.log('  UNO Show \'Em No Mercy  +  Mafia (محمد عدنان ستايل)  +  Domino (دومينو مصري)  +  Guess (لعبة التخمين)  +  Hot Seat (الكرسي السخن)  +  Drop a Card (نزّل كارت لو عليك)  +  Don\'t Get Exposed (لا تنكشف)  +  Insight (إنسايت)  +  Wink Murder (غمزة)  +  Fake Artist (الرسام الدخيل)  +  أتوبيس كومبليت (اسم حيوان جماد)  +  All vs All (الكل ضد الكل)  +  ممنوع تجاوب متلي  +  عامل حالك (Act Like You Know)  +  بصرة (كوتشينة)  +  الشايب  +  أشك كروت/دومينو');
   console.log('--------------------------------------------------');
   console.log(`  📱  Players join at:  http://${ip}:${PORT}`);
   for (const c of lanCandidates()) if (c.ip !== ip) console.log(`      (also: http://${c.ip}:${PORT} via ${c.name})`);

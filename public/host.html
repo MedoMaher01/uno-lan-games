@@ -181,6 +181,40 @@
   .log-list li { line-height: 1.6; }
   .waiting .code { color: #ffd54f; }
   @media (prefers-reduced-motion: reduce) { .hbtn { transition: none; } }
+
+  .eg-table { background: radial-gradient(ellipse at center, rgba(46,125,50,.5), rgba(27,94,32,.35)); border:2px solid rgba(129,199,132,.5); border-radius:18px; padding:16px; margin:12px auto; max-width:900px; }
+  .eg-table-head { text-align:center; font-weight:900; font-size:24px; margin-bottom:12px; }
+  .eg-row { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+  .eg-card { position:relative; display:inline-flex; align-items:center; justify-content:center; width:76px; height:110px; background:#fafafa; color:#212121; border-radius:10px; border:1px solid #bdbdbd; box-shadow:0 4px 10px rgba(0,0,0,.4); font-weight:900; }
+  .eg-card.red { color:#c62828; }
+  .eg-corner { position:absolute; top:4px; inset-inline-start:7px; font-size:17px; line-height:1.05; text-align:center; }
+  .eg-corner.flip { top:auto; bottom:4px; inset-inline-start:auto; inset-inline-end:7px; transform:rotate(180deg); }
+  .eg-center { font-size:36px; }
+  .eg-card.eg-back { background:repeating-linear-gradient(45deg,#1565c0,#1565c0 7px,#0d47a1 7px,#0d47a1 14px); color:#fff; }
+  .eg-players { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:12px 0; }
+  .eg-player { background:rgba(255,255,255,.08); border:2px solid transparent; border-radius:14px; padding:10px 16px; text-align:center; font-size:22px; font-weight:800; }
+  .eg-player.turn { border-color:#ffd54f; box-shadow:0 0 18px rgba(255,213,79,.5); }
+  .eg-player small { display:block; font-size:17px; opacity:.85; }
+  #hostPunish {
+    max-width: 1000px; margin: 18px auto 0; text-align: center; padding: 16px 20px;
+    border-radius: 18px; background: rgba(183,28,28,.22); border: 2px solid rgba(255,82,82,.65);
+    font-size: 24px; font-weight: 800; line-height: 1.6;
+  }
+  #hostPunish .punish-big { font-size: 34px; font-weight: 900; }
+  #hostPowers {
+    max-width: 1000px; margin: 18px auto 0; text-align: center; padding: 14px 20px;
+    border-radius: 18px; background: rgba(74,20,140,.35); border: 2px solid rgba(255,213,79,.65);
+    font-size: 24px; font-weight: 800; line-height: 1.6; color: #ffe082;
+  }
+  #hostReport {
+    max-width: 1000px; margin: 22px auto 0; padding: 14px 20px; border-radius: 18px;
+    background: rgba(255,255,255,.05); border: 2px solid rgba(255,255,255,.14);
+  }
+  #hostReport h3 { font-size: 22px; margin-bottom: 8px; }
+  #hostReportList {
+    max-height: 240px; overflow-y: auto; font-size: 19px; font-weight: 700; line-height: 1.9;
+    padding-inline-start: 26px; color: #cfd8dc;
+  }
 </style>
 </head>
 <body>
@@ -206,6 +240,9 @@
         <button class="hbtn game-pick" data-create-game="uno">🃏 UNO</button>
         <button class="hbtn game-pick" data-create-game="mafia">🌙 مافيا</button>
         <button class="hbtn game-pick" data-create-game="domino">🁢 دومينو</button>
+        <button class="hbtn game-pick" data-create-game="basra">🃏 بصرة (كوتشينة)</button>
+        <button class="hbtn game-pick" data-create-game="shayeb">👴 الشايب</button>
+        <button class="hbtn game-pick" data-create-game="ashak">🤥 أشك</button>
         </div>
       </div>
       <div class="host-cat">
@@ -241,8 +278,23 @@
   <!-- Display-owner controls (only when this screen created the room) -->
   <div id="displayControls" class="hidden" dir="rtl" lang="ar" style="max-width:1000px;margin:0 auto 18px;background:rgba(255,255,255,.06);border:2px solid rgba(255,213,79,.5);border-radius:16px;padding:14px 18px;text-align:center">
     <div style="font-size:20px;font-weight:900;margin-bottom:10px">🎬 تحكم شاشة العرض <span id="displayRoomCode" style="color:#ffd54f"></span></div>
+    <div id="displaySwitchBox" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+      <label style="font-size:18px;font-weight:900">🔀 بدّل اللعبة من نفس الروم:
+        <select id="displaySwitchGameSelect" style="font-size:18px;font-weight:800;padding:9px;border-radius:10px">
+          <option value="uno">🃏 UNO</option><option value="mafia">🌙 مافيا</option><option value="domino">🁢 دومينو مصري</option>
+          <option value="basra">🃏 بصرة (كوتشينة)</option><option value="shayeb">👴 الشايب</option><option value="ashak">🤥 أشك</option>
+          <option value="guess">🖼️ لعبة التخمين</option><option value="hotseat">🔥 الكرسي السخن</option><option value="hidden">🕵️ لا تنكشف</option>
+          <option value="wink">😉 غمزة</option><option value="imposter">🎨 الرسام الدخيل</option><option value="pretend">🎭 عامل حالك</option>
+          <option value="bus">🚌 أتوبيس كومبليت</option><option value="arena">⚔️ الكل ضد الكل</option><option value="forbidden">🚫 ممنوع تجاوب متلي</option>
+          <option value="dropcard">🃏 نزّل كارت لو عليك</option><option value="insight">💡 إنسايت — Insight</option>
+        </select>
+      </label>
+      <button class="hbtn secondary" id="displaySwitchGameBtn" type="button">بدّل اللعبة</button>
+      <span style="font-size:15px;opacity:.85">نفس الكود واللاعبين — في اللوبي بس، والإعدادات/الأدوار/الفرق تتصفر للعبة الجديدة.</span>
+    </div>
     <div id="displayOptions" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center;margin-bottom:12px"></div>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="hbtn secondary hidden" id="displayAddBotBtn">🤖 ضيف بوت</button>
       <button class="hbtn" id="displayStartBtn" style="font-size:22px;padding:13px 30px">▶️ ابدأ اللعبة</button>
       <button class="hbtn secondary hidden" id="displayNextBtn">⏭️ الراوند اللي بعده</button>
       <button class="hbtn secondary hidden" id="displayLobbyBtn">↩️ رجوع للوبي</button>
@@ -392,6 +444,29 @@
     <ul class="log-list" id="pretendReportHost"></ul>
     <ul class="log-list" id="pretendLogHost"></ul>
   </section>
+  <!-- بصرة host view: the table is public, hands stay on phones -->
+  <section id="hostBasra" class="hidden" dir="rtl" lang="ar">
+    <div class="big-banner" id="basraBanner">🃏 بصرة (كوتشينة)</div>
+    <div id="basraBoardHost"></div>
+    <div id="basraTableHost"></div>
+    <div id="basraStatusHost" style="text-align:center;font-size:34px;font-weight:900;margin:14px 0;line-height:1.5"></div>
+    <ul class="log-list" id="basraLogHost"></ul>
+  </section>
+  <!-- الشايب host view: counts and places only, never hands -->
+  <section id="hostShayeb" class="hidden" dir="rtl" lang="ar">
+    <div class="big-banner" id="shayebBanner">👴 الشايب</div>
+    <div id="shayebBoardHost"></div>
+    <div id="shayebStatusHost" style="text-align:center;font-size:34px;font-weight:900;margin:14px 0;line-height:1.5"></div>
+    <ul class="log-list" id="shayebLogHost"></ul>
+  </section>
+  <!-- أشك host view: claim + pile count only, throws stay face-down -->
+  <section id="hostAshak" class="hidden" dir="rtl" lang="ar">
+    <div class="big-banner" id="ashakBanner">🤥 أشك</div>
+    <div id="ashakBoardHost"></div>
+    <div id="ashakPileHost"></div>
+    <div id="ashakStatusHost" style="text-align:center;font-size:34px;font-weight:900;margin:14px 0;line-height:1.5"></div>
+    <ul class="log-list" id="ashakLogHost"></ul>
+  </section>
       <section id="hostDomino" class="hidden" dir="rtl" lang="ar">
     <div class="big-banner" id="dominoBanner">🁢 الدومينو المصري</div>
     <div class="dom-ends-row" id="dominoEndsHost"></div>
@@ -400,6 +475,18 @@
     <div id="dominoResultHost"></div>
     <ul class="log-list" id="dominoLogHost"></ul>
   </section>
+
+  <!-- 😈 نظام العقاب: مين سلّم / العقاب المكشوف بس — المحتوى السري والكاتب عمرهم ما يظهروا هنا -->
+  <div id="hostPunish" class="hidden" dir="rtl" lang="ar"></div>
+
+  <!-- ⚡ القوى السرية: مرحلة عامة بس — مين خد ايه عمره ما يظهر هنا -->
+  <div id="hostPowers" class="hidden" dir="rtl" lang="ar"></div>
+
+  <!-- 📜 تقرير الأحداث: سجل دائم أسفل شاشة العرض -->
+  <section id="hostReport" class="hidden" dir="rtl" lang="ar">
+    <h3>📜 تقرير الأحداث</h3>
+    <ol id="hostReportList"></ol>
+  </section>
 </main>
 
 <div id="qrCorner" class="hidden">
@@ -407,6 +494,7 @@
   <div class="qr-cap" id="cornerCode"></div>
 </div>
 
+<script src="/js/i18n.js"></script>
 <script src="/js/vendor/qrcode-generator.js"></script>
 <script src="/js/reel.js"></script>
 <script src="/js/host.js"></script>

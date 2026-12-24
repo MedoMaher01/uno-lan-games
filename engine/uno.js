@@ -17,9 +17,10 @@
 const COLORS = ['red', 'yellow', 'green', 'blue'];
 const DRAW_VALUES = { draw2: 2, draw4c: 4, wildRev4: 4, wild6: 6, wild10: 10 };
 const WILD_KINDS = ['wildRev4', 'roulette', 'wild6', 'wild10'];
-// Every wild — and the +4 (draw4c) — lets the player choose the color
-// that play continues with (طلب مارو: +4/+6/+10 لازم اختيار لون).
-const COLOR_CHOICE_KINDS = [...WILD_KINDS, 'draw4c'];
+// Only WILD cards let the player choose the color play continues with.
+// The colored +4 (draw4c) keeps its own color — no color choice
+// (تصحيح مارو 24 ديسمبر 2026: اختيار اللون من الوايلد بس).
+const COLOR_CHOICE_KINDS = [...WILD_KINDS];
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -177,6 +178,11 @@ class UnoGame {
     this.direction = 1;
     this.pendingStack = null;
     this.awaiting = null;
+    // Secret-powers passives are re-armed by the server after each deal.
+    this.powerStackShieldIds = new Set();
+    this.powerCatchShieldIds = new Set();
+    this.powerRouletteShieldIds = new Set();
+    this.powerLap = 1;
     this.unoVulnerableId = null;
     this.eliminatedThisRound = 0;
     this.phase = 'playing';
@@ -201,14 +207,18 @@ class UnoGame {
 
   // ---------- deck management ----------
   drawCards(player, count, events) {
+    // Draw the FULL count first, then check Mercy: a player on 24 forced
+    // to draw +10 dies holding 34 (24+10) — the report shows the total
+    // (طلب مارو 24 ديسمبر 2026), not a mid-draw stop at the limit.
+    const beforeCount = player.hand.length;
     const drawn = [];
     for (let i = 0; i < count; i++) {
       if (this.drawPile.length === 0) this.reshuffle(events);
       if (this.drawPile.length === 0) break;
       const c = this.drawPile.pop();
       player.hand.push(c); drawn.push(c);
-      if (this.checkMercy(player, events)) break; // knocked out mid-draw
     }
+    if (drawn.length) this.checkMercy(player, events, { beforeCount, drawnCount: drawn.length });
     return drawn;
   }
 
@@ -223,13 +233,18 @@ class UnoGame {
   }
 
   // ---------- Mercy Rule ----------
-  checkMercy(player, events) {
+  checkMercy(player, events, details = {}) {
     if (!player.eliminated && player.hand.length >= this.mercyLimit) {
+      const handCount = player.hand.length;
       player.eliminated = true;
       player.setAside = player.hand;
       player.hand = [];
       this.eliminatedThisRound++;
-      events.push({ type: 'knockout', playerId: player.id, reason: 'mercy' });
+      // Report detail: died with handCount cards (beforeCount + drawnCount).
+      events.push({ type: 'knockout', playerId: player.id, reason: 'mercy',
+        handCount,
+        beforeCount: details.beforeCount ?? handCount,
+        drawnCount: details.drawnCount ?? 0 });
       if (this.unoVulnerableId === player.id) this.unoVulnerableId = null;
       return true;
     }
@@ -328,6 +343,20 @@ class UnoGame {
     return { ok: false, error: 'Nothing to call' };
   }
 
+  consumePower(playerId, powerId, setName, events) {
+    const set = this[setName];
+    if (!set || !set.has(playerId)) return false;
+    set.delete(playerId);
+    if (events) events.push({ type: 'powerUsed', playerId }); // generic notice only
+    if (this.onPowerConsumed) this.onPowerConsumed(playerId, powerId);
+    return true;
+  }
+  applyStackShield(victim, total, events) {
+    if (total > 1 && this.consumePower(victim.id, 'unoStackShield', 'powerStackShieldIds', events))
+      return Math.ceil(total / 2);
+    return total;
+  }
+
   catchUno(catcherId) {
     const events = [];
     if (!this.unoVulnerableId) return { ok: false, error: 'No one to catch' };
@@ -335,6 +364,10 @@ class UnoGame {
     if (!target || catcherId === target.id || this.playerById(catcherId).eliminated) return { ok: false, error: 'Invalid catch' };
     this.unoVulnerableId = null;
     events.push({ type: 'unoCatch', catcherId, targetId: target.id });
+    if (this.consumePower(target.id, 'unoCatchShield', 'powerCatchShieldIds', events)) {
+      this.checkRoundEnd(events);
+      return { ok: true, events };
+    }
     this.drawCards(target, 2, events);
     this.checkRoundEnd(events);
     return { ok: true, events };
@@ -375,7 +408,10 @@ class UnoGame {
       this.pendingStack = { total: DRAW_VALUES[card.kind], minValue: DRAW_VALUES[card.kind], fromId: player.id };
     }
     this.discardPile.push(card);
-    this.currentColor = opts.chosenColor || card.color || this.currentColor;
+    // Color choice comes from wilds only; a colored card (incl. +4)
+    // always continues in its own color, whatever the client sent.
+    this.currentColor = (WILD_KINDS.includes(card.kind) && opts.chosenColor)
+      ? opts.chosenColor : (card.color || this.currentColor);
     events.push({ type: 'play', playerId: player.id, card, stackTotal: this.pendingStack ? this.pendingStack.total : 0 });
     // A new action by the next player closes the UNO-catch window of the previous one;
     // vulnerability is (re)computed at the end of this resolution.
@@ -400,9 +436,11 @@ class UnoGame {
     if (card.kind === 'num' && card.value === 7 && opts.targetId) {
       const target = this.playerById(opts.targetId);
       if (target && !target.eliminated && target.id !== player.id) {
+        const playerBefore = player.hand.length, targetBefore = target.hand.length;
         [player.hand, target.hand] = [target.hand, player.hand];
         events.push({ type: 'swap7', playerId: player.id, targetId: target.id });
-        this.checkMercy(player, events); this.checkMercy(target, events);
+        this.checkMercy(player, events, { beforeCount: playerBefore, drawnCount: 0 });
+        this.checkMercy(target, events, { beforeCount: targetBefore, drawnCount: 0 });
       }
     }
 
@@ -423,7 +461,7 @@ class UnoGame {
         this.resolveRoulette(victim, opts.chosenColor, events);
       } else if (this.pendingStack) {
         const victim = this.pendingStackTarget(player, card);
-        const total = this.pendingStack.total;
+        const total = this.applyStackShield(victim, this.pendingStack.total, events);
         this.pendingStack = null;
         this.drawCards(victim, total, events);
       }
@@ -503,15 +541,21 @@ class UnoGame {
   }
 
   resolveRoulette(victim, color, events) {
+    const beforeCount = victim.hand.length;
     const revealed = [];
+    const shieldArmed = this.powerRouletteShieldIds && this.powerRouletteShieldIds.has(victim.id);
     let guard = 0;
     while (guard++ < 500) {
       if (this.drawPile.length === 0) this.reshuffle(events);
       if (this.drawPile.length === 0) break;
       const c = this.drawPile.pop();
       victim.hand.push(c); revealed.push(c);
-      if (victim.hand.length >= this.mercyLimit) { this.checkMercy(victim, events); break; }
+      if (victim.hand.length >= this.mercyLimit) { this.checkMercy(victim, events, { beforeCount, drawnCount: revealed.length }); break; }
       if (c.color === color) break; // wilds have color null -> never match
+      if (shieldArmed && revealed.length >= 3) {
+        this.consumePower(victim.id, 'unoRouletteShield', 'powerRouletteShieldIds', events);
+        break;
+      }
     }
     events.push({ type: 'roulette', targetId: victim.id, color, revealed });
     return revealed;
@@ -524,7 +568,7 @@ class UnoGame {
     const player = this.currentPlayer();
     if (!player || player.id !== playerId) return { ok: false, error: 'Not your turn' };
     if (!this.pendingStack) return { ok: false, error: 'No stack to draw' };
-    const total = this.pendingStack.total;
+    const total = this.applyStackShield(player, this.pendingStack.total, events);
     this.pendingStack = null;
     this.unoVulnerableId = null;
     events.push({ type: 'drawStack', playerId, count: total });
@@ -548,6 +592,8 @@ class UnoGame {
     if (!player || player.id !== playerId) return { ok: false, error: 'Not your turn' };
     if (this.pendingStack) return { ok: false, error: 'Stack is active — stack or draw the stack' };
     this.unoVulnerableId = null;
+    const beforeCount = player.hand.length;
+    let drawnCount = 0;
     let guard = 0;
     while (guard++ < 200) {
       if (this.drawPile.length === 0) this.reshuffle(events);
@@ -558,12 +604,15 @@ class UnoGame {
       }
       const c = this.drawPile.pop();
       player.hand.push(c);
+      drawnCount++;
       events.push({ type: 'drawOne', playerId, count: player.hand.length });
-      if (this.checkMercy(player, events)) { // knocked out mid-draw
+      if (this.checkMercy(player, events, { beforeCount, drawnCount })) { // knocked out mid-draw
+        events.push({ type: 'drewTurn', playerId, count: drawnCount });
         if (!this.checkRoundEnd(events)) this.turnIdx = this.nextActiveIdx(this.idxOf(player), 1);
         return { ok: true, events };
       }
       if (this.isPlayableIgnoringTurn(c)) {
+        events.push({ type: 'drewTurn', playerId, count: drawnCount });
         // must be played immediately
         player.hand.splice(player.hand.indexOf(c), 1);
         const needsColor = COLOR_CHOICE_KINDS.includes(c.kind);

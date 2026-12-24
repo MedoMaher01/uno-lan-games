@@ -43,13 +43,13 @@ const DominoUI = {
     // --- players row: name, tile count, score; turn player highlighted ---
     $('dominoPlayers').innerHTML = `<div class="dom-players">${st.players.map(p => `
       <div class="dom-player ${st.turnId === p.id ? 'turn' : ''} ${p.removed ? 'removed' : ''}">
-        <div class="dom-pname">${st.turnId === p.id ? '🎯 ' : ''}${escapeHtml(p.name)}${p.id === App.playerId ? ' (إنت)' : ''}${p.removed ? ' 🚪' : ''}</div>
+        <div class="dom-pname">${st.turnId === p.id ? '🎯 ' : ''}${escapeHtml(p.name)}${p.isBot ? ' 🤖' : ''}${p.id === App.playerId ? ' (إنت)' : ''}${p.removed ? ' 🚪' : ''}</div>
         <div class="dom-pmeta">🁢 ${p.count} ورقة · ${p.totalScore} نقطة${p.roundsWon ? ` · 🏆×${p.roundsWon}` : ''}</div>
       </div>`).join('')}</div>`;
 
     // --- open ends + boneyard ---
     const modeLabel = st.mode === 'points'
-      ? `🏆 مود النقط — الهدف ${st.targetPoints}`
+      ? `🏆 مود النقط — الهدف ${st.targetPoints}${st.maxRounds ? ` أو ${st.maxRounds} راوندات أيهما أول` : ''} · راوند ${st.round}`
       : `🔁 راوند ${st.round}/${st.totalRounds}`;
     $('dominoEnds').innerHTML = st.chain.length
       ? `<span class="dom-end">⬅ الشمال: <b>${st.leftEnd}</b></span>
@@ -116,7 +116,7 @@ const DominoUI = {
       const ends = legal.get(t.id);
       const cls = myTurn ? (ends ? 'legal' : 'illegal') : '';
       const picked = this.pickedTileId === t.id ? ' picked' : '';
-      return `<span class="dom-hand-tile ${cls}${picked}" ${ends ? `onclick="DominoUI.tapTile('${t.id}')"` : ''}>${this.tileHTML(t)}</span>`;
+      return `<span class="dom-hand-tile ${cls}${picked}" data-card-id="${t.id}" ${ends ? `onclick="DominoUI.tapTile('${t.id}')"` : ''}>${this.tileHTML(t)}</span>`;
     }).join('') || '<div class="dom-empty">إيدك فاضية 🎉</div>';
 
     // --- draw / pass: ALONE at the bottom center, nothing beside it ---

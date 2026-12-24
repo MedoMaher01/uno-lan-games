@@ -307,3 +307,40 @@ test('handPips sums both faces', () => {
   assert.equal(handPips([T(6, 6), T(0, 5), T(1, 2)]), 20);
   assert.equal(handPips([]), 0);
 });
+
+test('bots: legal moves only, full match completes (rounds + points)', () => {
+  for (const opts of [{ mode: 'rounds', totalRounds: 2 }, { mode: 'points', targetPoints: 50 }]) {
+    seed = 99;
+    const g = new DominoGame(
+      [0, 1, 2].map(i => ({ id: 'p' + i, name: 'Bot' + i, isBot: true })),
+      { rng, ...opts });
+    let guard = 0;
+    while (g.phase !== 'matchOver' && guard++ < 5000) {
+      if (g.phase === 'roundOver') { g.startRound(); continue; }
+      const before = totalTiles(g);
+      const r = g.botTakeTurn(g.currentPlayer().id);
+      assert.ok(r.ok, JSON.stringify(opts) + ': ' + r.error);
+      assert.equal(totalTiles(g), before, 'tiles conserved — move was legal');
+    }
+    assert.equal(g.phase, 'matchOver', JSON.stringify(opts));
+    assert.ok(g.matchWinnerId);
+    assert.ok(g.players.every(p => p.isBot));
+    assert.ok(g.publicState().players.every(p => p.isBot), 'bot flag reaches clients');
+  }
+});
+
+test('points mode maxRounds cap: match ends at cap or target, whichever first', () => {
+  seed = 5;
+  const g = new DominoGame(
+    [0, 1].map(i => ({ id: 'p' + i, name: 'Bot' + i, isBot: true })),
+    { rng, mode: 'points', targetPoints: 100000, maxRounds: 2 });
+  let guard = 0;
+  while (g.phase !== 'matchOver' && guard++ < 5000) {
+    if (g.phase === 'roundOver') { g.startRound(); continue; }
+    assert.ok(g.botTakeTurn(g.currentPlayer().id).ok);
+  }
+  assert.equal(g.phase, 'matchOver');
+  assert.equal(g.round, 2, 'ended at the round cap, not the unreachable target');
+  assert.ok(g.matchWinnerId);
+  assert.equal(g.publicState().maxRounds, 2);
+});

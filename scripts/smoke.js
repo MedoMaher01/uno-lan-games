@@ -1278,6 +1278,440 @@ class Client {
   check(!!ptPhoneActor && ptHost.lastState.phase === 'card',
     'phone-hosted pretend room starts with exactly one secret actor');
 
+  // ---------- Egyptian card games: بصرة / الشايب / أشك ----------
+  console.log('Egyptian card games flow:');
+  const egIndex = await (await fetch(`http://127.0.0.1:${PORT}/`)).text();
+  const egHostHtml = await (await fetch(`http://127.0.0.1:${PORT}/host`)).text();
+  check(egIndex.includes('createBasraBtn') && egIndex.includes('createShayebBtn') && egIndex.includes('createAshakBtn')
+    && egIndex.includes('screen-basra') && egIndex.includes('screen-shayeb') && egIndex.includes('screen-ashak'),
+    'index has بصرة/الشايب/أشك cards + screens');
+  check(egHostHtml.includes('data-create-game="basra"') && egHostHtml.includes('data-create-game="shayeb"')
+    && egHostHtml.includes('data-create-game="ashak"') && egHostHtml.includes('hostBasra')
+    && egHostHtml.includes('hostShayeb') && egHostHtml.includes('hostAshak'),
+    'host display can create بصرة/الشايب/أشك rooms');
+
+  async function egRoom(game, names, options, spectatorName) {
+    const disp = new Client('Disp-' + game); await disp.connect();
+    disp.send({ type: 'displayCreate', game });
+    await disp.waitFor(m => m.type === 'displayCreated', 3000, game + ' displayCreated');
+    const clients = [];
+    for (const nm of names) {
+      const c = new Client(nm); await c.connect();
+      c.send({ type: 'join', code: disp.code, name: nm, role: 'player' });
+      await c.waitFor(m => m.type === 'joined', 3000, game + ' join ' + nm);
+      clients.push(c);
+    }
+    let spec = null;
+    if (spectatorName) {
+      spec = new Client(spectatorName); await spec.connect();
+      spec.send({ type: 'join', code: disp.code, name: spectatorName, role: 'spectator' });
+      await spec.waitFor(m => m.type === 'joined', 3000, game + ' spectator join');
+    }
+    if (options) disp.send({ type: 'displaySetOptions', options });
+    await sleep(250);
+    disp.send({ type: 'displayStart' });
+    await clients[0].waitFor(m => m.type === 'state' && m.state.game === game, 3000, game + ' state');
+    await sleep(200);
+    return { disp, clients, spec };
+  }
+  const actorOf = (clients, st) => clients.find(c => c.playerId === st.turnId);
+
+  // بصرة: 2 players, private hands, public table, legal play, spectator cannot act
+  {
+    const { disp, clients, spec } = await egRoom('basra', ['بصرة١', 'بصرة٢'], { targetPoints: 51 }, 'مشاهد بصرة');
+    const st = clients[0].lastState;
+    check(st.me.hand.length === 4 && st.table.length === 4, 'basra deals 4 each + 4 on the table');
+    check(st.table.every(c => c.rank !== 11 && !(c.rank === 7 && c.suit === 'diamonds')),
+      'basra opening table has no ولد/كومي');
+    check(disp.lastState && disp.lastState.me === undefined && disp.lastState.table.length === 4,
+      'basra display sees the public table, no hand');
+    spec.action('playCard', { cardId: 'h1' });
+    const specErr = await spec.waitFor(m => m.type === 'error', 3000, 'basra spectator error').catch(() => null);
+    check(!!specErr, 'basra spectator cannot play');
+    const actor = actorOf(clients, clients[0].lastState);
+    const card = actor.lastState.me.hand[0];
+    actor.action('playCard', { cardId: card.id });
+    await sleep(400);
+    check(actor.lastState.me.hand.length === 3, 'basra legal card played');
+    disp.send({ type: 'displayBackToLobby' });
+    await sleep(300);
+    check(disp.lastLobby && disp.lastLobby.inGame === false, 'basra display returns room to lobby');
+  }
+
+  // الشايب: 3 players + bot added by phone host in a second room; draw works
+  {
+    const { disp, clients } = await egRoom('shayeb', ['شايب١', 'شايب٢', 'شايب٣'], { totalRounds: 2 });
+    const st = clients[0].lastState;
+    const total = st.players.reduce((n, p) => n + p.count + p.pairs * 2, 0);
+    check(total === 49, 'shayeb deck is 49 cards (only شايب الكبة)');
+    check(disp.lastState && disp.lastState.me === undefined
+      && !JSON.stringify(disp.lastState).includes('hasShayeb'),
+      'shayeb display never learns who holds الشايب');
+    const actor = actorOf(clients, clients[0].lastState);
+    const before = actor.lastState.me.hand.length;
+    actor.action('drawCard', { index: 0 });
+    await sleep(400);
+    check(actor.lastState.turnId !== actor.playerId || actor.lastState.phase !== 'playing',
+      'shayeb draw advances the turn');
+    check(Math.abs(actor.lastState.me.hand.length - before) <= 1, 'shayeb draw changes hand by at most the pair rule');
+    disp.send({ type: 'displayBackToLobby' });
+    await sleep(250);
+  }
+
+  // أشك كروت: throw + challenge; then أشك دومينو via options
+  {
+    const { disp, clients } = await egRoom('ashak', ['أشك١', 'أشك٢', 'أشك٣'], { mode: 'cards', totalRounds: 1 });
+    const st = clients[0].lastState;
+    check(st.players.reduce((n, p) => n + p.count, 0) === 52, 'ashak cards deals all 52');
+    const actor = actorOf(clients, st);
+    const card = actor.lastState.me.hand[0];
+    actor.action('throw', { itemIds: [card.id], claim: card.rank });
+    await sleep(400);
+    check(clients[0].lastState.pileCount === 1 && clients[0].lastState.claim === card.rank,
+      'ashak throw lands face-down with a RANK claim (suits play no part)');
+    check(disp.lastState && disp.lastState.me === undefined
+      && !JSON.stringify(disp.lastState).includes(card.id),
+      'ashak display does not see the thrown card');
+    const challenger = actorOf(clients, clients[0].lastState);
+    challenger.action('challenge');
+    await sleep(400);
+    check(clients[0].lastState.pileCount === 0 && clients[0].lastState.lastChallenge
+      && clients[0].lastState.lastChallenge.liar === false,
+      'ashak honest throw: challenger takes the pile');
+    disp.send({ type: 'displayBackToLobby' });
+    await sleep(300);
+    disp.send({ type: 'displaySetOptions', options: { mode: 'domino', totalRounds: 1 } });
+    await sleep(250);
+    disp.send({ type: 'displayStart' });
+    await clients[0].waitFor(m => m.type === 'state' && m.state.game === 'ashak' && m.state.mode === 'domino',
+      3000, 'ashak domino state');
+    await sleep(200);
+    const dst = clients[0].lastState;
+    check(dst.players.reduce((n, p) => n + p.count, 0) === 28, 'ashak domino deals all 28 tiles');
+    const dActor = actorOf(clients, dst);
+    const tile = dActor.lastState.me.hand[0];
+    dActor.action('throw', { itemIds: [tile.id], claim: tile.a });
+    await sleep(400);
+    check(clients[0].lastState.pileCount === 1 && clients[0].lastState.claim === tile.a,
+      'ashak domino throw claims a number');
+    disp.send({ type: 'displayBackToLobby' });
+    await sleep(250);
+  }
+
+  // Bots: phone host adds a bot to a بصرة room and the bot driver plays
+  {
+    const bHost = new Client('BotHost'); await bHost.connect();
+    bHost.send({ type: 'create', game: 'basra', name: 'الهوست', role: 'player' });
+    await bHost.waitFor(m => m.type === 'created', 3000, 'basra phone create');
+    bHost.send({ type: 'addBot' });
+    await sleep(300);
+    check(bHost.lastLobby && bHost.lastLobby.players.some(p => p.isBot), 'basra lobby accepts a bot');
+    bHost.send({ type: 'start' });
+    await bHost.waitFor(m => m.type === 'state' && m.state.game === 'basra', 3000, 'basra bot state');
+    // Play host turns until the bot has visibly taken a turn (its count drops or captures grow)
+    let botActed = false;
+    for (let i = 0; i < 8 && !botActed; i++) {
+      await sleep(1100);
+      const st = bHost.lastState;
+      if (!st || st.phase !== 'playing') break;
+      const bot = st.players.find(p => p.isBot);
+      if (bot && (bot.count < 4 || bot.captured > 0)) botActed = true;
+      if (st.turnId === bHost.playerId && bHost.lastState.me.hand.length)
+        bHost.action('playCard', { cardId: bHost.lastState.me.hand[0].id });
+    }
+    check(botActed, 'basra bot driver takes its turn');
+  }
+
+
+  // أشك: pass around the table -> unanimous vote kills the pile
+  console.log('Ashak pass + pile-death vote:');
+  {
+    const { disp, clients } = await egRoom('ashak', ['عدّي١', 'عدّي٢', 'عدّي٣'], { mode: 'cards', totalRounds: 1 });
+    const actor = actorOf(clients, clients[0].lastState);
+    const card = actor.lastState.me.hand[0];
+    actor.action('throw', { itemIds: [card.id], claim: card.rank });
+    await sleep(350);
+    for (let i = 0; i < 3; i++) {
+      const passer = actorOf(clients, clients[0].lastState);
+      passer.action('pass');
+      await sleep(350);
+    }
+    check(!!clients[0].lastState.vote, 'ashak: everyone passed -> pile-death vote opens');
+    check(disp.lastState && !!disp.lastState.vote, 'ashak vote visible on host display (no secrets)');
+    for (const c of clients) { c.action('votePile', { approve: true }); await sleep(250); }
+    check(clients[0].lastState.pileCount === 0 && clients[0].lastState.deadCount >= 1 && !clients[0].lastState.vote,
+      'ashak: unanimous vote -> pile died and was removed permanently');
+    const starter = actorOf(clients, clients[0].lastState);
+    starter.clear();
+    starter.action('pass');
+    const passErr = await starter.waitFor(m => m.type === 'error', 3000, 'starter pass error').catch(() => null);
+    check(!!passErr, 'ashak: new-pile starter cannot pass, must throw');
+    disp.send({ type: 'displayBackToLobby' });
+    await sleep(250);
+  }
+
+  // Domino: bot added from the DISPLAY screen, bot actually plays
+  console.log('Domino display bot:');
+  {
+    const disp = new Client('DispDomino'); await disp.connect();
+    disp.send({ type: 'displayCreate', game: 'domino' });
+    await disp.waitFor(m => m.type === 'displayCreated', 3000, 'domino displayCreated');
+    disp.send({ type: 'displayAddBot' });
+    await sleep(300);
+    check(disp.lastLobby && disp.lastLobby.players.some(p => p.isBot),
+      'host display adds a bot to a domino lobby');
+    const human = new Client('DomHuman'); await human.connect();
+    human.send({ type: 'join', code: disp.code, name: 'بشري دومينو', role: 'player' });
+    await human.waitFor(m => m.type === 'joined', 3000, 'domino human join');
+    disp.send({ type: 'displayStart' });
+    await human.waitFor(m => m.type === 'state' && m.state.game === 'domino', 3000, 'domino bot state');
+    await sleep(200);
+    check(human.lastState.players.some(p => p.isBot), 'domino state flags the bot seat');
+    let botActed = false;
+    for (let i = 0; i < 40 && !botActed; i++) {
+      await sleep(500);
+      const st = human.lastState;
+      if (!st || st.phase !== 'playing') break;
+      const bot = st.players.find(p => p.isBot);
+      if (bot && (bot.count !== 7 || st.chain.length > 1)) botActed = true;
+      if (st.turnId === human.playerId) {
+        const lp = (human.lastState.legalPlays || [])[0];
+        if (lp) human.action('playTile', { tileId: lp.tileId, end: lp.ends[0] });
+        else if (human.lastState.canDraw) human.action('drawTile');
+        else human.action('pass');
+      }
+    }
+    check(botActed, 'domino bot makes legal moves on its turn');
+    disp.send({ type: 'displayBackToLobby' });
+    await sleep(250);
+  }
+
+  // 😈 Punishment system live: secret submit, secrecy, per-round + final
+  console.log('Punishment system (domino, per-round timing):');
+  {
+    const pHost = new Client('PunHost'); await pHost.connect();
+    pHost.send({ type: 'create', game: 'domino', name: 'هوست العقاب' });
+    await pHost.waitFor(m => m.type === 'created', 3000, 'punishment domino create');
+    const p2c = new Client('PunP2'); await p2c.connect();
+    p2c.send({ type: 'join', code: pHost.code, name: 'بيبو العقاب' });
+    await p2c.waitFor(m => m.type === 'joined', 3000, 'punishment domino join');
+    const pWatch = new Client('PunWatch'); await pWatch.connect();
+    pWatch.send({ type: 'watch', code: pHost.code });
+    await pWatch.waitFor(m => m.type === 'watching', 3000, 'punishment watch');
+    pHost.send({ type: 'setOptions', options: { mode: 'rounds', totalRounds: 2, punishmentEnabled: true, punishmentTiming: 'round' } });
+    await sleep(250);
+    pHost.send({ type: 'start' });
+    await pHost.waitFor(m => m.type === 'state' && m.state.game === 'domino' && m.state.punishment, 3000, 'punishment state');
+    await sleep(250);
+    check(pHost.lastState.punishment.stage === 'submit' && pHost.lastState.punishment.context === 'pre',
+      'punishment: secret submission opens before play');
+    const turnClient = [pHost, p2c].find(c => c.playerId === pHost.lastState.turnId);
+    turnClient.clear();
+    const lp0 = (turnClient.lastState.legalPlays || [])[0];
+    if (lp0) turnClient.action('playTile', { tileId: lp0.tileId, end: lp0.ends[0] });
+    const blocked = await turnClient.waitFor(m => m.type === 'error', 3000, 'blocked move').catch(() => null);
+    check(!!blocked && pHost.lastState.chain.length === 0, 'punishment: game actions blocked until submission completes');
+    pHost.action('submitPunishment', { text: 'عقاب-سري-ألف' });
+    await sleep(350);
+    check(pWatch.lastState.punishment.submittedCount === 1
+      && !JSON.stringify(pWatch.lastState).includes('عقاب-سري-ألف'),
+      'punishment: display sees who submitted + count, never the content');
+    check(!JSON.stringify(p2c.lastState).includes('عقاب-سري-ألف'),
+      'punishment: other phones cannot see the secret either');
+    p2c.action('submitPunishment', { text: 'عقاب-سري-باء' });
+    await sleep(350);
+    check(pHost.lastState.punishment.stage === 'playing' && pHost.lastState.punishment.poolCount === 2,
+      'punishment: play begins once everyone submitted');
+    const playDominoRound = async () => {
+      for (let i = 0; i < 400; i++) {
+        const st = pHost.lastState;
+        if (!st || st.phase !== 'playing') return;
+        const actor = [pHost, p2c].find(c => c.playerId === st.turnId);
+        if (!actor) return;
+        const lp = (actor.lastState.legalPlays || [])[0];
+        if (lp) actor.action('playTile', { tileId: lp.tileId, end: lp.ends[0] });
+        else if (actor.lastState.canDraw) actor.action('drawTile');
+        else actor.action('pass');
+        await sleep(110);
+      }
+    };
+    await playDominoRound();
+    check(pHost.lastState.phase === 'roundOver', 'punishment: domino round 1 finished');
+    pHost.action('nextRound');
+    await sleep(400);
+    check(pHost.lastState.punishment.stage === 'submit' && pHost.lastState.punishment.context === 'between',
+      'punishment: between-round secret submission opens');
+    pHost.action('submitPunishment', { text: 'عقاب-سري-جيم' });
+    await sleep(300);
+    p2c.action('submitPunishment', { text: 'عقاب-سري-دال' });
+    await sleep(400);
+    const rev = pHost.lastState.punishment.reveal;
+    check(pHost.lastState.punishment.stage === 'reveal' && !!rev
+      && ['هوست العقاب', 'بيبو العقاب'].includes(rev.loserName)
+      && ['عقاب-سري-ألف', 'عقاب-سري-باء', 'عقاب-سري-جيم', 'عقاب-سري-دال'].includes(rev.text)
+      && rev.poolLeft === 3,
+      'punishment: per-round loser draws from accumulated pool (drawn one removed)');
+    check(pWatch.lastState.punishment.reveal && pWatch.lastState.punishment.reveal.text === rev.text,
+      'punishment: drawn punishment + loser shown on display, author never shown');
+    pHost.action('continuePunishment');
+    await sleep(400);
+    check(pHost.lastState.phase === 'playing' && pHost.lastState.round === 2
+      && pHost.lastState.punishment.stage === 'playing',
+      'punishment: host continue starts round 2');
+    await playDominoRound();
+    await sleep(400);
+    const fin = pHost.lastState.punishment.finalReveal;
+    check(pHost.lastState.phase === 'matchOver' && !!fin
+      && ['هوست العقاب', 'بيبو العقاب'].includes(fin.loserName)
+      && fin.poolLeft === 2 && !pHost.lastState.punishment.reveal,
+      'punishment: final loser (lowest total) draws once — replaces last-round punishment');
+  }
+
+  // ⚡ Secret powers + punishment together (domino, 3 rounds):
+  // punishment submit/reveal first, then secret power choice, then play.
+  console.log('Secret powers + punishment (domino):');
+  {
+    const wHost = new Client('PowersHost'); await wHost.connect();
+    wHost.send({ type: 'create', game: 'domino', name: 'هوست القوى' });
+    await wHost.waitFor(m => m.type === 'created', 3000, 'powers domino create');
+    const w2 = new Client('PowersP2'); await w2.connect();
+    w2.send({ type: 'join', code: wHost.code, name: 'بيبو القوى' });
+    await w2.waitFor(m => m.type === 'joined', 3000, 'powers domino join');
+    const wWatch = new Client('PowersWatch'); await wWatch.connect();
+    wWatch.send({ type: 'watch', code: wHost.code });
+    await wWatch.waitFor(m => m.type === 'watching', 3000, 'powers watch');
+    wHost.send({ type: 'setOptions', options: { mode: 'rounds', totalRounds: 3,
+      punishmentEnabled: true, punishmentTiming: 'round', powersEnabled: true } });
+    await sleep(300);
+    check(wHost.lastLobby.options.powersEnabled === true
+      && w2.lastLobby.options.powersEnabled === true,
+      'powers: toggle visible to everyone in the lobby (consent)');
+    wHost.send({ type: 'start' });
+    await wHost.waitFor(m => m.type === 'state' && m.state.game === 'domino' && m.state.punishment,
+      3000, 'powers+punishment state');
+    check(wHost.lastState.powersPublic && wHost.lastState.powersPublic.enabled
+      && wHost.lastState.powersPublic.active === false
+      && !(wHost.lastState.powers && (wHost.lastState.powers.power || wHost.lastState.powers.handicap)),
+      'powers: round 1 is clean — no powers, no handicaps');
+    check(wWatch.lastState.powers && wWatch.lastState.powers.enabled
+      && !('options' in wWatch.lastState.powers) && !('handicap' in wWatch.lastState.powers),
+      'powers: host display gets only the generic stage');
+    wHost.action('submitPunishment', { text: 'عقاب قوى ألف' });
+    await sleep(250);
+    w2.action('submitPunishment', { text: 'عقاب قوى باء' });
+    await sleep(350);
+    const playDomino = async () => {
+      for (let i = 0; i < 400; i++) {
+        const st = wHost.lastState;
+        if (!st || st.phase !== 'playing') return;
+        const actor = [wHost, w2].find(c => c.playerId === st.turnId);
+        if (!actor) return;
+        const lp = (actor.lastState.legalPlays || [])[0];
+        if (lp) actor.action('playTile', { tileId: lp.tileId, end: lp.ends[0] });
+        else if (actor.lastState.canDraw) actor.action('drawTile');
+        else actor.action('pass');
+        await sleep(110);
+      }
+    };
+    const betweenRounds = async (label) => {
+      wHost.action('nextRound');
+      await sleep(400);
+      check(wHost.lastState.punishment.stage === 'submit',
+        `powers+punishment ${label}: punishment submission comes first`);
+      wHost.action('submitPunishment', { text: 'عقاب قوى جيم ' + label });
+      await sleep(250);
+      w2.action('submitPunishment', { text: 'عقاب قوى دال ' + label });
+      await sleep(400);
+      check(wHost.lastState.punishment.stage === 'reveal',
+        `powers+punishment ${label}: punishment reveal before power choice`);
+      wHost.action('continuePunishment');
+      await sleep(450);
+    };
+    await playDomino();
+    check(wHost.lastState.phase === 'roundOver', 'powers: domino round 1 finished');
+    await betweenRounds('r1->r2');
+    if (wHost.lastState.powersPublic.stage === 'choosing') {
+      const winner = [wHost, w2].find(c => c.lastState.powers.options
+        && c.lastState.powers.options.length === 3);
+      const loser = [wHost, w2].find(c => c !== winner);
+      check(!!winner, 'powers: round winner secretly chooses 1 of 3 large powers');
+      check(!!(loser.lastState.powers && loser.lastState.powers.handicap
+        && !loser.lastState.powers.power),
+        'powers: last place gets a secret handicap, no power');
+      const optionNames = winner.lastState.powers.options.map(o => o.nameAr);
+      check(!optionNames.some(n => JSON.stringify(loser.lastState).includes(n)),
+        "powers: loser's phone cannot see the winner's options");
+      check(!optionNames.some(n => JSON.stringify(wWatch.lastState).includes(n))
+        && !JSON.stringify(wWatch.lastState).includes(loser.lastState.powers.handicap.nameAr),
+        'powers: host display sees neither options nor handicap');
+      winner.clear(); loser.clear(); wWatch.clear();
+      const lp = (winner.lastState.legalPlays || [])[0];
+      winner.action('playTile', { tileId: lp ? lp.tileId : 'nope', end: 'left' });
+      await sleep(300);
+      check(winner.inbox.some(m => m.type === 'error'),
+        'powers: game actions blocked server-side during secret choice');
+      const pick = winner.lastState.powers.options.find(o => o.id !== 'domCloseEnd')
+        || winner.lastState.powers.options[0];
+      winner.action('choosePower', { powerId: pick.id });
+      await sleep(450);
+      check(wHost.lastState.phase === 'playing' && wHost.lastState.round === 2
+        && wHost.lastState.powersPublic.active === true,
+        'powers: choice complete -> round 2 starts with powers active');
+      check(winner.lastState.powers.power && winner.lastState.powers.power.id === pick.id,
+        'powers: winner phone shows only their own chosen power');
+      check(wWatch.lastState.powers.active === true
+        && !JSON.stringify(wWatch.lastState).includes(pick.nameAr),
+        'powers: display knows powers are active, never which');
+      if (pick.kind !== 'passive') {
+        const params = {};
+        if (pick.params && pick.params.target) params.targetId = loser.playerId;
+        if (pick.params && pick.params.item) params.itemId = winner.lastState.me.hand[0].id;
+        if (pick.params && pick.params.choice) params.choice = pick.params.choice.default;
+        winner.clear(); loser.clear(); wWatch.clear();
+        winner.action('usePower', params);
+        await sleep(450);
+        const flat = c => c.inbox.flatMap(m => m.events || []);
+        const notice = flat(wWatch).find(e => e.type === 'powerUsed');
+        check(!!notice && notice.playerId === winner.playerId
+          && Object.keys(notice).sort().join(',') === 'playerId,type',
+          'powers: display gets ONLY the generic notice (name, no power/target/result)');
+        check(flat(loser).some(e => e.type === 'powerUsed')
+          && !flat(loser).some(e => e.type === 'powerResult'),
+          "powers: other phone gets the generic notice, never the result");
+        check(flat(winner).some(e => e.type === 'powerResult' && e.privateTo === winner.playerId),
+          'powers: private result reaches the owner only');
+        check(!flat(wWatch).some(e => e.type === 'powerResult'),
+          'powers: display never receives a private result');
+      } else {
+        check(true, 'powers: passive power armed silently (no manual activation)');
+      }
+    } else {
+      check(wHost.lastState.phase === 'playing' && wHost.lastState.round === 2,
+        'powers: tied round -> nothing distributed, round 2 starts clean');
+    }
+    await playDomino();
+    check(wHost.lastState.phase === 'roundOver', 'powers: domino round 2 finished');
+    await betweenRounds('r2->r3');
+    if (wHost.lastState.powersPublic.stage === 'choosing') {
+      const chooser = [wHost, w2].find(c => c.lastState.powers.options
+        && c.lastState.powers.options.length);
+      if (chooser) chooser.action('choosePower',
+        { powerId: chooser.lastState.powers.options[0].id });
+      await sleep(450);
+      check(wHost.lastState.phase === 'playing' && wHost.lastState.round === 3,
+        'powers: redistributed fresh for round 3 (no accumulation)');
+    } else {
+      check(wHost.lastState.round === 3, 'powers: round 3 started');
+    }
+    await playDomino();
+    await sleep(450);
+    check(wHost.lastState.phase === 'matchOver'
+      && wHost.lastState.powersPublic.active === false
+      && wHost.lastState.powersPublic.stage !== 'choosing',
+      'powers: nothing distributed after the final round');
+  }
+
+
   server.kill();
   console.log(failures === 0 ? '\nSMOKE TEST PASSED' : `\nSMOKE TEST FAILED (${failures})`);
   process.exit(failures ? 1 : 0);

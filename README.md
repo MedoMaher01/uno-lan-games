@@ -1,10 +1,10 @@
-# 🎮 LAN Games — UNO Show 'Em No Mercy + Mafia + Domino + Guessing
+# 🎮 LAN Games — 17 party games on one local server
 
-Three multiplayer party games on **one local server**, playable on Android (Chrome)
+Seventeen multiplayer party games on **one local server**, playable on Android (Chrome)
 and iPhone (Safari) with **zero internet** — everyone connects to the same
 Wi-Fi or mobile hotspot as the host laptop.
 
-ثلاث ألعاب جماعية على سيرفر محلي واحد — بدون إنترنت نهائياً. كل اللاعبين يتصلون
+17 لعبة جماعية على سيرفر محلي واحد — بدون إنترنت نهائياً. كل اللاعبين يتصلون
 بنفس شبكة الواي فاي أو الهوت سبوت من هواتفهم (أندرويد وآيفون).
 
 ---
@@ -36,20 +36,50 @@ The terminal prints the join address, e.g.:
    (the host laptop can be the hotspot, or one phone can host the hotspot).
 2. Each player opens the printed URL in their phone browser — or scans the
    **QR code** shown on the lobby screen.
-3. The host creates a room (UNO, Mafia or Domino), everyone joins with the
+3. The host creates a room (any of the 17 games), everyone joins with the
    4-letter room code, and the host presses **Start Game**.
 
 Players can lock their phones or switch tabs safely: the game automatically
 reconnects and restores each player's exact seat and hand
 (a persistent `playerToken` is kept in `sessionStorage`).
 
-**Tests (dev only):** `node --test tests/*.test.js` (72 unit/simulation tests) · **Smoke test:** `node scripts/smoke.js`
+**Tests (dev only):** `node --test tests/*.test.js` (328 unit/simulation tests) · **Smoke test:** `node scripts/smoke.js`
 
 ---
 
+## 🌐 Room controls — language, teams, hand order, switching games
+
+- **Arabic/English per device:** the language toggle switches only that
+  device's UI between Arabic and English (RTL/LTR), is saved in
+  `localStorage`, and never affects another player or the host display.
+  Home, lobby, every game UI, host screen, notifications, event report,
+  error messages and the guide follow the recipient device's language.
+  Player names stay exactly as written and are bidi-isolated; Arabic
+  content banks (questions/prompts/words) remain Arabic content while the
+  surrounding UI and notifications translate.
+- **Teams are chosen inside the lobby:** before entering a room you only
+  pick a role (player/referee/spectator, per game). Team A/B assignment
+  happens in the lobby for team games; you can change your own team and
+  the host (phone or display) can assign everyone's, bots included.
+- **Manual hand ordering:** in UNO, Basra, Domino, Shayeb and Ashak the
+  topbar **«ترتيب الإيد»** button (between sound and Leave Room — never
+  near the UNO draw pile) opens edit mode: drag cards/tiles by touch or
+  mouse, or use the arrows on each card. Tapping in edit mode never plays
+  the card. The order is saved locally per player/game and survives
+  draws, plays and reconnects; new cards append at the end and played
+  cards disappear.
+- **Switch game inside the room:** the host (phone or display screen) can
+  switch games from the lobby without leaving or creating a new room —
+  same code, same players. Roles/teams/options reset to the new game's
+  defaults and are adjusted in the lobby. Bots stay only where supported
+  and within the cap (excess bots are removed); if the humans exceed the
+  new game's cap the switch is blocked with a clear message. No switching
+  during play — lobby only, or after the match ends and you return to the
+  lobby.
+
 ## 🃏 Game 1 — UNO Show 'Em No Mercy (exact official rules)
 
-- **Deck modes (host picks in the lobby)** — Normal (168 cards, knockout at 25), **Double Deck ضعف الورق** (336 cards, knockout at 35), and **Custom مخصص**: the host freely sets how many deck copies and the knockout limit (technical ceilings only: 1000 copies = 168,000 cards, limit up to 100,000).
+- **Dynamic decks (automatic floor + optional host increase)** — deck count scales with player count and can never go below the automatic floor: **2–6 players = 1 deck (168 cards), Mercy limit 25; 7–11 = 2 decks (336), limit 35; 12–15 = 3 decks (504), limit 45**. The host may add extra decks above the floor; the existing **Double Deck ضعف الورق** and **Custom مخصص** modes merge in as requests above the floor and can never drop below it (custom copies/limit are minimums against the floor; technical ceilings only: 1000 copies = 168,000 cards, limit up to 100,000). The lobby shows the host the effective deck count and why the automatic floor is what it is.
 - **The reel UI (البكرة)** — player chips ride a horizontal reel and whoever's turn it is is **always centered** in the spotlight; the reel slides smoothly around them as the turn moves, next/previous (التالي/السابق) sit softly lit on the sides and swap on Reverse, and knocked-out players disappear from the reel until the round ends. Same reel on the host screen and on phones.
 - **Room management** — the host can **kick** anyone **in the lobby only, before the game starts** (mid-game kicks are refused by the server; a kicked token can never rejoin), rename bots, and reorder seats in the lobby (seat order = play order). Everyone has a **Leave Room** button in the topbar, right next to the sound button (never near the draw buttons); if the host leaves, host duty passes to the next human. A disconnected player gets a short grace period to rejoin with their token (15s lobby / 30s in game); after that, lobby players are removed (and never start the game), a mid-UNO seat is taken over by a bot, and a mid-Mafia player is removed as dead.
 - **Exact 168-card deck** — per color: two of every number 0–9 (yes, **two 0s**),
@@ -139,8 +169,12 @@ phone with the chain mirrored on the host screen. Maro's house rules:
   losers' hands** as points.
 - **Modes (host picks in the lobby):** **Rounds** (host sets how many
   rounds; scores accumulate, highest total wins) or **Points** (first to
-  the host-set points target, default 100). Full Arabic UI; the draw/pass
-  button sits alone at the bottom center, Leave stays in the topbar.
+  the host-set points target, default 100 — with an optional host-set
+  **round cap**: target or cap, whichever comes first). **Bots** play
+  legal moves (heaviest playable tile, draw, pass) and finish matches;
+  they can be added from the host phone or the display screen. Full
+  Arabic UI; the draw/pass button sits alone at the bottom center,
+  Leave stays in the topbar.
 
 ---
 
@@ -450,6 +484,166 @@ revealed to everyone. Discussion, then a vote on who the actor is:
   display shows the giant synced countdown, who is ready/voted, the vote
   tally between missions (never who voted for whom) and the scores, and
   can create the room itself (QR for phones).
+
+---
+
+## 🃏 Game 15 — بصرة (كوتشينة) Basra
+
+The classic Egyptian «الكوتشينة» capture game for **2–12 players**
++ spectators + bots, in two lobby modes: **teams** (Team A vs Team B,
+balanced as far as possible, play order alternates between the teams,
+teams assigned in the lobby) or **free-for-all** (individual points).
+Decks are dynamic: **one 52-card deck per 4 players automatically**
+(1–4 players = 1 deck, 5–8 = 2, 9–12 = 3; crossing 4 players doubles
+the decks with no host action) and the total can **never go below the
+automatic floor** — the host may only add extra decks above it (extra
+can be reduced back to zero). Four cards each, four face-up on the
+الأرض, redeal 4 each until the shoe ends; the opening table never
+holds a ولد or the كومي. The final partial deal is fair and documented:
+when fewer than 4 cards per player remain, they are dealt one by one
+in play order starting after the dealer until the shoe is empty, and
+empty hands are skipped until every hand is empty. Bots play in both
+modes and at large counts; round cap/target and the punishment system
+work in both modes. A number card captures every same-rank table card
+plus disjoint groups summing to its rank (Ace = 1; بنت/شايب capture
+only their own rank and never enter sums). **الولد يقش** — a Jack
+takes the whole table but never scores a بصرة; **7 الديناري
+(الكومي)** takes the whole table and is a بصرة only when the table
+is all number cards summing to ≤10. Emptying the table with one
+non-Jack card is **بصرة +10**; leftovers go to the last capturer.
+Scoring: card majority (more than half of **all** round cards, across
+every deck) = 30 (an exact half split scores nobody), and
+Ace/Jack/2♣/10♦ points count **per copy** in each deck: each Ace/Jack 1,
+each 2♣ = 2, each 10♦ = 3, each بصرة +10; match to a host-chosen target
+(default 101) with an optional host-set **round cap** — target or cap,
+whichever first; an exact tie at the cap is a shared win. Rules follow the common Egyptian set (playqahwa.com,
+cotshena.com). Capture previews glow on your phone; the host display
+shows the public table, never hands.
+
+---
+
+## 👴 Game 16 — الشايب Shayeb
+
+Egyptian Old Maid for **3–8 players** + spectators + bots: the three
+other kings are removed, only **شايب الكبة (K♥)** stays in a 49-card
+deck dealt out completely. Same-rank pairs are thrown face-up
+automatically after the deal and every draw. On your turn you draw
+one face-down card from the fanned hand of the player before you
+(their hand is shuffled first); empty hands leave safely in finishing
+order, and the last player holding one card holds الشايب and loses
+the round. Points by finishing place (4 players: 300/150/75, loser
+25 — the Jawaker scale, generalised); match over host-chosen rounds
+(default 5).
+
+---
+
+## 🤥 Game 17 — أشك Ashak (cards + domino)
+
+The Egyptian bluffing game for **3–8 players** + spectators + bots,
+in two modes the host picks: **أشك كروت** (52 cards dealt out, the
+claim is a **rank** A, 2–10, J, Q, K — suits/colours play no part; a
+throw is honest only when every card is the claimed rank) and **أشك
+دومينو** (28 double-six tiles dealt out, the claim is a number 0–6
+and a tile is honest when either end shows it). The pile starter
+throws face-down and announces the claim (cards 1–4, domino **1–7**
+tiles); everyone after throws on the same claim, honestly or lying.
+Instead of throwing, the next player may shout **«أشك!»** and flip
+the last throw: a liar takes the whole pile and the challenger
+starts a new pile; an honest thrower watches the challenger take it
+and starts the new pile. A player may also **pass («عدّي دوري»)**
+while the pile is non-empty (the pile starter must throw); if
+everyone passes in a row since the last throw, a **unanimous vote**
+decides whether the whole pile dies and is removed for good — if
+anyone rejects, the pile stays and the player to move must throw or
+challenge (no passing again until someone throws). Bots pass and
+vote too. Emptying your hand only wins once the next player lets it
+pass or challenges and finds you honest. Round winner +100, match
+over host-chosen rounds (default 3). The domino mode applies the
+same bluff to tiles (no published ruleset was found; the
+number-claim/either-end rule is the natural analogue and is labelled
+as such in the guide).
+
+---
+
+## 😈 Optional punishment system (table games)
+
+UNO, Domino, Basra, Shayeb and Ashak have an **optional punishment
+system** (lobby toggle, off by default) with a host-chosen timing:
+**after every round** or **after all rounds**. Before the game every
+human secretly adds a punishment from their phone, and after every
+intermediate round everyone adds another — the pool accumulates all
+match (bots add from a preset list of light punishments). The host
+display only ever shows **who submitted and the count** — never the
+contents or who wrote what, not even after a draw. Timing *after
+every round*: the round loser (lowest round score / the game's
+loser) draws a random punishment after each intermediate round, and
+the drawn punishment leaves the pool. Timing *after all rounds*: no
+intermediate execution, additions only. In the final round either
+way, the overall loser with the **lowest total** draws one random
+punishment from everything accumulated (this replaces any last-round
+punishment — never two). **Bots add preset punishments but are never
+executed on:** if a bot ties for lowest with humans, the random pick is
+among the tied humans only (the tie and the tied bots are announced);
+if a bot is the sole lowest — or every candidate is a bot — there is
+**no execution that round/final**, a clear «loser is a bot» message is
+shown, and nothing is drawn from the pool; with no human candidates
+there is no execution either. An empty pool also skips execution with
+a clear message; the host can force-continue if someone delays
+submitting. Rounds are host-configurable in every table game (for
+points-based Basra/Domino the rounds are a maximum cap — target or
+cap, whichever first). Bots can be added in every table game from
+the host phone **or from the display screen** while in the lobby,
+and the host screen keeps a persistent **events report** at the
+bottom (who drew, who died — UNO Mercy deaths state the total, e.g.
+«مات بـ34 ورقة (24+10)», Roulette, 7/0 swaps, catches, leaves/bot
+conversions). Ordinary coloured **+4** cards never offer a colour
+choice; only wilds do (Wild Reverse +4, +6, +10, Color Roulette).
+
+---
+
+## ⚡ Secret Powers mode (optional — table games)
+
+UNO, Domino, Basra, Shayeb and Ashak (cards + domino) have an
+**optional Secret Powers mode** (lobby toggle on the host phone or the
+display screen, off by default). Everyone sees in the lobby that the
+mode is on — that is the group's consent — but each player's power or
+handicap is secret on their own phone; the host display only ever
+shows the generic stage. **It needs at least two rounds:** round 1 is
+always clean (no powers, no handicaps). After each intermediate round
+the ranking deals for the next round only — 1st secretly picks a
+**large** power from 3 options, 2nd a **medium** from 2, middle ranks
+get a random **small** power, and last place gets no power but a
+**secret one-round handicap**. Ties share a level; if everyone ties,
+nothing is dealt; Basra teams rank by team (members share the
+level/handicap). Ranking per game: UNO winner then fewest points left
+(eliminated last), Domino winner then fewest pips left, Basra highest
+round score (team/FFA), Shayeb finishing order with the loser last,
+Ashak winner then fewest items left.
+
+The catalog is data-driven (`engine/powers.js`): **15 powers per table
+game, 75 total** (5 large / 5 medium / 5 small each), mixing secret
+information, actions and passive shields, every one really implemented
+and exercised by tests — e.g. UNO wild-sense / peek-the-pile / stack
+shield, Domino close-an-end / double hunter, Basra glimpse / capture
+bonus / basra shield, Shayeb shayeb-sense / peek-a-position with a
+locked fan / extra draw, Ashak truth-sense / challenge shield / free
+pass. Handicaps: UNO +3 starting cards, Domino no doubles in the
+first lap, Basra a 3-card first deal, Shayeb first pair held until
+after the first turn, Ashak no challenging in the first lap. Balance:
+large = once per round, medium = twice per round or once per lap,
+small = once per lap (a lap = every active player has had a turn);
+information powers work any time, actions only on the owner's turn,
+passive shields trigger by themselves. Activation shows exactly one
+generic notice — **«⚡ فلان استخدم قدرته» / “⚡ name used their
+power”** — on phones, the host display and the event report, with no
+power name, target or result; the private result reaches the owner
+only. Powers/handicaps expire at round end, never accumulate, a new
+match starts clean, and nothing is dealt after the final round. Bots
+choose and use powers with simple safe rules and take handicaps
+normally. With the punishment system enabled the between-round order
+is fixed: punishment submission/reveal first, then the secret power
+choice, then the next round; play is blocked server-side during
+choice phases, and the host can force-complete a delayed choice.
 
 ---
 
